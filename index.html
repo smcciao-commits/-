@@ -10367,11 +10367,16 @@ function v169DayInfo(rep, s){
     info.msg = '안녕하세요.탑에듀학원입니다^^ ' + md + ' ' + nk + '의 영어 온라인 학습 결과입니다.\n'
       + lines.join('\n') + '\n감사합니다♡';
   }
-  /* v183: 예비고1 듣기 숙제(월·수)도 그날 결과에 넣는다 — 자기주도 요일(화·목)과 달라 빠져 있던 줄 */
+  /* v183: 예비고1 듣기 숙제(월·수)도 그날 결과에 넣는다 — 자기주도 요일(화·목)과 달라 빠져 있던 줄
+     v189: 그날 듣기 숙제가 배정된 날(월·수)이면 다른 기록이 하나도 없어도 듣기 줄을 만든다.
+       (전에는 items·state가 있어야만 줄이 붙어, 듣기만 한 학생은 날짜별·알림톡에 '아직 학습 안 함'만 떴다) */
   info.listenLine = '';
-  try { if(info.state !== 'none' || items.length) info.listenLine = v169ListenHwLine(s.ban, s.name, day); } catch(e){ info.listenLine = ''; }
+  info.listenDue = null;
+  try { info.listenDue = hwListenToday(s.ban, day); } catch(e){ info.listenDue = null; }
+  try { if(info.state !== 'none' || items.length || info.listenDue) info.listenLine = v169ListenHwLine(s.ban, s.name, day); } catch(e){ info.listenLine = ''; }
   if(info.listenLine && String(info.msg || '').indexOf('듣기평가') < 0){
-    if(!info.msg) info.msg = '안녕하세요.탑에듀학원입니다^^ ' + md + ' ' + nk + '의 영어 학습 결과입니다.\n' + info.listenLine + '\n감사합니다♡';
+    var nomsg = !info.msg || info.state === 'none';   /* v189: '아직 학습 안 함' 일반 문구 대신 듣기 결과로 */
+    if(nomsg) info.msg = '안녕하세요.탑에듀학원입니다^^ ' + md + ' ' + nk + '의 영어 학습 결과입니다.\n' + info.listenLine + '\n감사합니다♡';
     else info.msg = v183AddLine(info.msg, info.listenLine);
   }
   /* v169: 집 일일학습은 자기주도와 따로 본다 — '일일완료'(하루 2 Day) 기록만 완료 */
@@ -10389,7 +10394,8 @@ function v169DayInfo(rep, s){
   try { info.hwLines = v175HwLines(s.ban, s.name, day); } catch(e){ info.hwLines = []; }
   info.hw = info.hwLines.length > 0;
   if(info.hw){
-    if(info.state === 'none' || !info.msg) info.msg = v175HwOnlyMsg(day, s.name, info.hwLines, true);
+    /* v189: 듣기 숙제 줄이 이미 있으면 숙제 줄을 '합치고', 듣기 줄이 없을 때만 숙제 문구로 새로 쓴다 */
+    if((info.state === 'none' && !info.listenLine) || !info.msg) info.msg = v175HwOnlyMsg(day, s.name, info.hwLines, true);
     else info.msg = v175MergeHw(info.msg, info.hwLines);
     if(info.daily) info.dailyMsg = info.msg;
     else info.dailyMsg = v175MergeHw(info.dailyMsg, info.hwLines);
@@ -10402,6 +10408,9 @@ function v169Chip(info){
   if(info.state === 'low') return '<span class="chip mid">⚠️ 재시험 필요 (' + info.lowScore + '점·' + wordPassMin() + '점 미만)</span>';
   /* v175: 온라인 학습은 안 했어도 숙제 체크 기록이 있으면 '미학습'이 아니라 '숙제만 확인' */
   if(info.hw) return '<span class="chip todo">📝 숙제만 확인</span>';
+  /* v189: 듣기 숙제(월·수)만 끝낸 학생 — '안 함'이 아니라 듣기 완료로 (통과 줄에만 점수가 있다) */
+  if(info.listenLine && /\d\s*점/.test(info.listenLine)) return '<span class="chip todo">🎧 듣기 숙제 완료</span>';
+  if(info.listenLine) return '<span class="chip todo">🎧 듣기 숙제 미통과</span>';
   return '<span class="chip todo">안 함</span>';
 }
 /* v169: 날짜별 · 알림톡 필터 — [📋 전체] [⏱️ 수업당일 자기주도] [📘 매일 일일학습] */
@@ -11875,7 +11884,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v188';
+var TOPEDU_APP_VERSION = 'v189';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -15983,7 +15992,7 @@ function ssGoS0() { if (!SS.s0) return; SS.stage = 1; SS.scr = 's0'; ssSaveSnap(
 function ssViewS0() {
   var s0 = SS.s0;
   var h = '<div class="ssx-pane"><div class="ssx-h1">🎧 듣기평가 · 17문항</div>'
-    + '<div class="ssx-sub">' + esc(ssS0Title(s0.id)) + ' · 약 25분. ▶ 재생을 누르고 들으면서 17문항을 모두 고른 뒤 <b>채점하기</b>를 누르세요. 문항마다 <b>그 부분 음성을 들어야</b> 보기를 고를 수 있어요.<br><b>2개까지 틀리면 통과</b> → 1단계 단어가 열려요. 3개 이상 틀리면 틀린 문항을 다시 듣고 고쳐야 해요.</div>';
+    + '<div class="ssx-sub">' + esc(ssS0Title(s0.id)) + ' · 약 25분. ▶ 재생을 누르고 들으면서 17문항을 모두 고른 뒤 <b>채점하기</b>를 누르세요. 문항마다 <b>그 부분 음성을 들어야</b> 보기를 고를 수 있어요.<br><b>3개까지 틀리면 통과</b> → 1단계 단어가 열려요. 4개 이상 틀리면 틀린 문항을 다시 듣고 고쳐야 해요.</div>';
   if (s0.done) {
     h += '<div class="ssx-sub" style="margin-top:6px">✅ 통과 · <b>' + (s0.right == null ? '' : s0.right + '/17 · ') + s0.pct + '점</b> — 아래에서 틀린 문항을 다시 듣고 대본을 확인해 보세요.</div>'
       + '<button type="button" class="ssx-btn pri" style="margin-top:8px" onclick="ssGoS1()">듣기 끝! 1단계 단어로 →</button>';
@@ -16013,7 +16022,7 @@ function ssListenClear() {
 window.addEventListener('message', function (ev) {
   var d = ev.data;
   if (!d || d.type !== 'ss-listen' || ev.origin !== location.origin) return;
-  if (!SS.on || !SS.s0 || d.id !== SS.s0.id || !d.pass) return;   /* v179: 2개까지 틀려야 통과 */
+  if (!SS.on || !SS.s0 || d.id !== SS.s0.id || !d.pass) return;   /* v179: 통과 기준(90점·3개까지 오답) */
   SS.s0.done = true;
   SS.s0.pct = Math.max(Number(SS.s0.pct) || 0, Number(d.pct) || 0);
   SS.s0.right = Math.max(Number(SS.s0.right) || 0, Number(d.right) || 0);
@@ -16028,7 +16037,7 @@ window.addEventListener('message', function (ev) {
 
 /* ---------- 1단계 ---------- */
 function ssGoS1() {
-  if (!SS.preview && !ssS0Open()) { alert('🎧 듣기평가 17문항을 먼저 통과해 주세요.\n(2개까지 틀리면 통과 → 1단계 단어가 열려요)'); return; }
+  if (!SS.preview && !ssS0Open()) { alert('🎧 듣기평가 17문항을 먼저 통과해 주세요.\n(3개까지 틀리면 통과 → 1단계 단어가 열려요)'); return; }
   SS.stage = 1; SS.scr = 's1'; ssSaveSnap(); ssStatusPub(); ssRender(); }
 function ssViewS1() {
   var days = SS.s1.days, cfg = ssCfg(SS.ban);
