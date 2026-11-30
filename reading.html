@@ -1303,8 +1303,8 @@
 
   <!-- Course Category Filter & Passage Selector Tabs -->
   <div style="display:flex; gap:8px; margin-bottom:10px; overflow-x:auto; padding-bottom:4px;">
-    <button class="dash-chip on" id="courseFilterAll" onclick="setCourseFilter('all')">⭐ 전체 지문 (11)</button>
-    <button class="dash-chip" id="courseFilterSuji" onclick="setCourseFilter('수지중2')">🏫 수지중2 외부 (2)</button>
+    <button class="dash-chip on" id="courseFilterAll" onclick="setCourseFilter('all')">⭐ 전체 지문 (13)</button>
+    <button class="dash-chip" id="courseFilterSuji" onclick="setCourseFilter('수지중2')">🏫 수지중2 외부 (4)</button>
     <button class="dash-chip" id="courseFilterB13" onclick="setCourseFilter('예비고1-13')">📗 예비고1 빠바 13강 관계사 (5)</button>
     <button class="dash-chip" id="courseFilterBbaba" onclick="setCourseFilter('예비고1')">📘 예비고1 빠바 01강 (4)</button>
     <button class="dash-chip" id="courseFilterHalf" onclick="setCourseFilter('예비고1-하프')">🕒 예비고1 하프모고 1~3회차 (27)</button>
@@ -1317,6 +1317,14 @@
     <div class="p-tab" id="tabP2" data-course="수지중2" onclick="switchPassage(2)">
       <span class="p-tab-badge">수지중2 7과 외부 (2)</span>
       <div class="p-tab-title">Cultural memory</div>
+    </div>
+    <div class="p-tab" id="tabP12" data-course="수지중2" onclick="switchPassage(12)">
+      <span class="p-tab-badge">수지중2 8과 외부 (1)</span>
+      <div class="p-tab-title">What is the Butterfly Effect?</div>
+    </div>
+    <div class="p-tab" id="tabP13" data-course="수지중2" onclick="switchPassage(13)">
+      <span class="p-tab-badge">수지중2 8과 외부 (2)</span>
+      <div class="p-tab-title">The Ending of the Story</div>
     </div>
     <div class="p-tab" id="tabP3" data-course="예비고1" onclick="switchPassage(3)">
       <span class="p-tab-badge" style="background:#e0f2fe; color:#0284c7;">예비고1 빠바 01강 (1)</span>
@@ -2374,6 +2382,647 @@ const PASSAGES = {
         q: "문화적 기억은 인간이 만든 기억 형태 중 가장 수명이 짧아서 몇십 년 이상 지속되기 어렵다.",
         ans: "F",
         exp: "거짓(F): 가장 오래 지속되는 기억 형태(longest-lasting)이며 수천 년 동안 지속될 수 있다고 명시했습니다."
+      }
+    ]
+  },
+  12: {
+    "id": 12,
+    "course": "수지중2",
+    "title": "What is the Butterfly Effect?",
+    "sub": "2학년 Lesson 8. Extra Reading (1)",
+    "paragraphs": [
+      {
+        "num": 1,
+        "en": "People often think that big events, such as wars or earthquakes, change the world. However, Chaos Theory tells us that the things that cause a change in the world are actually the little things. Unlike predictable events, this theory deals with complex systems that are difficult to predict. It suggests that the predictability of systems is limited simply because it is not possible to know all of the small details of a system.",
+        "ko": "사람들은 종종 전쟁이나 지진과 같은 큰 사건이 세상을 바꾼다고 생각합니다. 그러나 카오스 이론은 세상의 변화를 일으키는 것이 실제로는 작은 것들이라고 말합니다. 예측 가능한 사건과 달리, 이 이론은 예측하기 어려운 복잡한 체계를 다룹니다. 그것은 단지 체계의 작은 세부 사항을 모두 아는 것이 불가능하기 때문에 체계의 예측 가능성이 제한적이라고 시사합니다.",
+        "syntaxes": [
+          {
+            "title": "the things that cause a change in the world",
+            "desc": "주격 관계대명사 that이 선행사 the things를 수식합니다. 주어가 복수(the things)이므로 동사 cause에 주의합니다."
+          },
+          {
+            "title": "complex systems that are difficult to predict",
+            "desc": "주격 관계대명사 that + 'be difficult to + 동사원형' 구문으로 '예측하기 어려운 복잡한 체계'를 뜻합니다."
+          },
+          {
+            "title": "the predictability of systems is limited",
+            "desc": "주어는 단수명사 the predictability이므로 동사는 is입니다. simply because ~는 '단지 ~라는 이유 때문에'입니다."
+          }
+        ]
+      },
+      {
+        "num": 2,
+        "en": "Chaos Theory explains how small changes in a complex system can lead to unexpected results. This idea is called the Butterfly Effect. It is often explained with an example: a butterfly flapping its wings in one part of the world may help cause a hurricane far away. This does not mean that a butterfly can really create a hurricane. It shows that small initial differences may lead to unforeseen consequences over time.",
+        "ko": "카오스 이론은 복잡한 체계에서의 작은 변화가 어떻게 예상하지 못한 결과로 이어질 수 있는지 설명합니다. 이 아이디어를 나비효과라고 부릅니다. 그것은 종종 다음 예로 설명됩니다. 세상 한쪽에서 나비가 날개를 펄럭이는 것이 멀리 떨어진 곳에서 허리케인이 생기는 데 영향을 줄 수 있습니다. 이것은 나비가 정말로 허리케인을 만들어 낼 수 있다는 뜻은 아닙니다. 그것은 작은 초기의 차이가 시간이 지나면서 예측하지 못한 결과로 이어질 수 있음을 보여 줍니다.",
+        "syntaxes": [
+          {
+            "title": "explains how small changes ~ can lead to",
+            "desc": "explains의 목적어로 쓰인 간접의문문 'how + 주어 + 동사' 명사절입니다."
+          },
+          {
+            "title": "a butterfly flapping its wings",
+            "desc": "주격 관계대명사 + be동사(that is)가 생략된 현재분사 구문으로, a butterfly와 its wings의 능동 관계를 나타냅니다."
+          },
+          {
+            "title": "may help cause a hurricane",
+            "desc": "help는 목적격 보어로 동사원형을 취합니다(help + (to) + 동사원형)."
+          },
+          {
+            "title": "This does not mean that ~",
+            "desc": "mean의 목적어로 쓰인 that 명사절입니다."
+          }
+        ]
+      },
+      {
+        "num": 3,
+        "en": "The Butterfly Effect teaches us that the world we see today is shaped by many small actions. Both good and bad changes can begin with little things we do every day. A kind word, helping a friend, saving water, or picking up litter may seem unimportant, but these actions can influence others and create positive changes. In the same way, small negative actions can also spread and hurt others.",
+        "ko": "나비효과는 오늘날 우리가 보는 세상이 많은 작은 행동들에 의해 형성된다는 것을 우리에게 가르쳐 줍니다. 좋은 변화와 나쁜 변화 둘 다 우리가 매일 하는 작은 일들로 시작될 수 있습니다. 친절한 한마디, 친구 돕기, 물 아끼기, 쓰레기 줍기 같은 것은 중요하지 않아 보일 수 있지만, 이러한 행동들은 다른 사람에게 영향을 미치고 긍정적인 변화를 만들어 낼 수 있습니다. 같은 방식으로, 작은 부정적인 행동들도 퍼져서 다른 사람에게 상처를 줄 수 있습니다.",
+        "syntaxes": [
+          {
+            "title": "the world we see today is shaped by",
+            "desc": "목적격 관계대명사 which/that이 생략된 'the world (which) we see today'와 수동태 is shaped by가 결합한 구조입니다."
+          },
+          {
+            "title": "A kind word, helping a friend, saving water, or picking up litter",
+            "desc": "명사구와 동명사구가 or로 병렬 연결되어 주어를 이룹니다."
+          },
+          {
+            "title": "may seem unimportant",
+            "desc": "seem + 형용사(unimportant)의 2형식 구문입니다."
+          },
+          {
+            "title": "In the same way",
+            "desc": "'같은 방식으로'라는 뜻으로 앞의 긍정적 행동에 대칭되는 내용을 이어 주는 연결 표현입니다."
+          }
+        ]
+      },
+      {
+        "num": 4,
+        "en": "We cannot control everything in the world, but we can choose our actions. If each person does something small to make the world better, those actions can grow into something big.",
+        "ko": "우리는 세상의 모든 것을 통제할 수 없지만, 우리의 행동은 선택할 수 있습니다. 만약 각 사람이 세상을 더 좋게 만들기 위해 작은 일을 한다면, 그 행동들은 커져서 큰 것이 될 수 있습니다.",
+        "syntaxes": [
+          {
+            "title": "If each person does something small",
+            "desc": "조건의 부사절에서는 미래의 일도 현재시제(does)로 씁니다."
+          },
+          {
+            "title": "something small",
+            "desc": "something, anything, nothing 등은 형용사가 뒤에서 수식합니다."
+          }
+        ]
+      },
+      {
+        "num": 5,
+        "en": "Never think your small actions are meaningless. A small change today can make a big difference tomorrow.",
+        "ko": "당신의 작은 행동이 의미 없다고 생각하지 마세요. 오늘의 작은 변화가 내일 큰 차이를 만들 수 있습니다.",
+        "syntaxes": [
+          {
+            "title": "Never think your small actions are meaningless",
+            "desc": "부정 명령문(Never + 동사원형)이며, think 뒤에는 접속사 that이 생략된 목적절이 이어집니다."
+          },
+          {
+            "title": "make a big difference",
+            "desc": "'큰 차이를 만들다, 큰 영향을 주다'라는 관용 표현입니다."
+          }
+        ]
+      }
+    ],
+    "exams": [
+      {
+        "type": "주제 추론",
+        "q": "윗글의 주제로 가장 적절한 것은?",
+        "passage": "People often think that big events, such as wars or earthquakes, change the world... The Butterfly Effect teaches us that the world we see today is shaped by many small actions... A small change today can make a big difference tomorrow.",
+        "choices": [
+          "The scientific process through which hurricanes are formed",
+          "How small actions can lead to big changes in the world",
+          "The history of Chaos Theory and its major scientists",
+          "Why large events such as wars are impossible to prevent",
+          "The importance of predicting complex systems perfectly"
+        ],
+        "ans": 1,
+        "detail": {
+          "core": "본문은 카오스 이론과 나비효과를 통해 작은 변화가 예상하지 못한 큰 결과를 낳는다는 원리를 설명한 뒤, 일상의 작은 행동이 세상을 바꿀 수 있다고 강조합니다. 따라서 '작은 행동 → 세상의 큰 변화'를 담은 ②가 주제로 가장 적절합니다.",
+          "traps": "① 허리케인의 생성 과정은 글의 예시에 불과합니다.<br>③ 이론의 역사나 과학자는 언급되지 않았습니다.<br>④ 큰 사건을 막을 수 없다는 내용은 없습니다.<br>⑤ 글에서는 복잡한 체계를 완벽히 예측하는 것이 불가능하다고 했으므로 반대입니다.",
+          "point": "주제는 <b>도입(작은 것의 힘) → 원리(나비효과) → 적용(일상의 작은 행동) → 결론(작은 변화의 힘)</b>의 흐름을 한 문장으로 묶은 선지를 고릅니다."
+        }
+      },
+      {
+        "type": "제목 추론",
+        "q": "What is the best title for the passage?",
+        "passage": "Chaos Theory explains how small changes in a complex system can lead to unexpected results. This idea is called the Butterfly Effect... Never think your small actions are meaningless. A small change today can make a big difference tomorrow.",
+        "choices": [
+          "Why Hurricanes Are Stronger Than Wars",
+          "The Butterfly Effect: Small Actions, Big Consequences",
+          "How to Predict Complex Systems Perfectly",
+          "The End of Chaos Theory",
+          "Little Things We Cannot Control"
+        ],
+        "ans": 1,
+        "detail": {
+          "core": "나비의 날갯짓이 허리케인으로 이어질 수 있다는 비유(작은 변화 → 예상하지 못한 큰 결과)와 마지막 단락의 '작은 행동이 내일 큰 차이를 만든다'는 메시지를 함께 담은 ②가 가장 적절합니다.",
+          "traps": "①의 허리케인은 하나의 예시일 뿐입니다.<br>③은 글에서 예측의 한계를 말하므로 정반대입니다.<br>④·⑤는 글의 핵심 소재를 담지 못합니다.",
+          "point": "제목에는 글의 중심 소재(<b>The Butterfly Effect</b>)와 필자의 주장(<b>Small Actions, Big Consequences</b>)이 함께 들어가야 합니다."
+        }
+      },
+      {
+        "type": "요지 파악",
+        "q": "윗글의 요지로 가장 적절한 것은?",
+        "passage": "Both good and bad changes can begin with little things we do every day... If each person does something small to make the world better, those actions can grow into something big. Never think your small actions are meaningless. A small change today can make a big difference tomorrow.",
+        "choices": [
+          "복잡한 체계의 세부 사항을 모두 알면 미래를 정확히 예측할 수 있다.",
+          "작은 변화와 작은 행동이 쌓여 예상하지 못한 큰 결과와 큰 변화를 만든다.",
+          "나비는 날개를 펄럭여 허리케인을 직접 만들어 내는 강한 힘을 지닌다.",
+          "세상을 바꾸는 것은 전쟁이나 지진 같은 거대한 사건뿐이다.",
+          "좋은 행동만 다른 사람에게 영향을 주고 나쁜 행동은 아무런 영향이 없다."
+        ],
+        "ans": 1,
+        "detail": {
+          "core": "두 번째 단락에서 '작은 변화가 예상치 못한 결과로 이어진다'는 나비효과의 원리를 설명하고, 마지막 단락에서 '오늘의 작은 변화가 내일 큰 차이를 만든다'고 강조하므로 ②가 정확한 요지입니다.",
+          "traps": "①은 '체계의 세부 사항을 모두 아는 것은 불가능하다'고 한 내용과 반대입니다.<br>③은 나비가 허리케인을 직접 만드는 것이 아니라고 명시했습니다.<br>④는 첫 단락에서 부정하는 통념이고, ⑤는 나쁜 행동도 퍼져 남을 해친다고 했습니다.",
+          "point": "요지는 <b>마지막 단락의 결론 문장</b>과 <b>두 번째 단락의 원리</b>를 함께 담은 선지가 정답입니다."
+        }
+      },
+      {
+        "type": "글의 순서",
+        "q": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?",
+        "passage": "<b>[주어진 글]</b><br>People often think that big events, such as wars or earthquakes, change the world. However, Chaos Theory tells us that the things that cause a change in the world are actually the little things. Unlike predictable events, this theory deals with complex systems that are difficult to predict.<br><br><b>(A)</b> The Butterfly Effect teaches us that the world we see today is shaped by many small actions. Both good and bad changes can begin with little things we do every day. A kind word, helping a friend, saving water, or picking up litter may seem unimportant, but these actions can influence others and create positive changes.<br><b>(B)</b> Chaos Theory explains how small changes in a complex system can lead to unexpected results. This idea is called the Butterfly Effect. It is often explained with an example: a butterfly flapping its wings in one part of the world may help cause a hurricane far away. It shows that small initial differences may lead to unforeseen consequences over time.<br><b>(C)</b> We cannot control everything in the world, but we can choose our actions. If each person does something small to make the world better, those actions can grow into something big. Never think your small actions are meaningless.",
+        "choices": [
+          "(A) - (C) - (B)",
+          "(B) - (A) - (C)",
+          "(B) - (C) - (A)",
+          "(C) - (A) - (B)",
+          "(C) - (B) - (A)"
+        ],
+        "ans": 1,
+        "detail": {
+          "core": "주어진 글에서 카오스 이론이 세상의 변화를 만드는 '작은 것들'을 다룬다고 했으므로, 그 이론이 '나비효과'라는 이름으로 구체화되는 (B)가 바로 이어져야 합니다(Chaos Theory explains ~ This idea is called the Butterfly Effect). 이어 (A)의 'The Butterfly Effect teaches us ~'가 나비효과의 의미를 일상의 작은 행동으로 확장하고, 마지막 (C)에서 '우리는 행동을 선택할 수 있다'며 결론을 맺는 (B)-(A)-(C)가 자연스럽습니다.",
+          "traps": "(A)를 먼저 두면 (B)에 나오는 'This idea is called the Butterfly Effect'의 가리킬 대상이 없어집니다.<br>(C)를 중간에 두면 결론(작은 변화가 내일 큰 차이를 만든다)이 글 중간에 나와 흐름이 끊깁니다.",
+          "point": "순서 문제는 <b>대명사·연결어(This idea, teaches us)</b>와 <b>결론 표지(마지막에 와야 하는 메시지)</b>를 단서로 잡습니다."
+        }
+      },
+      {
+        "type": "문장 삽입",
+        "q": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳은?",
+        "passage": "<b>[주어진 문장]</b><br><span style='color:#e11d48; font-weight:700;'>In the same way, small negative actions can also spread and hurt others.</span><br><br>The Butterfly Effect teaches us that the world we see today is shaped by many small actions. [ 1 ] Both good and bad changes can begin with little things we do every day. [ 2 ] A kind word, helping a friend, saving water, or picking up litter may seem unimportant, but these actions can influence others and create positive changes. [ 3 ] We cannot control everything in the world, but we can choose our actions. [ 4 ] If each person does something small to make the world better, those actions can grow into something big. [ 5 ] Never think your small actions are meaningless.",
+        "choices": [
+          "[ 1 ]",
+          "[ 2 ]",
+          "[ 3 ]",
+          "[ 4 ]",
+          "[ 5 ]"
+        ],
+        "ans": 2,
+        "detail": {
+          "core": "주어진 문장의 'In the same way'는 바로 앞의 '작은 긍정적 행동이 긍정적 변화를 만든다'는 내용을 이어받아, 부정적 행동도 퍼져 남을 해칠 수 있다는 대칭적 내용을 덧붙이므로 [3]이 정답입니다.",
+          "traps": "[1]·[2]는 나비효과의 일반 원리와 '좋은 변화·나쁜 변화'의 도입부라 '부정적 행동'을 구체화하기에 이릅니다.<br>[4] 뒤에는 '우리는 행동을 선택할 수 있다'는 결론이 이어져 어색합니다.",
+          "point": "삽입 문제는 <b>In the same way / However / For example</b> 같은 연결어가 가리키는 <b>앞 문장의 내용</b>을 먼저 찾습니다."
+        }
+      },
+      {
+        "type": "함축 의미 추론",
+        "q": "밑줄 친 <u>a butterfly flapping its wings in one part of the world may help cause a hurricane far away</u>가 윗글에서 의미하는 바로 가장 적절한 것은?",
+        "passage": "Chaos Theory explains how small changes in a complex system can lead to unexpected results. This idea is called the Butterfly Effect. It is often explained with an example: <u>a butterfly flapping its wings in one part of the world may help cause a hurricane far away</u>. This does not mean that a butterfly can really create a hurricane.",
+        "choices": [
+          "A butterfly is strong enough to create a hurricane by itself.",
+          "A very small change can lead to an unexpected and huge result over time.",
+          "Hurricanes always begin in the same part of the world where butterflies live.",
+          "Only scientists can understand how butterflies change the weather.",
+          "Big events such as wars have nothing to do with small things."
+        ],
+        "ans": 1,
+        "detail": {
+          "core": "바로 뒤 문장에서 '나비가 정말로 허리케인을 만들 수 있다는 뜻은 아니다'라고 했으므로, 이 비유는 '아주 작은 변화가 시간이 지나 예상하지 못한 거대한 결과로 이어질 수 있다'는 나비효과의 원리를 보여 줍니다.",
+          "traps": "①은 바로 뒤에서 부정하는 내용입니다.<br>③·④는 본문에 없는 내용입니다.<br>⑤는 첫 단락의 통념(큰 사건이 세상을 바꾼다)을 그대로 옮긴 오답입니다.",
+          "point": "함축 의미는 <b>밑줄 친 문장의 직역</b>이 아니라 <b>앞뒤 문장이 재진술한 의미</b>로 풀어야 합니다."
+        }
+      },
+      {
+        "type": "어법 오류 찾기 1",
+        "q": "다음 밑줄 친 ①~⑤ 중, 어법상 틀린 것은?",
+        "passage": "People often think that big events, such as wars or earthquakes, ① <u>change</u> the world. However, this theory deals with complex systems that are difficult ② <u>to predict</u>. It suggests that the predictability of systems ③ <u>are</u> limited simply because it is not possible to know all of the small details of a system. Chaos Theory explains how small changes in a complex system can lead ④ <u>to</u> unexpected results. A butterfly flapping its wings may help ⑤ <u>cause</u> a hurricane far away.",
+        "choices": [
+          "① change",
+          "② to predict",
+          "③ are",
+          "④ to",
+          "⑤ cause"
+        ],
+        "ans": 2,
+        "detail": {
+          "core": "③ 주어는 the predictability(예측 가능성)로 단수이므로 동사는 <b>is</b>가 되어야 합니다.",
+          "traps": "① 주어가 복수(big events)라 change가 맞습니다.<br>②는 'be difficult to predict' 구문, ④는 'lead to(~로 이어지다)', ⑤는 'help + 동사원형(cause)'으로 모두 옳습니다.",
+          "point": "어법 문제는 <b>주어와 동사의 수 일치</b>를 가장 먼저 확인합니다. 주어 뒤에 전치사구가 길게 붙어 있어도 주어는 맨 앞 명사입니다."
+        }
+      },
+      {
+        "type": "어법 양자택일 2",
+        "q": "다음 (A), (B), (C)의 각 네모 안에서 어법에 맞는 표현으로 가장 적절한 것은?",
+        "passage": "<b>(A)</b> [Although / However], Chaos Theory tells us that the things that cause a change in the world are actually the little things.<br><b>(B)</b> It is often explained with an example: a butterfly [flapping / flapped] its wings in one part of the world may help cause a hurricane far away.<br><b>(C)</b> If each person [does / will do] something small to make the world better, those actions can grow into something big.",
+        "choices": [
+          "(A) Although - (B) flapping - (C) does",
+          "(A) However - (B) flapping - (C) does",
+          "(A) However - (B) flapped - (C) does",
+          "(A) However - (B) flapping - (C) will do",
+          "(A) Although - (B) flapped - (C) will do"
+        ],
+        "ans": 1,
+        "detail": {
+          "core": "(A) 뒤에 완전한 절이 이어지므로 접속사가 아니라 '그러나'라는 부사 However가 와야 합니다. (B) a butterfly와 its wings의 능동 관계를 나타내는 현재분사 flapping이 맞고, (C) 조건의 부사절에서는 미래의 일도 현재시제로 쓰므로 does가 맞습니다.",
+          "traps": "(A) Although는 'Although + 주어 + 동사' 형태의 절이 필요합니다.<br>(B) flapped는 수동 관계가 되어 '날개가 펴진 나비'라는 다른 의미가 됩니다.<br>(C) will do는 조건절에서 쓰지 않습니다.",
+          "point": "양자택일은 <b>(A) 접속사/부사, (B) 분사, (C) 시제</b>처럼 서로 다른 포인트를 하나씩 묻는 경우가 많으므로 각각 따로 판단합니다."
+        }
+      },
+      {
+        "type": "문맥상 어휘",
+        "q": "다음 밑줄 친 ①~⑤ 중, 문맥상 낱말의 쓰임이 적절하지 않은 것은?",
+        "passage": "Unlike predictable events, this theory deals with complex systems that are difficult to predict. It suggests that the predictability of systems is ① <u>limited</u>. Chaos Theory explains how small changes in a complex system can lead to ② <u>unexpected</u> results. A kind word, helping a friend, saving water, or picking up litter may seem ③ <u>unimportant</u>, but these actions can influence others and create ④ <u>positive</u> changes. Never think your small actions are ⑤ <u>meaningful</u>.",
+        "choices": [
+          "① limited",
+          "② unexpected",
+          "③ unimportant",
+          "④ positive",
+          "⑤ meaningful"
+        ],
+        "ans": 4,
+        "detail": {
+          "core": "⑤ 마지막 문장은 '당신의 작은 행동이 의미 없다고 생각하지 마세요'라는 뜻이므로 <b>meaningless</b>가 와야 합니다. meaningful은 문맥과 정반대입니다.",
+          "traps": "① limited(제한적인), ② unexpected(예상하지 못한), ③ unimportant(중요하지 않은), ④ positive(긍정적인)는 모두 앞뒤 문맥에 맞습니다.",
+          "point": "어휘 문제는 <b>바로 뒤 문장의 재진술</b>을 확인하면 답이 드러납니다. 'Never think ~ are meaningless'가 결정적 단서입니다."
+        }
+      },
+      {
+        "type": "빈칸 추론",
+        "q": "윗글의 빈칸에 들어갈 말로 가장 적절한 것은?",
+        "passage": "The Butterfly Effect teaches us that the world we see today is shaped by many small actions. Both good and bad changes can begin with little things we do every day. We cannot control everything in the world, but we can choose our actions. Never think your small actions are meaningless. A small change today can ________________________.",
+        "choices": [
+          "be ignored because it is too small to matter",
+          "make a big difference tomorrow",
+          "affect only the person who does it",
+          "never lead to any real change",
+          "be replaced by big events like wars"
+        ],
+        "ans": 1,
+        "detail": {
+          "core": "마지막 문장은 '오늘의 작은 변화가 내일 큰 차이를 만들 수 있다'는 글의 결론입니다. 바로 앞 문장의 '작은 행동이 의미 없다고 생각하지 마라'와도 자연스럽게 이어지는 ②가 정답입니다.",
+          "traps": "①·④는 작은 변화의 가치를 부정해 글의 주장과 반대입니다.<br>③은 '다른 사람에게도 영향을 준다'는 본문과 어긋나고, ⑤는 큰 사건이 작은 변화를 대체한다는 내용으로 글과 무관합니다.",
+          "point": "빈칸이 마지막 문장이면 <b>글 전체의 결론</b>이 들어갑니다. 'make a big difference'가 핵심 표현입니다."
+        }
+      }
+    ],
+    "tf_en": [
+      {
+        "no": 1,
+        "q": "Big events such as wars and earthquakes are actually the little things that change the world.",
+        "ans": "F",
+        "exp": "거짓(F): 큰 사건이 아니라 작은 것들이 세상을 바꾼다고 했습니다(the things that cause a change in the world are actually the little things)."
+      },
+      {
+        "no": 2,
+        "q": "Chaos Theory deals with complex systems that are difficult to predict.",
+        "ans": "T",
+        "exp": "참(T): this theory deals with complex systems that are difficult to predict.라고 명시했습니다."
+      },
+      {
+        "no": 3,
+        "q": "A butterfly can really create a hurricane by itself.",
+        "ans": "F",
+        "exp": "거짓(F): This does not mean that a butterfly can really create a hurricane. — 나비가 허리케인을 직접 만드는 것은 아닙니다."
+      },
+      {
+        "no": 4,
+        "q": "Small negative actions can also spread and hurt others.",
+        "ans": "T",
+        "exp": "참(T): In the same way, small negative actions can also spread and hurt others.라고 했습니다."
+      },
+      {
+        "no": 5,
+        "q": "The passage says that we can control everything in the world.",
+        "ans": "F",
+        "exp": "거짓(F): We cannot control everything in the world, but we can choose our actions. — 모든 것을 통제할 수는 없습니다."
+      }
+    ],
+    "tf_ko": [
+      {
+        "no": 1,
+        "q": "카오스 이론은 예측하기 어려운 복잡한 체계를 다룬다.",
+        "ans": "T",
+        "exp": "참(T): this theory deals with complex systems that are difficult to predict. — 예측하기 어려운 복잡한 체계를 다룹니다."
+      },
+      {
+        "no": 2,
+        "q": "나비효과는 나비가 직접 허리케인을 만들어 낸다는 뜻이다.",
+        "ans": "F",
+        "exp": "거짓(F): 나비가 허리케인을 직접 만든다는 뜻이 아니라, 작은 초기의 차이가 시간이 지나 예측하지 못한 결과로 이어질 수 있음을 보여 주는 비유입니다."
+      },
+      {
+        "no": 3,
+        "q": "작은 부정적인 행동도 퍼져서 다른 사람을 해칠 수 있다.",
+        "ans": "T",
+        "exp": "참(T): small negative actions can also spread and hurt others.라고 했습니다."
+      },
+      {
+        "no": 4,
+        "q": "우리는 세상의 모든 것을 통제할 수 있다.",
+        "ans": "F",
+        "exp": "거짓(F): We cannot control everything in the world, but we can choose our actions. — 통제할 수 있는 것은 '우리의 행동'입니다."
+      },
+      {
+        "no": 5,
+        "q": "오늘의 작은 변화가 내일 큰 차이를 만들 수 있다.",
+        "ans": "T",
+        "exp": "참(T): A small change today can make a big difference tomorrow. — 글의 결론 문장입니다."
+      }
+    ]
+  },
+  13: {
+    "id": 13,
+    "course": "수지중2",
+    "title": "The Ending of the Story",
+    "sub": "2학년 Lesson 8. Extra Reading (2)",
+    "paragraphs": [
+      {
+        "num": 1,
+        "en": "He sat down and looked closely at the mud on his shoes. \"No, it can't be,\" said Eckels. \"It's all because of this little thing?\" He was shocked.",
+        "ko": "그는 앉아서 자신의 신발에 묻은 진흙을 가까이 들여다보았습니다. \"아니야, 그럴 리가 없어.\"라고 에켈스가 말했습니다. \"이 모든 게 이 작은 것 때문이라고?\" 그는 충격을 받았습니다.",
+        "syntaxes": [
+          {
+            "title": "looked closely at",
+            "desc": "동사 looked를 수식하는 부사 closely(가까이, 자세히)가 쓰였습니다. 형용사 close가 아니라 부사형입니다."
+          },
+          {
+            "title": "It can't be",
+            "desc": "조동사 can의 부정형으로 '~일 리가 없다'는 강한 추측을 나타냅니다."
+          },
+          {
+            "title": "because of this little thing",
+            "desc": "because of + 명사(구)로 '~ 때문에'를 뜻합니다. 뒤에 절이 오면 because를 씁니다."
+          },
+          {
+            "title": "He was shocked",
+            "desc": "사람이 감정을 느끼는 주체이므로 과거분사 shocked를 씁니다(감정을 일으키는 대상이면 shocking)."
+          }
+        ]
+      },
+      {
+        "num": 2,
+        "en": "In the mud on his right shoe, he found a small dead butterfly.",
+        "ko": "오른쪽 신발에 묻은 진흙 속에서, 그는 작고 죽은 나비 한 마리를 발견했습니다.",
+        "syntaxes": [
+          {
+            "title": "In the mud on his right shoe",
+            "desc": "전치사구가 문장 앞으로 나와 장소를 강조합니다."
+          },
+          {
+            "title": "a small dead butterfly",
+            "desc": "명사 butterfly를 형용사 small과 dead가 앞에서 수식합니다. 동사 died가 아니라 형용사 dead를 써야 합니다."
+          }
+        ]
+      }
+    ],
+    "exams": [
+      {
+        "type": "주제 추론",
+        "q": "윗글의 주제로 가장 적절한 것은?",
+        "passage": "He sat down and looked closely at the mud on his shoes. \"No, it can't be,\" said Eckels. \"It's all because of this little thing?\" He was shocked. In the mud on his right shoe, he found a small dead butterfly.",
+        "choices": [
+          "The joy of finding a rare butterfly in the mud",
+          "The shocking realization that a tiny thing brought a huge change",
+          "How to clean mud off shoes after a long walk",
+          "The reason why people should not study butterflies",
+          "Ways to protect butterflies from hurricanes"
+        ],
+        "ans": 1,
+        "detail": {
+          "core": "에켈스는 신발에 묻은 진흙에서 '작은 죽은 나비'를 발견하고 충격을 받습니다. 아주 작은 것 하나가 모든 것을 바꾸었다는 깨달음이 이 장면의 핵심이므로 ②가 적절합니다.",
+          "traps": "① 나비를 발견한 기쁨이나 ③ 청소 방법은 글의 초점이 아닙니다.<br>④·⑤는 본문에 없는 내용입니다.",
+          "point": "짧은 이야기 지문의 주제는 <b>인물이 겪은 사건과 그로 인한 깨달음</b>을 한 문장으로 묶어 찾습니다."
+        }
+      },
+      {
+        "type": "제목 추론",
+        "q": "What is the best title for the passage?",
+        "passage": "\"No, it can't be,\" said Eckels. \"It's all because of this little thing?\" He was shocked. In the mud on his right shoe, he found a small dead butterfly.",
+        "choices": [
+          "A Long Walk in the Rain",
+          "The Small Dead Butterfly: The Tiny Cause of a Great Change",
+          "Why Eckels Bought New Shoes",
+          "How to Catch a Butterfly in the Mud",
+          "The Last Day of the World"
+        ],
+        "ans": 1,
+        "detail": {
+          "core": "진흙 속의 '작은 죽은 나비'가 거대한 변화의 원인이었다는 내용을 담은 ②가 가장 적절합니다.",
+          "traps": "①·③·⑤는 본문과 무관하고, ④는 나비를 잡는 방법을 다루지 않습니다.",
+          "point": "이야기 지문의 제목은 <b>핵심 사물(small dead butterfly)</b>과 <b>그 의미(원인 → 큰 변화)</b>를 함께 담습니다."
+        }
+      },
+      {
+        "type": "요지 파악",
+        "q": "윗글의 요지로 가장 적절한 것은?",
+        "passage": "\"No, it can't be,\" said Eckels. \"It's all because of this little thing?\" He was shocked. In the mud on his right shoe, he found a small dead butterfly.",
+        "choices": [
+          "에켈스는 진흙 묻은 신발을 보고 기뻐했다.",
+          "아주 작은 것 하나가 엄청난 결과를 낳았다는 사실에 에켈스는 충격을 받았다.",
+          "에켈스는 나비를 잡기 위해 먼 곳으로 여행을 떠났다.",
+          "신발에 묻은 진흙은 시간이 지나면 저절로 사라진다.",
+          "나비는 허리케인을 직접 만들어 내는 강한 힘을 가지고 있다."
+        ],
+        "ans": 1,
+        "detail": {
+          "core": "'It's all because of this little thing?'(이 모든 게 이 작은 것 때문이라고?)와 'He was shocked.'(그는 충격을 받았다)가 핵심입니다. 작은 나비 하나 때문에 모든 것이 달라졌다는 사실에 충격을 받은 장면이 요지입니다.",
+          "traps": "①은 감정(shocked)과 반대이고, ③·④는 본문에 없는 내용입니다.<br>⑤의 '나비가 허리케인을 직접 만든다'는 나비효과 지문에서 부정한 내용입니다.",
+          "point": "요지는 <b>인물의 말과 감정</b>에 그대로 드러납니다. 인용문 + 감정 어구를 함께 읽으세요."
+        }
+      },
+      {
+        "type": "함축 의미 추론",
+        "q": "밑줄 친 <u>It's all because of this little thing?</u>가 의미하는 바로 가장 적절한 것은?",
+        "passage": "\"No, it can't be,\" said Eckels. \"<u>It's all because of this little thing?</u>\" He was shocked. In the mud on his right shoe, he found a small dead butterfly.",
+        "choices": [
+          "Eckels cannot believe that such a small thing changed everything.",
+          "Eckels is happy to find a gift on his shoe.",
+          "Eckels wants to buy a new pair of shoes.",
+          "Eckels thinks the butterfly is a huge and dangerous animal.",
+          "Eckels does not know what a butterfly looks like."
+        ],
+        "ans": 0,
+        "detail": {
+          "core": "바로 앞의 'No, it can't be.'(그럴 리가 없어)와 뒤의 'He was shocked.'(그는 충격을 받았다)로 보아, 아주 작은 것이 모든 것을 바꾸었다는 사실을 믿을 수 없다는 뜻입니다.",
+          "traps": "②·③·⑤는 본문에 근거가 없습니다.<br>④는 나비를 '작은 것(a small dead butterfly)'이라고 했으므로 반대입니다.",
+          "point": "함축 의미는 <b>인물의 말(No, it can't be)</b>과 <b>감정(shocked)</b>을 함께 봐야 정확해집니다."
+        }
+      },
+      {
+        "type": "어법 오류 찾기 1",
+        "q": "다음 밑줄 친 ①~⑤ 중, 어법상 틀린 것은?",
+        "passage": "He sat down and looked ① <u>closely</u> at the mud on his shoes. \"No, it can't ② <u>be</u>,\" said Eckels. \"It's all ③ <u>because of</u> this little thing?\" He ④ <u>was shocked</u>. In the mud on his right shoe, he found a small ⑤ <u>died</u> butterfly.",
+        "choices": [
+          "① closely",
+          "② be",
+          "③ because of",
+          "④ was shocked",
+          "⑤ died"
+        ],
+        "ans": 4,
+        "detail": {
+          "core": "⑤ 명사 butterfly를 앞에서 수식하려면 형용사 <b>dead</b>가 와야 합니다. died는 동사의 과거형이라 명사를 꾸밀 수 없습니다.",
+          "traps": "① look을 수식하는 부사 closely, ② 조동사 뒤 동사원형 be, ③ because of + 명사, ④ 사람이 감정을 느끼는 수동태 was shocked — 모두 옳습니다.",
+          "point": "명사 앞자리는 <b>형용사</b>만 올 수 있습니다. 동사형(died)이 보이면 반드시 의심하세요."
+        }
+      },
+      {
+        "type": "어법 양자택일 2",
+        "q": "다음 (A), (B), (C)의 각 네모 안에서 어법에 맞는 표현으로 가장 적절한 것은?",
+        "passage": "<b>(A)</b> He sat down and looked [closely / close] at the mud on his shoes.<br><b>(B)</b> \"It's all [because of / because] this little thing?\"<br><b>(C)</b> \"No, it can't be,\" said Eckels. He was [shocking / shocked].",
+        "choices": [
+          "(A) closely - (B) because of - (C) shocked",
+          "(A) close - (B) because of - (C) shocked",
+          "(A) closely - (B) because - (C) shocked",
+          "(A) closely - (B) because of - (C) shocking",
+          "(A) close - (B) because - (C) shocking"
+        ],
+        "ans": 0,
+        "detail": {
+          "core": "(A) 동사 looked를 수식하는 부사 closely가 맞습니다. (B) 뒤에 명사 this little thing이 오므로 전치사 because of가 맞고, (C) 사람이 감정을 느끼는 주체이므로 과거분사 shocked가 맞습니다.",
+          "traps": "(A) close는 형용사·동사이므로 동사 looked를 수식할 수 없습니다.<br>(B) because는 뒤에 절이 와야 합니다.<br>(C) shocking은 '충격적인'이라는 뜻으로 감정을 주는 대상에 씁니다.",
+          "point": "양자택일은 <b>부사/형용사, 전치사/접속사, -ed/-ing</b>의 구별을 묻는 기본 유형입니다."
+        }
+      },
+      {
+        "type": "문맥상 어휘",
+        "q": "다음 밑줄 친 ①~⑤ 중, 문맥상 낱말의 쓰임이 적절하지 않은 것은?",
+        "passage": "\"No, it can't be,\" said Eckels. He was ① <u>shocked</u>. In the mud on his right shoe, he found a small ② <u>dead</u> butterfly. He sat down and looked ③ <u>closely</u> at the mud on his shoes. Eckels thought the butterfly was ④ <u>unimportant</u>, but it had completely ⑤ <u>preserved</u> the future.",
+        "choices": [
+          "① shocked",
+          "② dead",
+          "③ closely",
+          "④ unimportant",
+          "⑤ preserved"
+        ],
+        "ans": 4,
+        "detail": {
+          "core": "⑤ 작은 나비가 미래를 '보존했다(preserved)'는 것은 문맥과 반대입니다. 작은 행동이 미래를 완전히 <b>바꾸었다(changed)</b>는 내용이 되어야 합니다.",
+          "traps": "① shocked(충격을 받은), ② dead(죽은), ③ closely(가까이), ④ unimportant(중요하지 않은)은 모두 본문의 흐름에 맞습니다.",
+          "point": "어휘 문제는 <b>but</b> 뒤에서 의미가 뒤집히는 지점을 확인합니다. '작은 것이 중요하지 않아 보였지만 → 미래를 바꾸었다'가 핵심입니다."
+        }
+      },
+      {
+        "type": "빈칸 추론",
+        "q": "윗글의 빈칸에 들어갈 말로 가장 적절한 것은?",
+        "passage": "\"No, it can't be,\" said Eckels. \"It's all because of this little thing?\" In the mud on his right shoe, he found a small dead butterfly. He was shocked because he realized that ________________________.",
+        "choices": [
+          "the butterfly was still alive and beautiful",
+          "his shoes were ruined by the mud",
+          "such a small thing could change everything",
+          "butterflies are stronger than hurricanes",
+          "he had forgotten to clean his shoes"
+        ],
+        "ans": 2,
+        "detail": {
+          "core": "나비효과를 보여 주는 마지막 장면입니다. 진흙에 묻은 '작은 죽은 나비' 때문에 모든 것이 달라졌다는 사실을 깨달았기 때문에 충격을 받은 것이므로 ③이 정답입니다.",
+          "traps": "①은 나비가 살아 있다는 내용이라 본문(dead)과 반대이고, ②·⑤는 충격의 이유로 부적절합니다.<br>④의 '나비가 허리케인보다 강하다'는 나비효과 지문에서 부정한 내용입니다.",
+          "point": "인물의 감정 이유를 묻는 빈칸은 <b>앞에서 제시된 사건</b>(작은 나비 발견)과 <b>작은 것의 결과</b>(모든 것이 달라짐)를 연결합니다."
+        }
+      },
+      {
+        "type": "내용 일치",
+        "q": "윗글의 내용과 일치하는 것은?",
+        "passage": "He sat down and looked closely at the mud on his shoes. \"No, it can't be,\" said Eckels. \"It's all because of this little thing?\" He was shocked. In the mud on his right shoe, he found a small dead butterfly.",
+        "choices": [
+          "에켈스는 서서 신발을 바라보았다.",
+          "에켈스는 신발에서 살아 있는 나비를 발견했다.",
+          "에켈스는 오른쪽 신발의 진흙에서 나비를 발견했다.",
+          "에켈스는 나비를 보고 아무런 감정도 느끼지 않았다.",
+          "에켈스는 나비를 잡아서 손에 들고 있었다."
+        ],
+        "ans": 2,
+        "detail": {
+          "core": "본문: In the mud on his right shoe, he found a small dead butterfly. — 오른쪽 신발의 진흙에서 죽은 나비를 발견했습니다. 그는 앉았고(sat down), 충격을 받았으며(shocked), 나비는 죽어 있었습니다(dead).",
+          "traps": "① 서서(→ sat down), ② 살아 있는(→ dead), ④ 아무 감정도(→ shocked), ⑤ 손에 들고(→ found in the mud) 모두 본문과 다릅니다.",
+          "point": "내용 일치는 <b>동작·감정·사물의 상태</b>를 하나씩 본문과 대조합니다."
+        }
+      },
+      {
+        "type": "심경 추론",
+        "q": "밑줄 친 <u>He was shocked.</u>에 나타난 Eckels의 심경으로 가장 적절한 것은?",
+        "passage": "\"No, it can't be,\" said Eckels. \"It's all because of this little thing?\" <u>He was shocked.</u> In the mud on his right shoe, he found a small dead butterfly.",
+        "choices": [
+          "relieved and proud",
+          "excited and joyful",
+          "surprised and fearful",
+          "calm and indifferent",
+          "grateful and hopeful"
+        ],
+        "ans": 2,
+        "detail": {
+          "core": "아주 작은 나비 하나 때문에 모든 것이 달라졌다는 사실을 깨달은 순간이므로 '충격과 두려움'을 나타내는 ③이 적절합니다.",
+          "traps": "① relieved(안도), ② excited·joyful(기쁨), ④ calm·indifferent(무관심), ⑤ grateful·hopeful(감사)은 모두 상황과 어긋납니다.",
+          "point": "심경 문제는 <b>감정 형용사의 짝</b>(shocked ↔ surprised/fearful)을 익혀 두면 빠르게 풀립니다."
+        }
+      }
+    ],
+    "tf_en": [
+      {
+        "no": 1,
+        "q": "Eckels was happy to find the butterfly on his shoe.",
+        "ans": "F",
+        "exp": "거짓(F): He was shocked. — 그는 기뻐한 것이 아니라 충격을 받았습니다."
+      },
+      {
+        "no": 2,
+        "q": "Eckels found the butterfly in the mud on his right shoe.",
+        "ans": "T",
+        "exp": "참(T): In the mud on his right shoe, he found a small dead butterfly."
+      },
+      {
+        "no": 3,
+        "q": "The butterfly Eckels found was large and alive.",
+        "ans": "F",
+        "exp": "거짓(F): a small dead butterfly — 작고 죽어 있는 나비였습니다."
+      },
+      {
+        "no": 4,
+        "q": "Eckels sat down and looked closely at the mud on his shoes.",
+        "ans": "T",
+        "exp": "참(T): He sat down and looked closely at the mud on his shoes."
+      },
+      {
+        "no": 5,
+        "q": "\"It's all because of this little thing?\" shows that Eckels was shocked.",
+        "ans": "T",
+        "exp": "참(T): 바로 이어지는 He was shocked.와 함께, 작은 것 하나가 모든 것을 바꾸었다는 사실을 믿기 어려워하는 마음이 드러납니다."
+      }
+    ],
+    "tf_ko": [
+      {
+        "no": 1,
+        "q": "에켈스는 서서 신발을 살펴보았다.",
+        "ans": "F",
+        "exp": "거짓(F): He sat down — 그는 '앉아서' 신발을 살펴보았습니다."
+      },
+      {
+        "no": 2,
+        "q": "에켈스는 오른쪽 신발의 진흙에서 작은 나비를 발견했다.",
+        "ans": "T",
+        "exp": "참(T): In the mud on his right shoe, he found a small dead butterfly."
+      },
+      {
+        "no": 3,
+        "q": "에켈스가 발견한 나비는 살아 있었다.",
+        "ans": "F",
+        "exp": "거짓(F): dead butterfly — 나비는 죽어 있었습니다."
+      },
+      {
+        "no": 4,
+        "q": "에켈스는 이 모든 일이 작은 것 때문이라고 생각하며 충격을 받았다.",
+        "ans": "T",
+        "exp": "참(T): \"It's all because of this little thing?\" He was shocked. — 작은 것 때문에 모든 것이 달라졌다는 사실에 충격을 받았습니다."
+      },
+      {
+        "no": 5,
+        "q": "에켈스는 신발에 묻은 진흙을 보고 웃었다.",
+        "ans": "F",
+        "exp": "거짓(F): 웃지 않았습니다. 그는 충격을 받았습니다(He was shocked)."
       }
     ]
   },
@@ -5718,9 +6367,9 @@ function initCourseFiltersUI() {
   const btnHalf = document.getElementById('courseFilterHalf');
   const btnB13 = document.getElementById('courseFilterB13');
 
-  if (btnAll) btnAll.innerHTML = '⭐ 전체 지문 (11)';
+  if (btnAll) btnAll.innerHTML = '⭐ 전체 지문 (13)';
   if (btnB13) btnB13.innerHTML = '📗 예비고1 빠바 기초세우기 13강 관계사 (5개 지문)';
-  if (btnSuji) btnSuji.innerHTML = '🏫 수지중2 7과 외부지문 (2개 지문)';
+  if (btnSuji) btnSuji.innerHTML = '🏫 수지중2 7·8과 외부지문 (4개 지문)';
   if (btnBbaba) btnBbaba.innerHTML = '📘 예비고1 빠바 기초세우기 01강 (4개 지문)';
   if (btnHalf) btnHalf.innerHTML = '🕒 예비고1 하프모고 1~3회차 (27개 지문)';
 
