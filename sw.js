@@ -12,7 +12,8 @@
 // v193: 수지중1 자기주도 — 12/2(수) 하루만 '6·7·8과 본문 1시간 반복암기'(1단계 본문 단어 76개 → 2단계 본문 85문장 전체 교과서 순서 어순배열 → 3단계 본문 빈칸 20 + 본문 OX 10), 12/4부터 기본값 복귀 — index.html
 // v194: 수지중2 8과 외부지문 2편(자연의 균형·과학 발전의 한계) 전면 탑재 — 단어 78개 세트 2개, 2단계 문장 31개(총 142), 3단계 지문 빈칸 56문항(회차당 15) + 내용이해 OX 12 + 변형 모의 20, 자기주도·단어 숙제 12/13까지 매일 개방, reading.html 지문 2편(변형 10제·TF 10제) — index.html·reading.html
 // v195: 수지중2 12/2(수) 자기주도만 8과 외부 2번(자연의 균형)·3번(과학 발전의 한계) 제외 — 2단계 는 111문장(35문장씩)·3단계는 본문 빈칸 15 + OX 10 + 어법 5, 1단계 단어는 그대로 (index.html)
-const CACHE_NAME = 'topedu-pwa-v195';
+// v196: reading.html 수지중2 8과 외부 2번(자연의 균형)·3번(과학 발전의 한계) 지문 검수 반영 — 구문 해설 관계대명사 주격/목적격 정정(everything that science makes possible = 목적격, decisions that once required = 주격), provide A for B 문형 설명 정정, 14번 글의 순서 (B) 문단 3문장 복원, 현재완료 의미·the way how 불가·allow/let/make 의미 차이 보완, OX 정답 배열 섞기, 부제목에 시험범위(외부 2·3번) 표기 (reading.html)
+const CACHE_NAME = 'topedu-pwa-v196';
 const STATE_DB = 'topedu_sw_state';
 
 /* v83: 알림 아이콘은 실제 PNG 파일만 사용합니다.
