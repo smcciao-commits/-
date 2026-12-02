@@ -14,7 +14,8 @@
 // v195: 수지중2 12/2(수) 자기주도만 8과 외부 2번(자연의 균형)·3번(과학 발전의 한계) 제외 — 2단계 는 111문장(35문장씩)·3단계는 본문 빈칸 15 + OX 10 + 어법 5, 1단계 단어는 그대로 (index.html)
 // v196: reading.html 수지중2 8과 외부 2번(자연의 균형)·3번(과학 발전의 한계) 지문 검수 반영 — 구문 해설 관계대명사 주격/목적격 정정(everything that science makes possible = 목적격, decisions that once required = 주격), provide A for B 문형 설명 정정, 14번 글의 순서 (B) 문단 3문장 복원, 현재완료 의미·the way how 불가·allow/let/make 의미 차이 보완, OX 정답 배열 섞기, 부제목에 시험범위(외부 2·3번) 표기 (reading.html)
 // v197: 수지중2 기말 단어·자기주도 전수 검수(ChatGPT) 반영 — 복수 정답 위험 12문항 정리(probs 26·30·122·15·17·119·96, blanks 24·28·30·33·38·40·41·43·49), 문법 해설·태그 정정(probs 1·5·88·95·97·158, sent 47·101·111), 144 (B) 3문장·145 곤충 감소 사례 복원, 빈칸 발문을 '본문과 같은 표현'으로, 외부 2·3번 OX 배열 섞기, 단어장 유의어·반의어·영영풀이 정리와 7과 외부 1·2번 영영풀이 한글 80개 (index.html)
-const CACHE_NAME = 'topedu-pwa-v197';
+// v198: 홍천고1 마지막 외부지문 SR 18번(Free and Easy Wandering·장자 소요유) 1·2·3단계 탑재 — 1단계 단어 28개 회전 유지, 2단계 본문 23문장 어순배열, 3단계 본문 빈칸 12 + 내용 OX 8 + 어법 고치기 8 (회차당 8·5·5) (index.html)
+const CACHE_NAME = 'topedu-pwa-v198';
 const STATE_DB = 'topedu_sw_state';
 
 /* v83: 알림 아이콘은 실제 PNG 파일만 사용합니다.
