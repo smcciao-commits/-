@@ -17372,7 +17372,7 @@ function ssOvHtml(ban) {
     }
     return s;
   }).join('');
-  h += '<div style="height:12px"></div><label style="font-weight:700;color:#78350f">3단계 문법·독해 (' + en3 + '문제)</label>'
+  h += '<div style="height:12px"></div><label style="font-weight:700;color:#78350f">3단계 ' + (Number(e.s3plan && e.s3plan.blank) ? '본문 빈칸·OX' : '문법·독해') + ' (' + en3 + '문제)</label>'
     + modeSel(3, o3.m || 'auto', '자동 (차례대로)', '단원·문법 주제 골라서', 'grp')
     + '<div id="ssOv3R" style="margin-top:6px;' + (o3.m === 'round' ? '' : 'display:none') + '"><select id="ssOv3r" style="' + selSt + '">'
     + roundOpts(3, o3.r, function (i) {
