@@ -15949,7 +15949,7 @@ function ssViewHub() {
 
   h += '<div class="ssx-stage ' + (open3 ? (SS.done ? '' : 'on') : 'lock') + '">'
     + '<div class="num">3</div>'
-    + '<div class="tx"><b>' + (SS.s3.qs.some(function (q) { return q && q.k === 'blank'; }) ? '본문 빈칸 · OX 확인' : '문법 · 독해 문제') + '</b><span>' + SS.s3.qs.length + '문제 · 약 ' + Math.max(Math.round(SS.goal * 0.33), Math.round(SS.s3.qs.length * 0.4)) + '분' + (open3 ? '' : ' · 2단계를 끝내면 열려요') + '</span></div>'
+    + '<div class="tx"><b>' + (SS.s3.qs.some(function (q) { return q && q.k === 'blank'; }) ? '본문 빈칸 · OX 확인' : '문법 · 독해 문제') + '</b><span>' + SS.s3.qs.length + '문제 · 약 ' + Math.max(8, Math.round(SS.s3.qs.length * 0.4)) + '분' + (open3 ? '' : ' · 2단계를 끝내면 열려요') + '</span></div>'
     + (SS.done ? '<span class="ssx-chip ok">완료</span>' : '')
     + '<button type="button" class="ssx-btn sm ' + (open3 ? 'pri' : '') + '" ' + (open3 ? '' : 'disabled') + ' onclick="ssGoS3()">열기</button>'
     + '</div>';
@@ -17468,7 +17468,10 @@ function ssPrevText() {
       + (ssOvActive(ban) ? ' (오늘 적용 중)' : '');
   } catch (e) {}
   if ((c.myS || []).length || (c.myP || []).length) txt += '<br>✍️ 내가 넣은 것: 문장 ' + (c.myS || []).length + '개 · 문제 ' + (c.myP || []).length + '개' + (c.myOnly ? ' (이것만 출제)' : ' (먼저 출제)');
-  txt += '<br>예상 시간 → 1단계 ' + Math.round((Number(c.goal) || 60) * 0.42) + '분 · 2단계 ' + Math.round((Number(c.goal) || 60) * 0.25) + '분 · 3단계 ' + Math.round((Number(c.goal) || 60) * 0.33) + '분';
+  var _n2 = 0, _n3 = 0;
+  try { _n2 = ssBuildS2(ban, 1, Number(c.sentCount) || 8).length; _n3 = ssBuildS3(ban, 1, Number(c.probCount) || 8).length; } catch (e) {}
+  txt += '<br>예상 시간 → 1단계 ' + Math.round((Number(c.goal) || 60) * 0.42) + '분 · 2단계 ' + Math.max(Math.round((Number(c.goal) || 60) * 0.25), Math.round(_n2 * 0.33))
+    + '분 · 3단계 ' + Math.max(8, Math.round(_n3 * 0.4)) + '분';
   return txt;
 }
 
