@@ -15763,8 +15763,9 @@ function ssBuildS2(ban, seed, n) {
    · 해설에 ①②③ 같은 보기 번호가 들어 있는 문제(예비고1 일부)는 해설과 어긋나지 않게 섞지 않는다. */
 function ssHashStr(t) { var h = 2166136261; t = String(t || ''); for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
 function ssShufFix(list, seed) {
+  /* v193: 본문 빈칸(blank)도 보기 순서를 섞는다 — 데이터 정답이 전부 ①이라 그대로 내면 ①만 누르게 된다 */
   return (list || []).map(function (q) {
-    if (!q || q.k !== 'fix' || !Array.isArray(q.c) || q.c.length < 3) return q;
+    if (!q || (q.k !== 'fix' && q.k !== 'blank') || !Array.isArray(q.c) || q.c.length < 3) return q;
     var a = Number(q.a);
     if (!(a >= 0 && a < q.c.length)) return q;
     if (/[\u2460-\u2464]/.test(String(q.d || '') + String(q.q || '') + q.c.join(' '))) return q;
