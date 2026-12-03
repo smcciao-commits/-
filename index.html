@@ -11886,7 +11886,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v198';
+var TOPEDU_APP_VERSION = 'v199';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -15108,6 +15108,8 @@ function ssResume(snap) {
     if (!d) return;
     if (d.status === 'part' || (d.qwrong && d.qwrong.length)) { d.status = 'todo'; d.fixed = false; }
     d.answered = false; d.retry = null;
+    /* v199: 스냅샷에는 단어 목록이 없어 이 폰의 단어장에서 다시 채운다(재시험 버튼 불능의 원인) */
+    if (!(d.words && d.words.length)) ssS1Hydrate(d);
   });
   SS.s2 = { qs: ssBuildS2(SS.ban, SS.seed, snap.sentCount || ssCfg(SS.ban).sentCount), i: snap.s2i || 0, tries: 0, ok: Math.max(0, Number(snap.stats && snap.stats.s2ok) || 0), wrongN: snap.s2wrong || 0, built: [] };
   var _s3w = (snap.s3wrong && snap.s3wrong.length) ? snap.s3wrong : null;
@@ -15201,6 +15203,7 @@ function ssSnapSlim(s) {
     days: (s.days || []).map(function (d) {
       return {
         day: d.day, name: d.name, lbl: d.lbl || '', ex: !!d.ex, def: !!d.def, status: d.status, score: d.score,
+        lastScore: (d.lastScore == null ? null : d.lastScore),
         attempts: d.attempts, fixed: !!d.fixed, qwrong: (d.qwrong || []).slice(0, 30), qok: Number(d.qok) || 0,
         learnAt: Number(d.learnAt) || 0, learnOk: !!d.learnOk
       };
@@ -16109,11 +16112,53 @@ function ssViewS1() {
   h += '<button type="button" class="ssx-btn" onclick="SS.scr=\'hub\';ssRender()">← 처음으로</button>';
   return h;
 }
+/* ================= v199: 1단계 재시험·오답 재시험 버튼 불능 수리 =================
+   증상(12/3 수지중2 지시현): 1단계 80점 미만 → [🔄 재시험]을 눌러도 아무 일이 없고 2단계로도 못 감.
+   원인: 이어하기(새로고침·앱 다시 열기·다른 기기)로 돌아오면 이어하기 스냅샷에는 d.words(그날 단어 목록)를
+     담지 않아(용량) 단어가 비어 있고, ssS1Quiz 가 빈 문제 목록을 만들어 ssViewS1Quiz 가 조용히 Day 목록으로
+     되돌아갔다(오류 메시지도 없음). 같은 이유로 '오답 다시'는 암기 화면으로 튕기고 보기 1개짜리 문제가 나왔다.
+   수리: ① 이 폰의 단어장(기말 범위 묶음·ALL_WORD_SETS)에서 단어를 다시 채우고 ② 없으면 서버에서 받아 온 뒤
+         ③ 그래도 0문제면 조용히 돌아가지 않고 안내한다. 이어하기·다른 기기 어느 쪽이든 재시험이 시작된다. */
+function ssS1Hydrate(d) {
+  if (!d) return 0;
+  if (d.words && d.words.length) return d.words.length;
+  try {
+    if (d.ex) { var exw = ssExamChunkWords(SS.ban, d.name); if (exw && exw.length) { d.words = exw.slice(); return d.words.length; } }
+  } catch (e) {}
+  try {
+    var sd = ALL_WORD_SETS[d.name] || ALL_WORD_SETS[d.name + ' (복습)'];
+    var wl = sd ? (Array.isArray(sd) ? sd : (sd.words || [])) : [];
+    wl = wl.filter(function (w) { return w && w.w; });
+    if (wl.length) { d.words = wl; return wl.length; }
+  } catch (e) {}
+  return 0;
+}
+function ssS1WordsThen(d, cb) {
+  if (!d) { cb(false); return; }
+  if (ssS1Hydrate(d)) { cb(true); return; }
+  if (d._wload) return;                        /* 이미 불러오는 중 — 두 번 눌러도 한 번만 */
+  d._wload = true;
+  var cred = S.cred || {};
+  try { load(true); } catch (e) {}
+  function fin(ok) {
+    d._wload = false;
+    try { load(false); } catch (e) {}
+    try { if (SS.on && /^s1/.test(SS.scr)) ssRender(); } catch (e) {}
+    cb(ok);
+  }
+  try {
+    call('getWordSet', cred, d.name).then(function (ws) {
+      var wl = (ws || []).filter(function (w) { return w && w.w && w.m; });
+      if (wl.length) d.words = wl;
+      fin(!!(d.words && d.words.length));
+    }).catch(function () { fin(false); });
+  } catch (e) { fin(false); }
+}
 function ssS1Open(i) {
   var d = SS.s1.days[i];
   if (!d) return;
   SS.s1.cur = i; SS.scr = 's1learn';
-  if (d.ex && !(d.words && d.words.length)) { var exw = ssExamChunkWords(SS.ban, d.name); if (exw && exw.length) d.words = exw.slice(); }
+  ssS1Hydrate(d);
   /* v135: 미리보기는 이 폰에 들어 있는 단어장에서 바로 채운다(서버·학생 권한 필요 없이) */
   if (SS.preview && !(d.words && d.words.length)) {
     try {
@@ -16196,10 +16241,23 @@ function ssS1MakeQ(c, words, d) {
   return { w: c.w, m: c.m || '', opts: opts.map(function (o) { return o.m || ''; }), ans: opts.indexOf(c) };
 }
 function ssS1Quiz() {
-  var d = SS.s1.days[SS.s1.cur], words = d.words || [];
+  var d = SS.s1.days[SS.s1.cur];
+  if (!d) { ssGoS1(); return; }
   if (ssLearnLeft(d) > 0) return;   /* v163: 암기 시간 전에는 시험 시작 안 됨 */
-  var n = ssTestN(d);
+  /* v199: 이어하기로 돌아오면 단어 목록이 비어 있어 빈 시험이 만들어지고 Day 목록으로 되돌아갔다 */
+  if (!(d.words && d.words.length)) {
+    ssS1WordsThen(d, function (ok) {
+      if (ok) { ssS1Quiz(); return; }
+      alert('단어를 불러오지 못했어요.\n인터넷 연결을 확인하고 [🔄 재시험]을 한 번 더 눌러 주세요.');
+    });
+    return;
+  }
+  var words = d.words, n = ssTestN(d);
   var pool = shuffle(words).slice(0, n);
+  if (!pool.length) {   /* v199: 문제를 못 만들면 조용히 Day 목록으로 돌아가지 않고 알린다 */
+    alert('시험 문제를 만들지 못했어요.\n[🔄 재시험]을 한 번 더 눌러 주세요. 계속 그러면 선생님께 알려 주세요.');
+    ssRender(); return;
+  }
   d.quiz = pool.map(function (c) { return ssS1MakeQ(c, words, d); });
   d.qi = 0; d.qok = 0; d.qwrong = []; d.answered = false;
   d.retry = null; d.fixed = false;
@@ -16209,10 +16267,26 @@ function ssS1Quiz() {
 function ssS1RetryGo(i) {
   var d = SS.s1.days[i];
   if (!d) return;
-  if (d.words && d.words.length && d.quiz && d.quiz.length && (d.qwrong || []).length) { SS.s1.cur = i; ssS1RetryStart(d); return; }
-  ssS1Open(i);
+  if (!(d.qwrong || []).length) { ssS1Open(i); return; }
+  /* v199: 이어하기 뒤에는 처음 시험 문제(d.quiz)가 남아 있어도 단어 목록이 없어 암기 화면으로 튕기던 문제 —
+     틀린 단어만으로 바로 오답 재시험을 시작한다 */
+  SS.s1.cur = i;
+  if (!(d.words && d.words.length) && !ssS1Hydrate(d)) {
+    ssS1WordsThen(d, function (ok) {
+      if (ok) ssS1RetryStart(d);
+      else alert('틀린 단어를 불러오지 못했어요.\n인터넷 연결을 확인하고 [🔁 오답 다시]를 한 번 더 눌러 주세요.');
+    });
+    return;
+  }
+  ssS1RetryStart(d);
 }
 function ssS1RetryStart(d) {
+  if (!d) return;
+  /* v199: 단어 목록이 비어 있으면(이어하기) 먼저 채운다 — 보기 1개짜리 문제가 나오던 문제 */
+  if (!(d.words && d.words.length) && !ssS1Hydrate(d)) {
+    ssS1WordsThen(d, function (ok) { if (ok) ssS1RetryStart(d); });
+    return;
+  }
   var words = d.words || [], seen = {};
   var pool = shuffle((d.qwrong || []).filter(function (w) { if (!w || seen[w]) return false; seen[w] = 1; return true; }).map(function (w) {
     return words.filter(function (x) { return x && x.w === w; })[0] || { w: w, m: '' };
@@ -16299,7 +16373,12 @@ function ssS1RetryEnd(d) {
 }
 function ssViewS1Quiz() {
   var d = SS.s1.days[SS.s1.cur];
-  if (!d || !d.quiz) return ssViewS1();
+  /* v199: 문제가 비어 있으면 예전처럼 조용히 Day 목록으로 돌아가지 않고 무엇을 하면 되는지 알린다 */
+  if (!d || !d.quiz || !d.quiz.length) {
+    return '<div class="ssx-pane" style="text-align:center"><div class="ssx-h1">시험 문제를 준비하지 못했어요</div>'
+      + '<div class="ssx-sub">Day 목록에서 <b>🔄 재시험</b>을 한 번 더 눌러 주세요. 계속 그러면 선생님께 알려 주세요.</div></div>'
+      + '<button type="button" class="ssx-btn pri" onclick="ssGoS1()">← Day 목록</button>';
+  }
   var q = d.quiz[d.qi];
   if (!q) return ssViewS1();
   var h = '<div class="ssx-pane">'
