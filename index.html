@@ -11913,7 +11913,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v201';
+var TOPEDU_APP_VERSION = 'v202';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -12752,7 +12752,7 @@ function homeTaskPanel(me) {
         /* v183: 이 폰에 없어도 시트 '듣기평가' 행이 있으면 통과로 보여 준다 */
         if(!hlD){ try { var _hlsp = hwListenSheetPass(ban, name, today); if(_hlsp) hlD = _hlsp; } catch(e){} }
         var hlTxt = hlD ? ('통과' + (hlD.right !== null && hlD.right !== undefined ? ' · 17문항 중 ' + hlD.right + '개 정답' : (hlD.pct !== null && hlD.pct !== undefined ? ' · ' + hlD.pct + '점' : '')))
-          : '월·수 1회분 17문항 · 통과 기준 90점(3개 오답까지)';
+          : '월·수 1회분 17문항 · 3개까지 틀리면 통과';   /* v202: 90점 표기 빼고 원장님 지시 문구로 */
         h += _shRow(hlD ? '✅' : '🎧', '<b>듣기평가 · ' + esc(ssS0Title(hl.id)) + '</b><span>' + hlTxt + '</span>',
           hlD ? '다시 보기' : '풀러가기 →', "openListeningHw('" + hl.id + "')", '', 0);
       }
@@ -16116,7 +16116,7 @@ function ssListenClear() {
 window.addEventListener('message', function (ev) {
   var d = ev.data;
   if (!d || d.type !== 'ss-listen' || ev.origin !== location.origin) return;
-  if (!SS.on || !SS.s0 || d.id !== SS.s0.id || !d.pass) return;   /* v179: 통과 기준(90점·3개까지 오답) */
+  if (!SS.on || !SS.s0 || d.id !== SS.s0.id || !d.pass) return;   /* v179: 통과 기준(17문항 중 3개까지 오답) */
   SS.s0.done = true;
   SS.s0.pct = Math.max(Number(SS.s0.pct) || 0, Number(d.pct) || 0);
   SS.s0.right = Math.max(Number(SS.s0.right) || 0, Number(d.right) || 0);

@@ -168,7 +168,7 @@
 
 <script>
 /* ================= 설정 ================= */
-var TOPEDU_APP_VERSION = 'v189';
+var TOPEDU_APP_VERSION = 'v202';
 var DB_URL = 'https://script.google.com/macros/s/AKfycbyg2I4a1-fyP7cj1lrM68sPK1B-Kma5SHCVNAJ9DPGmnOmaQHo4qp_6g6SFETiMTZn9/exec';
 var LS_BEST = 'topedu_listening_v1';     /* { examId: {best, at, tries, last} } */
 var LS_SESS = 'topedu_listening_user_v1';
@@ -208,9 +208,10 @@ var HWM = qs('hw') === '1';   /* v181: 월·수 듣기 숙제 — 앱 홈 🏠 �
 var GATE = SSM || HWM;        /* 찍기 방지·통과 기준이 걸리는 모드 */
 /* v179: 찍기 방지 + 통과 기준 (자기주도 모드만)
    · 그 문항 음성을 처음부터 절반 이상 이어서 들어야 보기가 열린다(막대를 끌어 건너뛰면 안 열림). 선생님 미리보기는 잠금 없음
-   · v181: 17문항 중 3개까지 틀리면 통과(원장님 90점 기준). 4개 이상이면 정답·대본은 숨기고, 틀린 문항만 다시 듣고 고쳐서 재채점 */
+   · v181: 17문항 중 3개까지 틀리면 통과. 4개 이상이면 정답·대본은 숨기고, 틀린 문항만 다시 듣고 고쳐서 재채점
+   · v202: 화면 문구에서 '통과 기준 90점'을 빼고 원장님 지시대로 '17문항 중 3개까지 틀리면 통과'만 표시(배점 환산 점수는 84점이라 90점 문구가 혼동을 줌). 통과 판정 로직은 그대로 */
 var PASS_WRONG = 3;
-var PASS_TXT = '통과 기준 90점 · 17문항 중 3개까지 틀려도 통과';   /* v182: 원장님 표현 그대로 화면에 */
+var PASS_TXT = '17문항 중 3개까지 틀리면 통과';   /* v202: 원장님 지시 — 90점 표기 빼고 한 문장으로 */
 var HEARD = {}, RUN_FROM = 0, LAST_T = 0;
 function segOf(no){
   var s = CUR.starts || [], a = s[no-1] || 0, b = CUR.duration || a;
