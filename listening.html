@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- listening.html v189 (2026-11-29): 🎧 예비고1 모의고사 영어듣기 — 2024·2025·2026 고1·고2 전국연합학력평가 3·6·9·10월 24회 -->
+<!-- listening.html v202 (2026-12-05): 🎧 예비고1 모의고사 영어듣기 — 2024·2025·2026 고1·고2 전국연합학력평가 3·6·9·10월 24회 -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -159,7 +159,7 @@
     <div class="hrow">
       <button class="hd-btn" id="btnHome">← 홈</button>
       <h1>🎧 모의고사 영어듣기</h1>
-      <span class="vbadge">v189</span>
+      <span class="vbadge" id="vbadge">v202</span>
     </div>
   </header>
   <div id="app"><div class="loading">불러오는 중…</div></div>
@@ -676,6 +676,7 @@ function flushQueue(){
 
 /* ================= 시작 ================= */
 function boot(){
+  try{ var _vb = $('vbadge'); if(_vb) _vb.textContent = TOPEDU_APP_VERSION; }catch(e){}
   if(GATE){
     document.body.classList.add(SSM ? 'ssm' : 'hwm');
     loadIndex().then(function(){ openExam(qs('exam')); flushQueue(); try{ scheduleQueueFlush(); }catch(e){} }).catch(function(){
