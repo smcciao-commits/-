@@ -1303,13 +1303,26 @@
 
   <!-- Course Category Filter & Passage Selector Tabs -->
   <div style="display:flex; gap:8px; margin-bottom:10px; overflow-x:auto; padding-bottom:4px;">
-    <button class="dash-chip on" id="courseFilterAll" onclick="setCourseFilter('all')">⭐ 전체 지문 (15)</button>
+    <button class="dash-chip on" id="courseFilterAll" onclick="setCourseFilter('all')">⭐ 전체 지문 (18)</button>
+    <button class="dash-chip" id="courseFilterSuji1" onclick="setCourseFilter('수지중1')">🏫 수지중1 6·7·8과 본문 (3)</button>
     <button class="dash-chip" id="courseFilterSuji" onclick="setCourseFilter('수지중2')">🏫 수지중2 외부 (6)</button>
     <button class="dash-chip" id="courseFilterB13" onclick="setCourseFilter('예비고1-13')">📗 예비고1 빠바 13강 관계사 (5)</button>
     <button class="dash-chip" id="courseFilterBbaba" onclick="setCourseFilter('예비고1')">📘 예비고1 빠바 01강 (4)</button>
     <button class="dash-chip" id="courseFilterHalf" onclick="setCourseFilter('예비고1-하프')">🕒 예비고1 하프모고 1~3회차 (27)</button>
   </div>
   <div class="passage-tabs" id="passageTabsContainer">
+    <div class="p-tab" id="tabP16" data-course="수지중1" onclick="switchPassage(16)">
+      <span class="p-tab-badge" style="background:#ecfdf5; color:#047857;">수지중1 6과 본문</span>
+      <div class="p-tab-title">Join the Zero-Waste Challenge</div>
+    </div>
+    <div class="p-tab" id="tabP17" data-course="수지중1" onclick="switchPassage(17)">
+      <span class="p-tab-badge" style="background:#ecfdf5; color:#047857;">수지중1 7과 본문</span>
+      <div class="p-tab-title">Let's Make a Movie!</div>
+    </div>
+    <div class="p-tab" id="tabP18" data-course="수지중1" onclick="switchPassage(18)">
+      <span class="p-tab-badge" style="background:#ecfdf5; color:#047857;">수지중1 8과 본문</span>
+      <div class="p-tab-title">Goldilocks Learns Her Lesson</div>
+    </div>
     <div class="p-tab active" id="tabP1" data-course="수지중2" onclick="switchPassage(1)">
       <span class="p-tab-badge">수지중2 7과 외부 (1)</span>
       <div class="p-tab-title">Why Does Festival Matter?</div>
@@ -1319,19 +1332,19 @@
       <div class="p-tab-title">Cultural memory</div>
     </div>
     <div class="p-tab" id="tabP12" data-course="수지중2" onclick="switchPassage(12)">
-      <span class="p-tab-badge">수지중2 8과 외부 (1)</span>
+      <span class="p-tab-badge">수지중2 8과 외부 1번</span>
       <div class="p-tab-title">What is the Butterfly Effect?</div>
     </div>
     <div class="p-tab" id="tabP13" data-course="수지중2" onclick="switchPassage(13)">
-      <span class="p-tab-badge">수지중2 8과 외부 (2)</span>
+      <span class="p-tab-badge" style="background:#f1f5f9; color:#64748b;">수지중2 8과 참고 (시험범위 외)</span>
       <div class="p-tab-title">The Ending of the Story</div>
     </div>
     <div class="p-tab" id="tabP14" data-course="수지중2" onclick="switchPassage(14)">
-      <span class="p-tab-badge">수지중2 8과 외부 (3)</span>
+      <span class="p-tab-badge">수지중2 8과 외부 2번</span>
       <div class="p-tab-title">The Balance of Nature</div>
     </div>
     <div class="p-tab" id="tabP15" data-course="수지중2" onclick="switchPassage(15)">
-      <span class="p-tab-badge">수지중2 8과 외부 (4)</span>
+      <span class="p-tab-badge">수지중2 8과 외부 3번</span>
       <div class="p-tab-title">The Limits of Scientific Progress</div>
     </div>
     <div class="p-tab" id="tabP3" data-course="예비고1" onclick="switchPassage(3)">
@@ -1523,10 +1536,12 @@ let AUTH_READY = false;
 function applyStudentIdentity(me) {
   curStudent = me.name;
   curBan = me.ban;
-  curCourseFilter = (qCourse) ? decodeURIComponent(qCourse) : ((curBan === '예비고1') ? '예비고1-13' : ((curBan === '수지중2') ? '수지중2' : 'all'));
+  curCourseFilter = (qCourse) ? decodeURIComponent(qCourse) : ((curBan === '예비고1') ? '예비고1-13' : ((curBan === '수지중1') ? '수지중1' : ((curBan === '수지중2') ? '수지중2' : 'all')));
   /* v158: 예비고1은 지금 진도인 빠바 13강(관계사의 이해 1) 첫 지문부터 */
   if (curCourseFilter === '예비고1-13' && !qPassage) curPassage = 7;
   else if (curCourseFilter === '예비고1' && !qPassage) curPassage = 3;
+  /* v206: 수지중1은 기말 범위 6과 본문(16번)부터 */
+  else if (curCourseFilter === '수지중1' && !qPassage) curPassage = 16;
   try {
     localStorage.setItem('topedu_student', JSON.stringify({ name: curStudent, ban: curBan }));
     localStorage.setItem('last_user', JSON.stringify({ name: curStudent, ban: curBan }));
@@ -1789,7 +1804,7 @@ function saveWrongList(pId, list) {
 }
 
 // Global App State
-let curCourseFilter = (qCourse) ? decodeURIComponent(qCourse) : ((curBan === '예비고1') ? '예비고1-13' : ((curBan === '수지중2') ? '수지중2' : 'all'));
+let curCourseFilter = (qCourse) ? decodeURIComponent(qCourse) : ((curBan === '예비고1') ? '예비고1-13' : ((curBan === '수지중1') ? '수지중1' : ((curBan === '수지중2') ? '수지중2' : 'all')));
 let curPassage = (curCourseFilter === '예비고1-13') ? 7 : ((curCourseFilter === '예비고1') ? 3 : 1);
 if (qPassage) {
   curPassage = parseInt(qPassage, 10);
@@ -6367,31 +6382,1047 @@ const SCRAMBLES = {
 ]
 };
 
+/* ============================================================================
+   v206 (2026-12-07): 수지중1 6·7·8과 본문 지문 (2026-12-14 기말 범위 · 8과 대화문 제외)
+   - 수민 님 확정: 수지중1 학생이 '풀러가기(변형·독해 10제)'를 눌러도 수지중2 지문만 보이던 문제 수리
+   - 지문 정독 / 빈칸 암기 / 변형 모의 10제 / T·F(영5+한5) 탭이 모두 이 데이터로 동작합니다.
+   - 본문 텍스트: 2022 개정 동아(윤정미) 1학년 6·7·8과 본문 / 8과 대화문은 시험 범위 제외
+   ========================================================================== */
+const SUJI1_PASSAGES = {
+"16": {
+"id": 16,
+"course": "수지중1",
+"badge": "수지중1 6과 본문",
+"title": "Join the Zero-Waste Challenge",
+"sub": "1학년 Lesson 6. 본문 · Good for the Earth, Good for Us",
+"paragraphs": [
+{
+"num": 1,
+"en": "Every day, we produce lots of waste, and the Earth is getting sicker and sicker. Do you want to save the Earth? Then, join the zero-waste challenge, and share your stories.",
+"ko": "매일 우리는 많은 쓰레기를 만들어 내고, 지구는 점점 더 아파지고 있다. 여러분은 지구를 구하고 싶은가? 그렇다면 제로 웨이스트 챌린지에 참여하고, 여러분의 이야기를 공유하세요.",
+"syntaxes": [
+{
+"title": "sicker and sicker",
+"desc": "'비교급 and 비교급'으로 '점점 더 ~한'이라는 변화의 진행을 나타냅니다. getting(변화) + sicker and sicker(점점 더 아픈) = 점점 더 아파지고 있다."
+},
+{
+"title": "Do you want to save ~?",
+"desc": "want는 to부정사를 목적어로 취하는 동사입니다(to save = 구하고 싶은 대상). want to + 동사원형 형태를 통째로 익혀 두세요."
+},
+{
+"title": "join ~, and share ~",
+"desc": "명령문 두 개를 and로 이어 '~하고 ~하세요'라고 권유하는 구조입니다. 이 글 전체가 '여러분의 이야기를 공유하세요'라는 도입입니다."
+}
+]
+},
+{
+"num": 2,
+"en": "My birthday was last Saturday, and my family and I ate out. There were lots of leftovers, but we brought them home. The next day, I made a nice lunch out of them. FYI, you can find great cooking ideas for leftovers on the Internet. My dog tore my bag. I wanted to buy a new one, but I thought again. I learned that reusing is important for zero-waste living. So, I decided to fix it and reuse it. I'm not very good at sewing, and I don't think that the bag looks perfect. I guess it's all right.",
+"ko": "내 생일은 지난 토요일이었고, 우리 가족과 나는 외식을 했다. 남은 음식이 많았지만, 우리는 그것들을 집으로 가져왔다. 다음 날, 나는 그것들로 맛있는 점심을 만들었다. 참고로, 인터넷에서 남은 음식을 위한 훌륭한 요리 아이디어를 찾을 수 있다. 내 개가 내 가방을 찢었다. 나는 새것을 사고 싶었지만, 다시 생각했다. 나는 재사용하는 것이 제로 웨이스트 생활에 중요하다는 것을 배웠다. 그래서 나는 그것을 고쳐서 다시 쓰기로 결심했다. 나는 바느질을 아주 잘하지는 못해서, 가방이 완벽해 보이지는 않는 것 같다. 그래도 괜찮은 것 같다.",
+"syntaxes": [
+{
+"title": "make A out of B",
+"desc": "'B로 A를 만들다'라는 구문입니다. I made a nice lunch out of them = 나는 그것들(남은 음식)로 맛있는 점심을 만들었다. out of는 '~로(재료)'를 뜻합니다."
+},
+{
+"title": "wanted to buy / decided to fix",
+"desc": "want·decide·hope·plan은 모두 to부정사를 목적어로 씁니다(want buying ✗). to부정사의 명사적 용법으로 '~할 것을'의 목적어 역할입니다."
+},
+{
+"title": "I learned that reusing is important",
+"desc": "접속사 that이 이끄는 명사절이 learned의 목적어입니다. 문장 안에 또 하나의 주어(reusing)+동사(is)가 들어 있는 구조이고, reusing은 동명사 주어라 단수 취급합니다."
+},
+{
+"title": "I don't think that the bag looks perfect",
+"desc": "부정은 think 앞에서 합니다(I don't think ~). that절 안의 looks는 주어 the bag이 단수라 붙는 3인칭 단수 동사입니다."
+}
+]
+},
+{
+"num": 3,
+"en": "I often use food delivery services, but today I didn't. Instead, I walked to my favorite restaurant with a reusable container and picked up the food. I heard that plastic never goes away completely. I didn't use any single-use plastic today. Yesterday, I took some plastic and glass bottles to a recycling machine near my house. I put them into the machine one by one, and I got some points in return. What can I do with those points? Well, I can use them like money. Don't you think that's cool?",
+"ko": "나는 음식 배달 서비스를 자주 이용하지만, 오늘은 이용하지 않았다. 대신, 나는 다시 쓸 수 있는 용기를 들고 가장 좋아하는 식당까지 걸어가서 음식을 받아 왔다. 나는 플라스틱이 절대 완전히 사라지지 않는다고 들었다. 나는 오늘 일회용 플라스틱을 전혀 사용하지 않았다. 어제, 나는 플라스틱병과 유리병 몇 개를 우리 집 근처의 재활용 기계로 가져갔다. 나는 그것들을 하나씩 기계에 넣었고, 그 대가로 포인트를 받았다. 그 포인트로 무엇을 할 수 있을까? 음, 나는 그것들을 돈처럼 쓸 수 있다. 멋지다고 생각하지 않나요?",
+"syntaxes": [
+{
+"title": "I heard that plastic never goes away",
+"desc": "heard(들었다) + 접속사 that + 주어 + 동사. '~라고 들었다'의 that절입니다. plastic은 셀 수 없는 명사로 단수 취급해 goes가 됩니다."
+},
+{
+"title": "in return",
+"desc": "'그 대가로, 답례로'라는 뜻의 숙어입니다. I got some points in return = 그 대가로 포인트를 받았다."
+},
+{
+"title": "Don't you think that's cool?",
+"desc": "부정의문문으로 '~라고 생각하지 않나요?(= 그렇죠?)'라며 상대의 동의를 구하는 표현입니다. 여기서 that's의 that은 '그것'을 가리키는 지시대명사입니다."
+}
+]
+}
+],
+"exams": [
+{
+"type": "주제 추론",
+"q": "윗글의 주제로 가장 적절한 것은?",
+"passage": "Then, join the zero-waste challenge, and share your stories. ... I learned that reusing is important for zero-waste living. ... I didn't use any single-use plastic today.",
+"choices": [
+"제로 웨이스트 챌린지에 참여한 학생들이 일상에서 실천한 작은 행동들",
+"플라스틱 재활용 기계의 작동 원리와 포인트 적립 방식",
+"음식 배달 서비스가 환경에 미치는 부정적인 영향",
+"인터넷에서 인기 있는 요리 아이디어를 찾는 방법",
+"생일 파티를 환경 친화적으로 준비하는 구체적인 순서"
+],
+"ans": 0,
+"detail": {
+"core": "도입에서 '제로 웨이스트 챌린지에 참여해 이야기를 나눠 달라'고 한 뒤, 올리비아·도밍고·엠마·민수가 각자 일상에서 실천한 작은 행동(남은 음식 활용, 가방 고쳐 쓰기, 용기 들고 가기, 재활용 기계)을 소개합니다. 따라서 ①이 주제입니다.",
+"traps": "②는 민수의 글이 소개하는 구체적 사례 하나일 뿐입니다.<br>③은 '배달 서비스를 오늘은 쓰지 않았다'는 실천의 배경일 뿐 글 전체의 주제가 아닙니다.<br>④⑤도 각 글의 일부 내용에 불과합니다.",
+"point": "여러 사람의 글이 이어지는 글은 <b>도입(챌린지 참여 권유) + 사례들(각자의 실천)</b>을 한 문장으로 묶는 선지가 주제입니다."
+}
+},
+{
+"type": "제목 추론",
+"q": "윗글의 제목으로 가장 적절한 것은?",
+"passage": "Every day, we produce lots of waste, and the Earth is getting sicker and sicker. ... Don't you think that's cool?",
+"choices": [
+"Join the Zero-Waste Challenge: Small Actions Make a Difference",
+"Why Plastic Bags Are Cheaper Than Reusable Containers",
+"How to Cook Delicious Meals with Leftovers Every Day",
+"The History of Recycling Machines in Korea",
+"My Favorite Restaurant: Why I Love Food Delivery"
+],
+"ans": 0,
+"detail": {
+"core": "글은 '지구가 아파지고 있다 → 챌린지에 참여하자 → 우리가 한 작은 실천들'의 흐름이므로, 챌린지 참여와 작은 실천의 힘을 담은 ①이 제목으로 가장 적절합니다.",
+"traps": "②는 본문에 없는 비교(가격)이고, ③은 올리비아의 글 한 부분입니다.<br>④ 재활용 기계의 역사는 나오지 않으며, ⑤는 배달 서비스를 '자주 이용한다'고만 했을 뿐 좋아한다고 하지 않습니다.",
+"point": "제목은 <b>도입의 화두(제로 웨이스트)와 결론의 메시지(작은 실천)</b>를 함께 담은 선지를 고릅니다."
+}
+},
+{
+"type": "요지 파악",
+"q": "윗글의 요지로 가장 적절한 것은?",
+"passage": "I learned that reusing is important for zero-waste living. So, I decided to fix it and reuse it. ... I didn't use any single-use plastic today.",
+"choices": [
+"지구를 지키는 일은 거창한 것이 아니라 일상에서 작은 실천을 이어 가는 것이다.",
+"플라스틱은 완전히 사라지지 않으므로 사용을 포기해야 한다.",
+"음식은 반드시 집에서 직접 요리해서 먹어야 한다.",
+"재활용 기계에 병을 넣으면 포인트를 돈으로 바꿀 수 있다.",
+"새것을 사는 것보다 헌것을 고치는 것이 언제나 더 싸다."
+],
+"ans": 0,
+"detail": {
+"core": "네 사람 모두 남은 음식 활용, 가방 고쳐 쓰기, 용기 들고 가기, 재활용 기계 이용 같은 '작은 실천'을 이야기합니다. 따라서 ①이 요지입니다.",
+"traps": "②는 '플라스틱이 사라지지 않는다'는 사실을 말한 것이지 사용을 포기하자는 주장이 아닙니다.<br>③⑤는 본문에 없는 단정이고, ④는 민수 글의 세부 내용일 뿐입니다.",
+"point": "요지는 <b>여러 사례를 관통하는 공통점(작은 실천)</b>을 찾으면 됩니다."
+}
+},
+{
+"type": "내용 일치",
+"q": "Olivia의 글 내용과 일치하는 것은?",
+"passage": "My birthday was last Saturday, and my family and I ate out. There were lots of leftovers, but we brought them home. The next day, I made a nice lunch out of them. FYI, you can find great cooking ideas for leftovers on the Internet.",
+"choices": [
+"생일에 가족과 외식했고, 남은 음식은 집으로 가져왔다.",
+"생일에 집에서 직접 요리를 해서 먹었다.",
+"남은 음식은 모두 버리고 왔다.",
+"남은 음식 요리 아이디어를 요리책에서 찾았다.",
+"다음 날 남은 음식으로 저녁을 만들었다."
+],
+"ans": 0,
+"detail": {
+"core": "My birthday was last Saturday, and my family and I ate out. / There were lots of leftovers, but we brought them home. — 생일에 외식했고 남은 음식을 집으로 가져왔으므로 ①이 맞습니다.",
+"traps": "② 외식했다고 했습니다.<br>③ brought them home(집으로 가져왔다)과 반대입니다.<br>④ 아이디어는 '인터넷에서' 찾을 수 있다고 했습니다.<br>⑤ 만든 것은 점심(lunch)입니다.",
+"point": "내용 일치는 <b>동사와 시간 표현(ate out, brought home, the next day, lunch)</b>을 하나씩 대조합니다."
+}
+},
+{
+"type": "내용 불일치",
+"q": "Domingo의 글 내용과 일치하지 않는 것은?",
+"passage": "My dog tore my bag. I wanted to buy a new one, but I thought again. I learned that reusing is important for zero-waste living. So, I decided to fix it and reuse it. I'm not very good at sewing, and I don't think that the bag looks perfect. I guess it's all right.",
+"choices": [
+"개가 가방을 찢어서 새 가방을 사고 싶었다.",
+"재사용이 제로 웨이스트 생활에 중요하다는 것을 배웠다.",
+"가방을 고쳐서 다시 쓰기로 결심했다.",
+"바느질을 아주 잘해서 가방이 완벽해 보인다고 말했다.",
+"가방이 완벽하지는 않아도 괜찮다고 생각했다."
+],
+"ans": 3,
+"detail": {
+"core": "본문은 I'm not very good at sewing, and I don't think that the bag looks perfect.(바느질을 잘하지 못하고 가방이 완벽해 보이지 않는다)라고 했으므로 ④가 일치하지 않습니다.",
+"traps": "①②③⑤는 모두 본문 그대로입니다(I wanted to buy a new one / I learned that reusing is important / I decided to fix it and reuse it / I guess it's all right).",
+"point": "불일치 문제는 <b>not very good at ~, don't think that ~</b> 같은 부정·완곡 표현을 반대로 바꿔 놓은 선지를 찾습니다."
+}
+},
+{
+"type": "지칭 추론",
+"q": "밑줄 친 them이 가리키는 것은?",
+"passage": "I put <u>them</u> into the machine one by one, and I got some points in return. What can I do with those points? Well, I can use them like money.",
+"choices": [
+"plastic and glass bottles",
+"recycling machines",
+"the points",
+"Minsu's friends",
+"Minsu's house"
+],
+"ans": 0,
+"detail": {
+"core": "바로 앞 문장 I took some plastic and glass bottles to a recycling machine에서 병들을 '하나씩 기계에 넣었다'고 했으므로 them = 플라스틱병과 유리병입니다.",
+"traps": "③ the points는 뒤 문장에서 'those points'로 따로 받습니다. ② 기계에 넣는 대상이 될 수 없고, ④⑤는 문맥에 없습니다.",
+"point": "지칭은 <b>바로 앞 문장의 목적어</b>를 확인합니다. 같은 단어(them)가 여러 번 나오면 가까운 문장부터 봅니다."
+}
+},
+{
+"type": "어법 (접속사 that)",
+"q": "밑줄 친 that의 쓰임이 나머지 넷과 다른 것은?",
+"passage": "I learned <u>that</u> reusing is important for zero-waste living.",
+"choices": [
+"I heard <u>that</u> plastic never goes away completely.",
+"I don't think <u>that</u> the bag looks perfect.",
+"Don't you think <u>that</u>'s cool?",
+"I learned <u>that</u> reusing is important.",
+"I guess <u>that</u> it's all right."
+],
+"ans": 2,
+"detail": {
+"core": "①②④⑤의 that은 '~라는 것'을 이끄는 접속사(명사절)입니다. ③의 that's는 that is의 줄임말로 '그것은'을 뜻하는 지시대명사입니다.",
+"traps": "접속사 that 뒤에는 '주어+동사'가 완전한 절로 옵니다. ③은 that이 주어 역할을 하는 대명사라 뒤에 is가 바로 붙습니다.",
+"point": "that은 ① 접속사 ② 관계대명사 ③ 지시대명사·지시형용사로 쓰입니다. 뒤에 <b>완전한 절</b>이 오면 접속사입니다."
+}
+},
+{
+"type": "어법 오류 찾기",
+"q": "다음 밑줄 친 ①~⑤ 중, 어법상 틀린 것은?",
+"passage": "Every day, we ① <u>produce</u> lots of waste, and the Earth is getting ② <u>sicker and sicker</u>. Do you want ③ <u>to save</u> the Earth? Then, ④ <u>join</u> the zero-waste challenge. I learned that ⑤ <u>reusing are</u> important for zero-waste living.",
+"choices": [
+"① produce",
+"② sicker and sicker",
+"③ to save",
+"④ join",
+"⑤ reusing are"
+],
+"ans": 4,
+"detail": {
+"core": "⑤ reusing은 동명사 주어로 단수 취급하므로 동사는 <b>is</b>가 되어야 합니다(reusing is important).",
+"traps": "① 주어 we에 맞는 동사원형 produce, ② 비교급 and 비교급, ③ want to + 동사원형, ④ 명령문의 동사원형 join으로 모두 옳습니다.",
+"point": "<b>동명사·to부정사·명사절 주어는 단수 취급</b>한다는 규칙이 내신 어법의 단골 출제 포인트입니다."
+}
+},
+{
+"type": "빈칸 추론",
+"q": "빈칸에 들어갈 말로 가장 적절한 것은?",
+"passage": "Yesterday, I took some plastic and glass bottles to a recycling machine near my house. I put them into the machine one by one, and I got some points ______. What can I do with those points?",
+"choices": [
+"in return",
+"in danger",
+"in surprise",
+"in advance",
+"in common"
+],
+"ans": 0,
+"detail": {
+"core": "병을 넣고 '그 대가로' 포인트를 받았다는 흐름이므로 in return(그 대가로)이 맞습니다.",
+"traps": "in danger(위험에 처한), in surprise(놀라서), in advance(미리), in common(공통으로)은 모두 문맥과 맞지 않습니다.",
+"point": "전치사구 숙어는 <b>앞뒤 문장의 인과관계</b>로 판단합니다. '넣었다 → 받았다'는 교환 관계입니다."
+}
+},
+{
+"type": "글의 순서",
+"q": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?",
+"passage": "<b>[주어진 글]</b><br>Every day, we produce lots of waste, and the Earth is getting sicker and sicker. Do you want to save the Earth? Then, join the zero-waste challenge, and share your stories.<br><br><b>(A)</b> I often use food delivery services, but today I didn't. Instead, I walked to my favorite restaurant with a reusable container and picked up the food. I didn't use any single-use plastic today. Yesterday, I took some plastic and glass bottles to a recycling machine near my house...<br><b>(B)</b> My birthday was last Saturday, and my family and I ate out. There were lots of leftovers, but we brought them home. The next day, I made a nice lunch out of them.<br><b>(C)</b> My dog tore my bag. I wanted to buy a new one, but I thought again. I learned that reusing is important for zero-waste living. So, I decided to fix it and reuse it.",
+"choices": [
+"(A) - (B) - (C)",
+"(B) - (C) - (A)",
+"(B) - (A) - (C)",
+"(C) - (A) - (B)",
+"(C) - (B) - (A)"
+],
+"ans": 1,
+"detail": {
+"core": "교과서 순서는 올리비아(음식) → 도밍고(가방) → 엠마·민수(용기·재활용)입니다. 따라서 (B) - (C) - (A)입니다.",
+"traps": "각 글이 서로 다른 사람의 이야기라 연결사 단서는 약하지만, 본문 흐름상 '남은 음식 → 가방 고쳐 쓰기 → 일회용품 줄이기·재활용'으로 이어집니다.",
+"point": "여러 사람의 글이 이어질 때는 <b>각 글의 화제(음식·가방·용기)</b>가 교과서 순서와 맞는지 확인합니다."
+}
+}
+],
+"tf_en": [
+{
+"no": 1,
+"q": "Olivia made a nice lunch with leftovers the next day.",
+"ans": "T",
+"exp": "참(T): The next day, I made a nice lunch out of them."
+},
+{
+"no": 2,
+"q": "Domingo bought a new bag because his dog tore his old one.",
+"ans": "F",
+"exp": "거짓(F): I wanted to buy a new one, but I thought again. I decided to fix it and reuse it. — 새로 사지 않고 고쳐 썼습니다."
+},
+{
+"no": 3,
+"q": "Emma used a food delivery service today.",
+"ans": "F",
+"exp": "거짓(F): I often use food delivery services, but today I didn't. — 오늘은 이용하지 않고 직접 걸어가 받아 왔습니다."
+},
+{
+"no": 4,
+"q": "Minsu got some points by putting bottles into a recycling machine.",
+"ans": "T",
+"exp": "참(T): I put them into the machine one by one, and I got some points in return."
+},
+{
+"no": 5,
+"q": "The writer says plastic completely disappears over time.",
+"ans": "F",
+"exp": "거짓(F): I heard that plastic never goes away completely. — 플라스틱은 완전히 사라지지 않습니다."
+}
+],
+"tf_ko": [
+{
+"no": 1,
+"q": "글쓴이는 제로 웨이스트 챌린지에 참여해 자신의 이야기를 공유하라고 말한다.",
+"ans": "T",
+"exp": "참(T): Then, join the zero-waste challenge, and share your stories."
+},
+{
+"no": 2,
+"q": "올리비아는 생일에 남은 음식을 모두 버리고 왔다.",
+"ans": "F",
+"exp": "거짓(F): There were lots of leftovers, but we brought them home. — 남은 음식을 집으로 가져왔습니다."
+},
+{
+"no": 3,
+"q": "도밍고는 바느질을 잘해서 가방이 완벽해 보인다고 말했다.",
+"ans": "F",
+"exp": "거짓(F): I'm not very good at sewing, and I don't think that the bag looks perfect. — 바느질을 잘하지 못한다고 했습니다."
+},
+{
+"no": 4,
+"q": "엠마는 오늘 일회용 플라스틱을 전혀 사용하지 않았다.",
+"ans": "T",
+"exp": "참(T): I didn't use any single-use plastic today."
+},
+{
+"no": 5,
+"q": "민수는 재활용 기계에서 받은 포인트를 돈처럼 쓸 수 있다고 했다.",
+"ans": "T",
+"exp": "참(T): Well, I can use them like money."
+}
+]
+},
+"17": {
+"id": 17,
+"course": "수지중1",
+"badge": "수지중1 7과 본문",
+"title": "Let's Make a Movie!",
+"sub": "1학년 Lesson 7. 본문 · Find Your Dream",
+"paragraphs": [
+{
+"num": 1,
+"en": "Hi, I'm Jim Brown, the director of Happy Days. It's a movie about the friendship between Tom and his dog Max. A lot of people are working hard to create this movie. Do you want to meet some of them?",
+"ko": "안녕하세요, 저는 Happy Days의 감독 Jim Brown이에요. 그것은 Tom과 그의 개 Max 사이의 우정에 관한 영화예요. 많은 사람들이 이 영화를 만들기 위해 열심히 일하고 있어요. 그들 중 몇 명을 만나 보고 싶나요?",
+"syntaxes": [
+{
+"title": "the director of Happy Days",
+"desc": "of는 '~의'라는 뜻으로 소유·소속을 나타냅니다. a movie about ~의 about은 '~에 관한'입니다."
+},
+{
+"title": "are working hard to create",
+"desc": "현재진행형(be -ing) + to부정사의 부사적 용법(목적). '이 영화를 만들기 위해' 열심히 일하고 있는 중이라는 뜻입니다."
+},
+{
+"title": "Do you want to meet ~?",
+"desc": "want to + 동사원형(to부정사의 명사적 용법 = 목적어). 의문문에서는 Do you want to ~? 형태로 묻습니다."
+}
+]
+},
+{
+"num": 2,
+"en": "I'm Anna, and I found this beautiful beach. I'm a location manager, and my job is to find perfect places for shooting. Of course, it is not easy, but I love my job. I like to travel and enjoy challenges. I'm Peter, the director of photography for this movie. I'm in charge of all the cameras. Today, Tom and Max are going to play together with a ball on the beach. To capture their happy moments, I'm going to use drones.",
+"ko": "저는 Anna이고, 이 아름다운 해변을 찾았어요. 저는 장소 섭외 담당자이고, 제 일은 촬영을 위한 완벽한 장소를 찾는 것이에요. 물론 쉽지 않지만, 저는 제 일을 사랑해요. 저는 여행하는 것을 좋아하고 도전을 즐겨요. 저는 이 영화의 촬영 감독 Peter예요. 저는 모든 카메라를 담당하고 있어요. 오늘 Tom과 Max는 해변에서 공을 가지고 함께 놀 거예요. 그들의 행복한 순간을 담기 위해, 저는 드론을 사용할 거예요.",
+"syntaxes": [
+{
+"title": "my job is to find perfect places",
+"desc": "to부정사가 be동사의 보어로 쓰인 명사적 용법입니다. '내 일은 ~하는 것이다'라고 해석합니다."
+},
+{
+"title": "be in charge of ~",
+"desc": "'~을 담당하다, 맡다'라는 숙어입니다. I'm in charge of all the cameras = 모든 카메라를 담당하고 있다."
+},
+{
+"title": "To capture their happy moments, ~",
+"desc": "문장 앞의 to부정사는 '~하기 위해'라는 목적의 부사적 용법입니다. 콤마로 끊어 목적을 먼저 제시했습니다."
+},
+{
+"title": "for shooting / for this movie",
+"desc": "전치사 for는 '~을 위한'이라는 뜻입니다. 뒤에 동사가 오면 for -ing 형태(동명사)를 씁니다."
+}
+]
+},
+{
+"num": 3,
+"en": "I trained and took care of Max for a long time. Max is a great actor, but he sometimes gets too excited when a lot of people are around. So, I use hand signals to calm him. I'm an animal wrangler.",
+"ko": "저는 오랫동안 Max를 훈련시키고 돌봤어요. Max는 훌륭한 배우지만, 주변에 사람이 많을 때 가끔 너무 흥분해요. 그래서 저는 그를 진정시키기 위해 손 신호를 사용해요. 저는 동물 조련사예요.",
+"syntaxes": [
+{
+"title": "took care of Max for a long time",
+"desc": "take care of = '~을 돌보다'. for a long time은 '오랫동안'이라는 기간의 전치사구입니다."
+},
+{
+"title": "when a lot of people are around",
+"desc": "접속사 when이 이끄는 시간 부사절입니다. '~할 때'라는 뜻이고, 미래의 일도 when절에서는 현재시제로 씁니다."
+},
+{
+"title": "use hand signals to calm him",
+"desc": "to calm은 '진정시키기 위해'라는 목적의 to부정사입니다. him은 Max를 가리키는 목적격 대명사입니다."
+}
+]
+},
+{
+"num": 4,
+"en": "My name is Emma, and I'm a film editor. My work begins after the shooting is over. To create a better story, I can change the order of scenes or delete some of them. Storytelling skills are important for my job, so I read a lot. I'm Chris, and I'm a Foley artist. I create sound effects in my studio when recording on location is not easy. Do you hear the sound of waves? I made that sound with rice and a plastic container. Doesn't it sound real?",
+"ko": "제 이름은 Emma이고, 저는 영화 편집자예요. 제 일은 촬영이 끝난 후에 시작돼요. 더 좋은 이야기를 만들기 위해, 저는 장면의 순서를 바꾸거나 그중 일부를 삭제할 수 있어요. 이야기를 만드는 기술이 제 일에 중요해서, 저는 책을 많이 읽어요. 저는 Chris이고, 폴리 아티스트(음향 효과 전문가)예요. 현장에서 녹음하는 것이 쉽지 않을 때 저는 제 스튜디오에서 음향 효과를 만들어요. 파도 소리가 들리나요? 저는 쌀과 플라스틱 용기로 그 소리를 만들었어요. 진짜처럼 들리지 않나요?",
+"syntaxes": [
+{
+"title": "after the shooting is over",
+"desc": "접속사 after(~한 후에)가 이끄는 시간 부사절입니다. be over = '끝나다'."
+},
+{
+"title": "change the order of scenes or delete some of them",
+"desc": "조동사 can에 걸리는 동사원형 change와 delete가 or로 병렬 연결되었습니다. some of them = 그중 일부."
+},
+{
+"title": "when recording on location is not easy",
+"desc": "when절의 주어가 동명사구 recording on location입니다. 동명사 주어는 단수 취급해 is가 됩니다."
+},
+{
+"title": "made that sound with rice",
+"desc": "with는 '~로(재료·도구)'를 뜻합니다. I made that sound with rice and a plastic container = 쌀과 플라스틱 용기로 그 소리를 만들었다."
+}
+]
+}
+],
+"exams": [
+{
+"type": "주제 추론",
+"q": "윗글의 주제로 가장 적절한 것은?",
+"passage": "A lot of people are working hard to create this movie. Do you want to meet some of them? ... I'm a location manager ... I'm the director of photography ... I'm an animal wrangler ... I'm a film editor ... I'm a Foley artist.",
+"choices": [
+"영화 한 편을 완성하는 여러 분야의 전문가들과 그들의 역할",
+"동물 배우를 훈련시키는 구체적인 방법과 주의점",
+"드론을 이용한 영화 촬영 기술의 장점과 단점",
+"영화감독이 되기 위해 필요한 공부와 자격 조건",
+"해변에서 촬영할 때 생기는 안전사고 예방법"
+],
+"ans": 0,
+"detail": {
+"core": "감독의 소개 뒤에 장소 섭외, 촬영, 동물 조련, 편집, 음향(폴리) 전문가가 차례로 등장해 자기 일을 설명합니다. 따라서 ①이 주제입니다.",
+"traps": "②는 제니퍼의 글 일부, ③은 피터의 글 일부입니다.<br>④ 감독이 되는 방법은 나오지 않고, ⑤ 안전사고 이야기도 없습니다.",
+"point": "여러 인물이 등장하는 글은 <b>인물들의 공통 직업군(영화 제작진)</b>을 묶은 선지가 주제입니다."
+}
+},
+{
+"type": "제목 추론",
+"q": "윗글의 제목으로 가장 적절한 것은?",
+"passage": "Hi, I'm Jim Brown, the director of Happy Days. ... Do you want to meet some of them?",
+"choices": [
+"Who Makes a Movie? Meet the People Behind the Scenes",
+"How to Train Your Dog to Be a Movie Star",
+"The Best Beaches for Filming in Korea",
+"Why Movies Are Better Than Books",
+"A Day at the Movie Theater with My Family"
+],
+"ans": 0,
+"detail": {
+"core": "영화 Happy Days를 만드는 감독·장소·촬영·동물 조련·편집·음향 전문가를 소개하는 글입니다. 따라서 '영화를 만드는 사람들'이라는 ①이 제목으로 가장 적절합니다.",
+"traps": "②는 제니퍼의 일 한 가지만 담았고, ③은 안나의 장소 섭외 일부입니다.<br>④⑤는 글의 내용과 무관합니다.",
+"point": "제목은 <b>도입의 질문(Do you want to meet some of them?)에 대한 답</b>을 담은 선지가 정답입니다."
+}
+},
+{
+"type": "요지 파악",
+"q": "윗글의 요지로 가장 적절한 것은?",
+"passage": "A lot of people are working hard to create this movie. ... My job is to find perfect places for shooting. ... I'm in charge of all the cameras. ... I can change the order of scenes or delete some of them.",
+"choices": [
+"한 편의 영화는 여러 분야의 전문가들이 각자의 역할을 하며 협력해 완성된다.",
+"영화를 만들려면 무엇보다 감독 한 사람의 재능이 중요하다.",
+"동물이 나오는 영화는 촬영이 불가능하다.",
+"영화 편집자는 촬영 전에 모든 장면을 미리 정해야 한다.",
+"음향 효과는 반드시 현장에서 직접 녹음해야 한다."
+],
+"ans": 0,
+"detail": {
+"core": "장소·촬영·동물 조련·편집·음향 등 서로 다른 전문가들이 자기 일을 설명하며 영화가 완성된다는 점을 보여 줍니다. 따라서 ①이 요지입니다.",
+"traps": "② 여러 사람의 협력을 보여 주는 글이라 반대입니다.<br>③ 동물 배우 Max가 등장합니다.<br>④ 편집은 촬영이 끝난 후(after the shooting is over) 시작합니다.<br>⑤ 크리스는 현장 녹음이 어려울 때 스튜디오에서 소리를 만듭니다.",
+"point": "요지는 <b>인물별 역할 소개를 관통하는 말(협력·전문성)</b>을 찾으면 됩니다."
+}
+},
+{
+"type": "내용 일치",
+"q": "글에 나오는 사람과 하는 일이 바르게 짝지어진 것은?",
+"passage": "I trained and took care of Max for a long time. ... So, I use hand signals to calm him. I'm an animal wrangler.",
+"choices": [
+"Jennifer - 손 신호로 Max를 진정시키는 동물 조련사",
+"Anna - 모든 카메라를 담당하는 촬영 감독",
+"Peter - 촬영할 장소를 찾는 장소 섭외 담당자",
+"Emma - 스튜디오에서 음향 효과를 만드는 폴리 아티스트",
+"Chris - 장면의 순서를 바꾸는 영화 편집자"
+],
+"ans": 0,
+"detail": {
+"core": "제니퍼는 Max를 훈련시키고 손 신호로 진정시키는 동물 조련사(animal wrangler)입니다. 따라서 ①이 맞습니다.",
+"traps": "② 카메라 담당은 Peter, ③ 장소 섭외는 Anna, ④ 음향 효과는 Chris, ⑤ 편집은 Emma입니다. 이름과 일이 서로 바뀌어 있습니다.",
+"point": "인물-직업 문제는 <b>이름이 나온 문장 바로 뒤의 직업·역할</b>을 하나씩 표시하며 대조합니다."
+}
+},
+{
+"type": "내용 불일치",
+"q": "Emma에 대한 내용과 일치하지 않는 것은?",
+"passage": "My name is Emma, and I'm a film editor. My work begins after the shooting is over. To create a better story, I can change the order of scenes or delete some of them. Storytelling skills are important for my job, so I read a lot.",
+"choices": [
+"영화 편집자이다.",
+"촬영이 끝난 후에 일을 시작한다.",
+"장면의 순서를 바꿀 수 있다.",
+"이야기를 만드는 기술을 위해 책을 많이 읽는다.",
+"촬영 장소에서 배우들을 직접 지도한다."
+],
+"ans": 4,
+"detail": {
+"core": "엠마는 영화 편집자로, 촬영이 끝난 뒤 장면을 편집합니다. 배우를 지도한다는 내용은 없으므로 ⑤가 일치하지 않습니다.",
+"traps": "①②③④는 모두 본문 그대로입니다(I'm a film editor / after the shooting is over / change the order of scenes / I read a lot).",
+"point": "불일치 문제는 <b>다른 사람의 일(배우 지도·촬영)을 엠마의 일로 바꿔 놓은 선지</b>를 찾습니다."
+}
+},
+{
+"type": "알 수 없는 것",
+"q": "Anna에 대해 알 수 없는 것은?",
+"passage": "I'm Anna, and I found this beautiful beach. I'm a location manager, and my job is to find perfect places for shooting. Of course, it is not easy, but I love my job. I like to travel and enjoy challenges.",
+"choices": [
+"이름",
+"직업",
+"이 일을 해 온 기간",
+"구체적으로 하는 일",
+"좋아하는 것"
+],
+"ans": 2,
+"detail": {
+"core": "이름(Anna), 직업(location manager), 하는 일(촬영 장소 찾기), 좋아하는 것(여행·도전)은 나오지만 일한 기간은 나오지 않습니다.",
+"traps": "for a long time은 Max를 훈련시킨 기간(제니퍼)에 대한 표현입니다.",
+"point": "'알 수 없는 것' 문제는 <b>기간·나이·금액처럼 숫자로만 표현되는 정보</b>가 있는지 확인합니다."
+}
+},
+{
+"type": "어법 (to부정사 목적)",
+"q": "밑줄 친 To capture와 쓰임이 같은 것은?",
+"passage": "<u>To capture</u> their happy moments, I'm going to use drones.",
+"choices": [
+"I use hand signals <u>to calm</u> him.",
+"My job is <u>to find</u> perfect places for shooting.",
+"I like <u>to travel</u> and enjoy challenges.",
+"Do you want <u>to meet</u> some of them?",
+"She decided <u>to post</u> more pictures."
+],
+"ans": 0,
+"detail": {
+"core": "To capture는 '~하기 위해'라는 목적의 부사적 용법입니다. ① to calm(그를 진정시키기 위해)도 목적의 부사적 용법으로 쓰임이 같습니다.",
+"traps": "②는 be동사의 보어(명사적), ③④⑤는 want·like·decide의 목적어(명사적)입니다.",
+"point": "문장 앞·문장 끝의 to부정사가 <b>'~하기 위해'로 해석되면 부사적 용법(목적)</b>입니다."
+}
+},
+{
+"type": "어법 오류 찾기",
+"q": "다음 밑줄 친 ①~⑤ 중, 어법상 틀린 것은?",
+"passage": "A lot of people ① <u>are working</u> hard ② <u>to create</u> this movie. To capture their happy moments, I ③ <u>am going to use</u> drones. My work ④ <u>begins</u> after the shooting is over. I create sound effects in my studio when recording on location ⑤ <u>are</u> not easy.",
+"choices": [
+"① are working",
+"② to create",
+"③ am going to use",
+"④ begins",
+"⑤ are"
+],
+"ans": 4,
+"detail": {
+"core": "⑤ when절의 주어는 동명사구 recording on location입니다. 동명사 주어는 단수 취급하므로 <b>is</b>가 되어야 합니다.",
+"traps": "① 현재진행형, ② 목적의 to부정사, ③ be going to(미래), ④ 주어 My work가 단수라 begins로 모두 옳습니다.",
+"point": "<b>동명사 주어 = 단수</b>. when·if절 안에서도 주어와 동사의 수를 먼저 확인합니다."
+}
+},
+{
+"type": "문맥상 어휘",
+"q": "다음 밑줄 친 ①~⑤ 중, 문맥상 낱말의 쓰임이 적절하지 않은 것은?",
+"passage": "I'm ① <u>in charge of</u> all the cameras. Max is a great actor, but he sometimes gets too excited when a lot of people are around, so I use hand signals to ② <u>calm</u> him. To ③ <u>capture</u> their happy moments, I'm going to use drones. To create a better story, I can ④ <u>add</u> some scenes, but I can't delete any of them. I ⑤ <u>create</u> sound effects in my studio.",
+"choices": [
+"① in charge of",
+"② calm",
+"③ capture",
+"④ add",
+"⑤ create"
+],
+"ans": 3,
+"detail": {
+"core": "본문은 '장면의 순서를 바꾸거나 일부를 삭제할 수 있다(delete some of them)'고 했습니다. ④ add(추가하다)는 '삭제할 수 없다'는 뒤 문장과 어긋나 문맥상 적절하지 않습니다.",
+"traps": "① 담당하다, ② 진정시키다, ③ 포착하다, ⑤ 만들다는 모두 문맥에 맞습니다.",
+"point": "어휘 문제는 <b>뒤에 오는 반대 표현(but I can't delete any of them)</b>과 충돌하는 단어를 찾습니다."
+}
+},
+{
+"type": "글의 순서",
+"q": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?",
+"passage": "<b>[주어진 글]</b><br>Hi, I'm Jim Brown, the director of Happy Days. It's a movie about the friendship between Tom and his dog Max. A lot of people are working hard to create this movie. Do you want to meet some of them?<br><br><b>(A)</b> My name is Emma, and I'm a film editor. My work begins after the shooting is over. I'm Chris, and I'm a Foley artist. I create sound effects in my studio when recording on location is not easy.<br><b>(B)</b> I'm Anna, and I found this beautiful beach. I'm a location manager, and my job is to find perfect places for shooting. I'm Peter, the director of photography for this movie. I'm in charge of all the cameras.<br><b>(C)</b> I trained and took care of Max for a long time. Max is a great actor, but he sometimes gets too excited when a lot of people are around. So, I use hand signals to calm him. I'm an animal wrangler.",
+"choices": [
+"(A) - (B) - (C)",
+"(B) - (C) - (A)",
+"(B) - (A) - (C)",
+"(C) - (A) - (B)",
+"(C) - (B) - (A)"
+],
+"ans": 1,
+"detail": {
+"core": "교과서 순서는 장소·촬영(안나·피터) → 동물 조련(제니퍼) → 편집·음향(엠마·크리스)입니다. 즉 촬영 전 → 촬영 중 → 촬영 후의 흐름이므로 (B) - (C) - (A)입니다.",
+"traps": "(A)가 먼저 오면 '촬영이 끝난 후'라는 편집·음향 이야기가 촬영 이야기보다 먼저 나와 순서가 어색합니다.",
+"point": "영화 제작 순서(<b>장소 섭외 → 촬영 → 편집·음향</b>)를 시간 흐름으로 판단하면 됩니다."
+}
+}
+],
+"tf_en": [
+{
+"no": 1,
+"q": "Happy Days is a movie about the friendship between Tom and his dog Max.",
+"ans": "T",
+"exp": "참(T): It's a movie about the friendship between Tom and his dog Max."
+},
+{
+"no": 2,
+"q": "Anna is in charge of all the cameras.",
+"ans": "F",
+"exp": "거짓(F): I'm in charge of all the cameras.는 Peter의 말입니다. Anna는 장소 섭외 담당자입니다."
+},
+{
+"no": 3,
+"q": "Jennifer uses hand signals to calm Max.",
+"ans": "T",
+"exp": "참(T): So, I use hand signals to calm him."
+},
+{
+"no": 4,
+"q": "Emma's work begins before the shooting starts.",
+"ans": "F",
+"exp": "거짓(F): My work begins after the shooting is over. — 촬영이 끝난 후에 시작합니다."
+},
+{
+"no": 5,
+"q": "Chris made the sound of waves with rice and a plastic container.",
+"ans": "T",
+"exp": "참(T): I made that sound with rice and a plastic container."
+}
+],
+"tf_ko": [
+{
+"no": 1,
+"q": "짐 브라운은 영화 Happy Days의 감독이다.",
+"ans": "T",
+"exp": "참(T): Hi, I'm Jim Brown, the director of Happy Days."
+},
+{
+"no": 2,
+"q": "안나는 촬영할 장소를 찾는 일을 한다.",
+"ans": "T",
+"exp": "참(T): I'm a location manager, and my job is to find perfect places for shooting."
+},
+{
+"no": 3,
+"q": "피터는 동물 조련사이다.",
+"ans": "F",
+"exp": "거짓(F): 피터는 촬영 감독(director of photography)이고, 동물 조련사는 제니퍼입니다."
+},
+{
+"no": 4,
+"q": "엠마는 촬영이 끝난 뒤에 장면의 순서를 바꿀 수 있다.",
+"ans": "T",
+"exp": "참(T): To create a better story, I can change the order of scenes or delete some of them."
+},
+{
+"no": 5,
+"q": "크리스는 현장 녹음이 어려울 때 스튜디오에서 음향 효과를 만든다.",
+"ans": "T",
+"exp": "참(T): I create sound effects in my studio when recording on location is not easy."
+}
+]
+},
+"18": {
+"id": 18,
+"course": "수지중1",
+"badge": "수지중1 8과 본문",
+"title": "Goldilocks Learns Her Lesson",
+"sub": "1학년 Lesson 8. 본문 · Be Smart Online",
+"paragraphs": [
+{
+"num": 1,
+"en": "There was a little girl with golden hair in a small town. Her name was Goldilocks. She liked to share photos on social media. At first, she posted everyday things, but people didn't give her many likes. \"What should I do to get more likes?\" she thought. I should post funny pictures. Now, her posts were getting a lot of likes, and Goldilocks was happy. Her followers, however, soon got bored. So, she decided to post more shocking pictures.",
+"ko": "작은 마을에 금발 머리의 어린 소녀가 있었다. 그녀의 이름은 Goldilocks였다. 그녀는 소셜 미디어에 사진을 공유하는 것을 좋아했다. 처음에 그녀는 일상적인 것들을 올렸지만, 사람들은 그녀에게 '좋아요'를 많이 주지 않았다. \"'좋아요'를 더 많이 받으려면 어떻게 해야 할까?\" 하고 그녀는 생각했다. 재미있는 사진을 올려야겠어. 이제 그녀의 게시물은 '좋아요'를 많이 받고 있었고, Goldilocks는 행복했다. 그러나 그녀의 팔로워들은 곧 지루해졌다. 그래서 그녀는 더 충격적인 사진을 올리기로 결심했다.",
+"syntaxes": [
+{
+"title": "a little girl with golden hair",
+"desc": "전치사 with가 '~을 가진, ~한'이라는 뜻으로 명사를 뒤에서 꾸밉니다(with golden hair = 금발 머리의)."
+},
+{
+"title": "liked to share / decided to post",
+"desc": "like·decide는 to부정사를 목적어로 씁니다(to부정사의 명사적 용법). '공유하는 것을 좋아했다 / 올리기로 결심했다'."
+},
+{
+"title": "didn't give her many likes",
+"desc": "4형식(give + 사람 + 사물)입니다. give her many likes = 그녀에게 '좋아요'를 많이 주다. 3형식으로 바꾸면 give many likes to her."
+},
+{
+"title": "What should I do to get more likes?",
+"desc": "의문사 What + should + 주어 + 동사(의문문)이고, to get은 '받기 위해'라는 목적의 to부정사입니다."
+}
+]
+},
+{
+"num": 2,
+"en": "One day, she was taking a walk in the forest and found a cottage. She knocked on the door, but there was no answer. It was getting dark, and it started to rain. She opened the door and walked inside. There were three bowls of soup on a table. She ate the smallest one and took selfies with a smile. There were also three chairs. She jumped on the smallest one again and again. It broke, but she didn't care. \"It's so fun!\" shouted Goldilocks. She took selfies again and posted all the selfies on social media.",
+"ko": "어느 날, 그녀는 숲속을 산책하다가 오두막 한 채를 발견했다. 그녀는 문을 두드렸지만, 대답이 없었다. 날이 어두워지고 있었고, 비가 오기 시작했다. 그녀는 문을 열고 안으로 걸어 들어갔다. 식탁 위에 수프 세 그릇이 있었다. 그녀는 가장 작은 것을 먹고 미소를 지으며 셀카를 찍었다. 의자도 세 개 있었다. 그녀는 가장 작은 의자 위에서 계속해서 뛰었다. 그것은 부서졌지만, 그녀는 신경 쓰지 않았다. \"정말 재밌어!\" 하고 Goldilocks가 소리쳤다. 그녀는 다시 셀카를 찍고 그 셀카들을 모두 소셜 미디어에 올렸다.",
+"syntaxes": [
+{
+"title": "It was getting dark, and it started to rain",
+"desc": "날씨·명암·시간을 나타내는 비인칭 주어 It입니다. '날이 어두워지고 있었다'에서 It은 해석하지 않습니다."
+},
+{
+"title": "the smallest one",
+"desc": "최상급 + one = '가장 ~한 것'. one은 앞에 나온 복수명사(three bowls of soup / three chairs) 중 하나를 가리키는 대명사입니다."
+},
+{
+"title": "jumped ~ again and again",
+"desc": "'again and again'은 '계속해서, 몇 번이고'라는 뜻의 숙어입니다."
+},
+{
+"title": "started to rain / didn't care",
+"desc": "start는 to부정사와 -ing를 모두 목적어로 씁니다(started to rain = 비가 오기 시작했다). care는 '신경 쓰다'."
+}
+]
+},
+{
+"num": 3,
+"en": "Then, she went upstairs and found three beds. She felt tired and fell asleep in the smallest bed. About an hour later, three bears came home. \"Someone ate my soup and broke my chair!\" cried Baby Bear. They went upstairs and saw Goldilocks. Mother Bear found a phone next to Goldilocks. \"This is terrible! Look at all these posts of our home,\" shouted Mother Bear angrily. Goldilocks jumped up in surprise.",
+"ko": "그러고 나서 그녀는 위층으로 올라가 침대 세 개를 발견했다. 그녀는 피곤해서 가장 작은 침대에서 잠이 들었다. 약 한 시간 후, 곰 세 마리가 집에 왔다. \"누가 내 수프를 먹고 내 의자를 부쉈어!\" 하고 아기 곰이 외쳤다. 그들은 위층으로 올라가서 Goldilocks를 보았다. 엄마 곰은 Goldilocks 옆에서 휴대전화를 발견했다. \"이건 끔찍해! 우리 집을 찍은 이 게시물들 좀 봐.\" 하고 엄마 곰이 화가 나서 소리쳤다. Goldilocks는 깜짝 놀라 벌떡 일어났다.",
+"syntaxes": [
+{
+"title": "fell asleep",
+"desc": "fall asleep = '잠이 들다'. fall(fell)은 '되다'라는 변화의 의미로 형용사 asleep과 함께 씁니다."
+},
+{
+"title": "About an hour later",
+"desc": "'약 한 시간 후에'라는 시간 표현입니다. later는 '~후에'라는 뜻으로 기간 뒤에 붙습니다."
+},
+{
+"title": "Someone ate my soup",
+"desc": "someone은 '누군가'라는 부정대명사로 단수 취급합니다(ate는 과거형)."
+},
+{
+"title": "jumped up in surprise",
+"desc": "in surprise = '놀라서'. 감정을 나타내는 in + 추상명사 구문입니다(in anger, in joy 등)."
+}
+]
+},
+{
+"num": 4,
+"en": "You broke into our house and posted these pictures without our permission. \"Don't you know these things are wrong?\" said Father Bear. I'm so sorry, and I'll clean your house every day until the end of the summer. All summer long, Goldilocks worked hard. On the last day, Goldilocks said to Father Bear, \"I deleted all my posts of your cottage, so please don't worry.\" You still don't understand. Other people already shared them on social media. \"Your posts will live on forever,\" said Father Bear. \"Oh, I didn't think about that,\" said Goldilocks. From now on, I'll think twice before I press POST.",
+"ko": "너는 우리 허락 없이 우리 집에 몰래 들어와서 이 사진들을 올렸어. \"이런 일들이 잘못이라는 걸 모르니?\" 하고 아빠 곰이 말했다. 정말 죄송해요, 여름이 끝날 때까지 매일 집을 청소할게요. 여름 내내 Goldilocks는 열심히 일했다. 마지막 날, Goldilocks는 아빠 곰에게 \"오두막을 찍은 제 게시물을 모두 지웠으니 걱정하지 마세요.\"라고 말했다. 너는 아직도 이해하지 못하는구나. 다른 사람들이 이미 그것들을 소셜 미디어에 공유했단다. \"네 게시물은 영원히 남을 거란다.\" 하고 아빠 곰이 말했다. \"아, 그건 생각하지 못했어요.\" 하고 Goldilocks가 말했다. 이제부터 저는 '게시'를 누르기 전에 두 번 생각할게요.",
+"syntaxes": [
+{
+"title": "broke into our house without our permission",
+"desc": "break into = '~에 몰래 들어가다(침입하다)'. without + 명사 = '~없이'."
+},
+{
+"title": "Don't you know these things are wrong?",
+"desc": "부정의문문으로 '~라는 걸 모르니?'라며 꾸짖는 표현입니다. know 뒤에 접속사 that이 생략된 명사절(these things are wrong)이 왔습니다."
+},
+{
+"title": "until the end of the summer",
+"desc": "until = '~까지(계속)'. the end of the summer = 여름이 끝날 때. 겨울이 아니라 여름임에 주의하세요."
+},
+{
+"title": "I'll think twice before I press POST",
+"desc": "think twice = '두 번 생각하다(신중히 고려하다)'. before절에서는 미래의 일도 현재시제(press)로 씁니다."
+}
+]
+}
+],
+"exams": [
+{
+"type": "주제 추론",
+"q": "윗글의 주제로 가장 적절한 것은?",
+"passage": "She liked to share photos on social media. ... Other people already shared them on social media. \"Your posts will live on forever,\" said Father Bear.",
+"choices": [
+"소셜 미디어 게시물이 오래 남는 특성과 게시 전 신중함의 필요성",
+"곰 가족과 함께 살기 위해 필요한 생활 예절",
+"소셜 미디어에서 '좋아요'를 많이 받는 구체적인 방법",
+"숲속 오두막에서 길을 잃지 않는 방법",
+"여름 방학 동안 집안일을 효율적으로 하는 요령"
+],
+"ans": 0,
+"detail": {
+"core": "골디락스는 '좋아요'를 받으려고 점점 충격적인 사진을 올렸고, 지운 뒤에도 다른 사람이 공유해 사진은 영원히 남는다는 것을 깨닫습니다. 따라서 게시물의 지속성과 신중한 게시가 주제입니다.",
+"traps": "② 오두막 이야기는 배경 사건이고, ③ 좋아요를 받는 방법을 알려 주는 글이 아닙니다.<br>④⑤는 본문에 없는 내용입니다.",
+"point": "이야기 형식의 글은 <b>마지막 인물의 말(Your posts will live on forever → think twice)</b>에 주제가 담깁니다."
+}
+},
+{
+"type": "제목 추론",
+"q": "윗글의 제목으로 가장 적절한 것은?",
+"passage": "I deleted all my posts of your cottage, so please don't worry. ... Other people already shared them on social media. \"Your posts will live on forever.\"",
+"choices": [
+"Think Twice Before You Press POST",
+"How to Get More Likes in a Week",
+"The Three Bears and Their New House",
+"A Wonderful Summer in the Forest",
+"Why You Should Delete All Your Photos"
+],
+"ans": 0,
+"detail": {
+"core": "마지막 문장 From now on, I'll think twice before I press POST.가 글 전체의 교훈을 압축합니다. 따라서 ①이 제목으로 가장 적절합니다.",
+"traps": "②는 골디락스가 처음에 하려던 일이지만 글의 교훈은 아닙니다.<br>③④는 사건 배경에 불과하고, ⑤는 사진을 모두 지우라는 글이 아닙니다.",
+"point": "제목은 <b>인물이 깨달은 점을 그대로 옮긴 마지막 문장</b>에서 고르는 경우가 많습니다."
+}
+},
+{
+"type": "요지 파악",
+"q": "윗글의 요지로 가장 적절한 것은?",
+"passage": "Other people already shared them on social media. \"Your posts will live on forever,\" said Father Bear. \"Oh, I didn't think about that.\" ... From now on, I'll think twice before I press POST.",
+"choices": [
+"게시물은 내가 지워도 계속 남을 수 있으므로 올리기 전에 신중하게 생각해야 한다.",
+"'좋아요'를 많이 받으려면 충격적인 사진을 올려야 한다.",
+"남의 집에 허락 없이 들어가면 반드시 벌을 받는다.",
+"소셜 미디어에 올린 사진은 얼마 지나면 저절로 사라진다.",
+"팔로워가 많을수록 더 행복해진다."
+],
+"ans": 0,
+"detail": {
+"core": "'다른 사람이 이미 공유해서 게시물은 영원히 남는다 → 앞으로는 게시 전에 두 번 생각하겠다'가 결론입니다. 따라서 ①이 요지입니다.",
+"traps": "②는 골디락스가 처음에 믿었던 잘못된 생각이고, ③은 사건의 일부입니다.<br>④는 본문과 반대이며, ⑤는 이 이야기가 보여 주는 교훈이 아닙니다.",
+"point": "요지는 <b>인물의 깨달음(Oh, I didn't think about that) 다음에 오는 다짐</b>에서 찾습니다."
+}
+},
+{
+"type": "내용 일치",
+"q": "윗글의 내용과 일치하는 것은?",
+"passage": "She jumped on the smallest one again and again. It broke, but she didn't care. ... She felt tired and fell asleep in the smallest bed.",
+"choices": [
+"골디락스는 가장 작은 의자 위에서 계속 뛰다가 그것을 부수고도 신경 쓰지 않았다.",
+"골디락스는 수프 세 그릇을 모두 먹었다.",
+"골디락스는 가장 큰 침대에서 잠이 들었다.",
+"곰들은 이틀 뒤에 집으로 돌아왔다.",
+"골디락스는 오두막의 문이 잠겨 있어 들어가지 못했다."
+],
+"ans": 0,
+"detail": {
+"core": "She jumped on the smallest one again and again. It broke, but she didn't care. — 가장 작은 의자에서 계속 뛰었고 부서져도 신경 쓰지 않았으므로 ①이 맞습니다.",
+"traps": "② 수프는 '가장 작은 것' 하나만 먹었습니다.<br>③ 잠든 곳은 가장 작은 침대입니다.<br>④ 약 한 시간 후(About an hour later)에 돌아왔습니다.<br>⑤ 문을 열고 들어갔습니다(She opened the door and walked inside).",
+"point": "내용 일치는 <b>all / the smallest / About an hour later</b> 같은 수량·시간 표현을 정확히 대조합니다."
+}
+},
+{
+"type": "내용 불일치",
+"q": "윗글의 내용과 일치하지 않는 것은?",
+"passage": "I'm so sorry, and I'll clean your house every day until the end of the summer. All summer long, Goldilocks worked hard.",
+"choices": [
+"골디락스는 겨울이 끝날 때까지 매일 집을 청소하겠다고 했다.",
+"골디락스는 게시물을 지웠다고 아빠 곰에게 말했다.",
+"아빠 곰은 다른 사람들이 이미 사진을 공유했다고 말했다.",
+"골디락스는 자신의 게시물이 영원히 남는다는 말을 듣고 놀랐다.",
+"골디락스는 여름 내내 열심히 일했다."
+],
+"ans": 0,
+"detail": {
+"core": "본문은 until the end of the summer(여름이 끝날 때까지)라고 했습니다. '겨울'로 바꾼 ①이 일치하지 않습니다.",
+"traps": "②③④⑤는 모두 본문 그대로입니다.",
+"point": "불일치 문제에서 계절·시간 표현(<b>summer ↔ winter</b>)을 바꿔 놓는 함정이 자주 나옵니다."
+}
+},
+{
+"type": "지칭 추론",
+"q": "밑줄 친 one이 가리키는 것은?",
+"passage": "There were three bowls of soup on a table. She ate the smallest <u>one</u> and took selfies with a smile.",
+"choices": [
+"the cottage",
+"the chair",
+"the bed",
+"the bowl of soup",
+"the selfie"
+],
+"ans": 3,
+"detail": {
+"core": "바로 앞 문장의 three bowls of soup 중 가장 작은 것을 가리키므로 ④ 수프 한 그릇입니다.",
+"traps": "의자(three chairs)·침대(three beds)는 뒤에 나오는 다른 문장의 대상입니다.",
+"point": "one은 <b>바로 앞 복수명사 중 하나</b>를 받는 대명사입니다. 가까운 문장부터 확인하세요."
+}
+},
+{
+"type": "어법 (비인칭 it)",
+"q": "밑줄 친 It의 쓰임이 나머지 넷과 다른 것은?",
+"passage": "",
+"choices": [
+"<u>It</u> was getting dark, and it started to rain.",
+"<u>It</u> is ten o'clock now.",
+"<u>It</u> is Monday today.",
+"<u>It</u> broke, but she didn't care.",
+"<u>It</u> is very cold outside in winter."
+],
+"ans": 3,
+"detail": {
+"core": "①②③⑤의 It은 날씨·시간·요일 등 '해석하지 않는' 비인칭 주어입니다. ④의 It은 앞 문장의 '가장 작은 의자'를 가리키는 대명사입니다.",
+"traps": "④ 앞 문장: She jumped on the smallest one again and again. It broke — 의자가 부서졌다는 뜻입니다.",
+"point": "비인칭 it은 <b>날씨·시간·요일·거리</b>에서 쓰이고, 가리키는 대상이 없습니다."
+}
+},
+{
+"type": "어법 양자택일",
+"q": "다음 (A), (B), (C)의 각 네모 안에서 어법에 맞는 표현으로 가장 적절한 것은?",
+"passage": "At first, she posted everyday things, but people didn't <b>(A) [give her many likes / give many likes her]</b>.<br>\"(B) [What / That] should I do to get more likes?\" she thought.<br>Her followers, however, soon <b>(C) [got bored / bored]</b>.",
+"choices": [
+"(A) give her many likes - (B) What - (C) got bored",
+"(A) give her many likes - (B) That - (C) got bored",
+"(A) give many likes her - (B) What - (C) got bored",
+"(A) give many likes her - (B) What - (C) bored",
+"(A) give her many likes - (B) That - (C) bored"
+],
+"ans": 0,
+"detail": {
+"core": "(A) give + 사람 + 사물(4형식)이므로 give her many likes. (B) 뒤에 '주어(I)+조동사(should)+동사' 의문문이 오고 '무엇을 해야 할까'라는 뜻이므로 의문사 What. (C) '지루해졌다'는 get + 형용사(bored)이므로 got bored.",
+"traps": "(A) 3형식으로 바꾸면 give many likes to her가 되어야 하므로 give many likes her는 틀립니다.<br>(C) bored는 '지루한(느끼는)' 형용사로 get과 함께 '지루해지다'를 만듭니다.",
+"point": "4형식 동사(give·send·show·tell)는 <b>사람 + 사물</b> 순서, 3형식으로 바꾸면 <b>사물 + to + 사람</b>입니다."
+}
+},
+{
+"type": "함축 의미 추론",
+"q": "밑줄 친 Your posts will live on forever가 윗글에서 의미하는 바로 가장 적절한 것은?",
+"passage": "\"You still don't understand. Other people already shared them on social media. <u>Your posts will live on forever</u>,\" said Father Bear.",
+"choices": [
+"내가 게시물을 지워도 다른 사람들이 공유한 사진은 계속 남는다.",
+"게시물은 하루가 지나면 저절로 사라진다.",
+"좋은 게시물만 사람들이 오래 기억한다.",
+"게시물을 올리면 팔로워가 계속 늘어난다.",
+"곰들이 그 사진을 액자에 넣어 보관할 것이다."
+],
+"ans": 0,
+"detail": {
+"core": "바로 앞 문장 Other people already shared them(다른 사람들이 이미 공유했다)이 근거입니다. 내가 지워도 이미 퍼진 사진은 남는다는 뜻이므로 ①이 정확합니다.",
+"traps": "②는 will live on forever와 반대이고, ③④는 본문에 없는 내용입니다.<br>⑤ 곰들이 보관한다는 말은 없습니다.",
+"point": "함축 의미는 <b>바로 앞 문장의 근거</b>와 연결해 해석합니다."
+}
+},
+{
+"type": "글의 순서",
+"q": "Goldilocks가 오두막에서 한 일의 순서로 가장 적절한 것은?",
+"passage": "(A) 가장 작은 수프를 먹고 셀카를 찍었다.<br>(B) 가장 작은 의자 위에서 계속 뛰었다.<br>(C) 셀카를 모두 소셜 미디어에 올렸다.<br>(D) 가장 작은 침대에서 잠이 들었다.",
+"choices": [
+"(A) - (C) - (B) - (D)",
+"(B) - (A) - (C) - (D)",
+"(A) - (B) - (D) - (C)",
+"(A) - (B) - (C) - (D)",
+"(C) - (A) - (B) - (D)"
+],
+"ans": 3,
+"detail": {
+"core": "본문 순서는 수프를 먹고 셀카 → 의자에서 뛰다 부서짐 → 셀카를 모두 올림 → 위층 침대에서 잠듦입니다. 따라서 (A)-(B)-(C)-(D)입니다.",
+"traps": "(C)는 의자 사건 뒤에 나옵니다(She took selfies again and posted all the selfies). (D)는 마지막입니다.",
+"point": "사건 순서는 <b>Then, After that 같은 시간 표지</b>와 장소 이동(식탁 → 의자 → 위층)을 따라가면 됩니다."
+}
+}
+],
+"tf_en": [
+{
+"no": 1,
+"q": "Goldilocks liked to share photos on social media.",
+"ans": "T",
+"exp": "참(T): She liked to share photos on social media."
+},
+{
+"no": 2,
+"q": "Goldilocks broke the smallest chair, but she didn't care.",
+"ans": "T",
+"exp": "참(T): She jumped on the smallest one again and again. It broke, but she didn't care."
+},
+{
+"no": 3,
+"q": "The three bears came home about an hour later.",
+"ans": "T",
+"exp": "참(T): About an hour later, three bears came home."
+},
+{
+"no": 4,
+"q": "Goldilocks deleted her posts, so nobody could see the pictures anymore.",
+"ans": "F",
+"exp": "거짓(F): Other people already shared them on social media. Your posts will live on forever."
+},
+{
+"no": 5,
+"q": "Goldilocks promised to clean the bears' house until the end of the summer.",
+"ans": "T",
+"exp": "참(T): I'll clean your house every day until the end of the summer."
+}
+],
+"tf_ko": [
+{
+"no": 1,
+"q": "골디락스는 처음에 일상적인 사진을 올렸지만 '좋아요'를 많이 받지 못했다.",
+"ans": "T",
+"exp": "참(T): At first, she posted everyday things, but people didn't give her many likes."
+},
+{
+"no": 2,
+"q": "골디락스는 수프 세 그릇 중 가장 큰 것을 먹었다.",
+"ans": "F",
+"exp": "거짓(F): She ate the smallest one. — 가장 작은 것을 먹었습니다."
+},
+{
+"no": 3,
+"q": "아기 곰은 누가 자기 수프를 먹고 의자를 부쉈는지 소리쳤다.",
+"ans": "T",
+"exp": "참(T): \"Someone ate my soup and broke my chair!\" cried Baby Bear."
+},
+{
+"no": 4,
+"q": "아빠 곰은 골디락스가 게시물을 지웠으니 이제 아무도 그 사진을 볼 수 없다고 했다.",
+"ans": "F",
+"exp": "거짓(F): Other people already shared them on social media. Your posts will live on forever. — 지워도 사진은 남습니다."
+},
+{
+"no": 5,
+"q": "골디락스는 앞으로 '게시'를 누르기 전에 두 번 생각하겠다고 말했다.",
+"ans": "T",
+"exp": "참(T): From now on, I'll think twice before I press POST."
+}
+]
+}
+};
+Object.keys(SUJI1_PASSAGES).forEach(function (k) { PASSAGES[k] = SUJI1_PASSAGES[k]; });
+
 // curCourseFilter initialized above
 
 
 function initCourseFiltersUI() {
   const btnAll = document.getElementById('courseFilterAll');
+  const btnSuji1 = document.getElementById('courseFilterSuji1');
   const btnSuji = document.getElementById('courseFilterSuji');
   const btnBbaba = document.getElementById('courseFilterBbaba');
   const btnHalf = document.getElementById('courseFilterHalf');
   const btnB13 = document.getElementById('courseFilterB13');
 
-  if (btnAll) btnAll.innerHTML = '⭐ 전체 지문 (15)';
+  if (btnAll) btnAll.innerHTML = '⭐ 전체 지문 (18)';
   if (btnB13) btnB13.innerHTML = '📗 예비고1 빠바 기초세우기 13강 관계사 (5개 지문)';
+  if (btnSuji1) btnSuji1.innerHTML = '🏫 수지중1 6·7·8과 본문 (3개 지문)';
   if (btnSuji) btnSuji.innerHTML = '🏫 수지중2 7·8과 외부지문 (6개 지문)';
   if (btnBbaba) btnBbaba.innerHTML = '📘 예비고1 빠바 기초세우기 01강 (4개 지문)';
   if (btnHalf) btnHalf.innerHTML = '🕒 예비고1 하프모고 1~3회차 (27개 지문)';
 
   const isEg1 = (curBan === '예비고1');
   const isSJ2 = (curBan === '수지중2');
+  const isSJ1 = (curBan === '수지중1');   /* v206: 수지중1 = 6·7·8과 본문 지문(8과 대화문 제외) */
   const explicit = !!(qCourse || qPassage);   /* 단어앱에서 넘겨준 링크(?course=·?passage=)는 그대로 존중 */
 
-  if (btnAll) btnAll.style.display = (isEg1 || isSJ2) ? 'none' : 'inline-block';
-  if (btnSuji) btnSuji.style.display = isEg1 ? 'none' : 'inline-block';
-  if (btnBbaba) btnBbaba.style.display = isSJ2 ? 'none' : 'inline-block';
-  if (btnHalf) btnHalf.style.display = isSJ2 ? 'none' : 'inline-block';
-  if (btnB13) btnB13.style.display = isSJ2 ? 'none' : 'inline-block';
+  if (btnAll) btnAll.style.display = (isEg1 || isSJ2 || isSJ1) ? 'none' : 'inline-block';
+  if (btnSuji1) btnSuji1.style.display = (isEg1 || isSJ2) ? 'none' : 'inline-block';
+  if (btnSuji) btnSuji.style.display = (isEg1 || isSJ1) ? 'none' : 'inline-block';
+  if (btnBbaba) btnBbaba.style.display = (isSJ2 || isSJ1) ? 'none' : 'inline-block';
+  if (btnHalf) btnHalf.style.display = (isSJ2 || isSJ1) ? 'none' : 'inline-block';
+  if (btnB13) btnB13.style.display = (isSJ2 || isSJ1) ? 'none' : 'inline-block';
 
   if (!explicit) {
     if (isEg1) {
@@ -6402,6 +7433,10 @@ function initCourseFiltersUI() {
     } else if (isSJ2) {
       curCourseFilter = '수지중2';
       if (!PASSAGES[curPassage] || PASSAGES[curPassage].course !== '수지중2') curPassage = 1;
+    } else if (isSJ1) {
+      /* v206: 수지중1은 기말 범위 6과 본문부터 (8과 대화문은 범위 제외) */
+      curCourseFilter = '수지중1';
+      if (!PASSAGES[curPassage] || PASSAGES[curPassage].course !== '수지중1') curPassage = 16;
     }
   }
 
@@ -6410,7 +7445,7 @@ function initCourseFiltersUI() {
 
 function setCourseFilter(cf) {
   curCourseFilter = cf;
-  const chipIds = { 'all': 'courseFilterAll', '수지중2': 'courseFilterSuji', '예비고1-13': 'courseFilterB13', '예비고1': 'courseFilterBbaba', '예비고1-하프': 'courseFilterHalf' };
+  const chipIds = { 'all': 'courseFilterAll', '수지중1': 'courseFilterSuji1', '수지중2': 'courseFilterSuji', '예비고1-13': 'courseFilterB13', '예비고1': 'courseFilterBbaba', '예비고1-하프': 'courseFilterHalf' };
   Object.keys(chipIds).forEach(function (k) {
     const el = document.getElementById(chipIds[k]);
     if (el) el.className = 'dash-chip ' + (cf === k ? 'on' : '');
