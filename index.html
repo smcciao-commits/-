@@ -14794,11 +14794,32 @@ function ssDefExtraMap(e) {
   });
   return map;
 }
+
+/* v211: 전용 '영영풀이' 세트(defSrc)의 괄호 안 한국어 해석을 모아 영영풀이 묶음의 engDefKo 로 채운다
+   (v206 은 영어 정의만 exDef 로 넘겨서 시트 영영풀이 세트 단어는 한국어 해석이 비어 있었다) */
+function ssDefKoMap(e) {
+  var map = {};
+  ((e && e.defSrc) || []).forEach(function (pat) {
+    var re = null; try { re = new RegExp(pat); } catch (err) { re = null; }
+    if (!re) return;
+    Object.keys(ALL_WORD_SETS || {}).forEach(function (k) {
+      if (!re.test(k)) return;
+      var ws = (ALL_WORD_SETS[k] || {}).words || [];
+      ws.forEach(function (w) {
+        if (!w || !w.w || map[w.w]) return;
+        if (w.engDefKo) { map[w.w] = w.engDefKo; return; }
+        var p = ssDefFromM(w.m);
+        if (p && p.ko) map[w.w] = p.ko;
+      });
+    });
+  });
+  return map;
+}
 function ssExamChunks(ban) {
   /* v208: 그날(byDate) 1단계 묶음도 반영 — 날짜별로 다른 영영풀이 묶음을 쓰는 반(수지중1 4일 플랜) */
   var e = ssExam(ban) || SS_EXAM[ban];
   if (!e) return [];
-  var wordG = [], defG = [], exDef = ssDefExtraMap(e);
+  var wordG = [], defG = [], exDef = ssDefExtraMap(e), exKo = ssDefKoMap(e);
   (e.s1 || []).forEach(function (g) {
     var ws = ssExamSetWords(g);
     /* v206: 묶음 안 중복 단어 제거 + 영영풀이 묶음은 '영어 정의가 있는 단어'만 출제
@@ -14815,6 +14836,7 @@ function ssExamChunks(ban) {
         o.engDef = d;
         if (kk && !o.engDefKo) o.engDefKo = kk;
         /* v208: 영영풀이 한국어 해석(engDefKo)이 비면 단어별 해석표에서 채운다 */
+        if (!o.engDefKo && exKo[o.w]) o.engDefKo = exKo[o.w];
         if (!o.engDefKo && typeof SS_DEFKO !== 'undefined') {
           var dk = SS_DEFKO[String(w.w).toLowerCase()];
           if (dk) o.engDefKo = dk;
