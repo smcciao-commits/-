@@ -7209,6 +7209,7 @@ function refreshHome(){ return login(S.cred); }
 /* ============ 단어 세트 ============ */
 var W = { set:null, words:[], acc:[], accMap:{}, testPool:[] };
 function openWordSet(s){
+  W.acc=[]; W.accMap={}; W.testPool=[];   /* v213: 세트를 새로 열면 누적 테스트 기록도 비운다 */
   call('getWordSet',S.cred,s.name).then(function(words){ W.set=s; W.words=words; showWordMenu(); }).catch(function(e){ alert(errMsg(e)); });
 }
 function showWordMenu(){
