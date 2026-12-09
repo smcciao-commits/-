@@ -12031,7 +12031,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v208';
+var TOPEDU_APP_VERSION = 'v209';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -14638,7 +14638,8 @@ function ssDefExtraMap(e) {
   return map;
 }
 function ssExamChunks(ban) {
-  var e = SS_EXAM[ban];
+  /* v208: 그날(byDate) 1단계 묶음도 반영 — 날짜별로 다른 영영풀이 묶음을 쓰는 반(수지중1 4일 플랜) */
+  var e = ssExam(ban) || SS_EXAM[ban];
   if (!e) return [];
   var wordG = [], defG = [], exDef = ssDefExtraMap(e);
   (e.s1 || []).forEach(function (g) {
