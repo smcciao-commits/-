@@ -7817,11 +7817,14 @@ function accBelongs(ban, name) {
   if (String(name).indexOf('[' + ban + ']') === 0) return true;
   return t === '전체';
 }
-/* 누적 단어를 모을 이전 세트들 — 가까운 진도부터 (daily 5개 / ss 12개) */
+/* 누적 단어를 모을 이전 세트들 — 가까운 진도부터 (daily 5개 / ss 12개)
+   · Day 세트는 같은 교재의 '이전 Day'만 (앞 Day가 없으면 누적 0 — 뒤 Day를 끌어오지 않는다)
+   · Day가 없는 세트(기말 묶음·과별·프린트)는 같은 반의 앞에 올린 세트에서 */
 function accPrevSets(ban, setName, mode) {
   var want = ACC_MAX_SETS[mode === 'ss' ? 'ss' : 'daily'] || 5, info = accSetInfo(setName);
-  var keys = Object.keys(ALL_WORD_SETS), curIdx = keys.indexOf(setName), i;
-  var same = [], other = [];
+  var keys = Object.keys(ALL_WORD_SETS), idx0 = keys.indexOf(setName);
+  var curIdx = idx0 < 0 ? keys.length : idx0;
+  var i, same = [], other = [];
   for (i = 0; i < keys.length; i++) {
     var k = keys[i];
     if (k === setName || k === setName + ' (복습)') continue;
@@ -7830,18 +7833,16 @@ function accPrevSets(ban, setName, mode) {
     var inf = accSetInfo(k);
     if (info.isDay) {
       if (inf.isDay && inf.base === info.base && inf.last < info.day) same.push({ k: k, d: info.day - inf.last, i: i });
-      else other.push({ k: k, d: 999 + Math.abs((curIdx < 0 ? 0 : curIdx) - i), i: i });
-    } else {
-      other.push({ k: k, d: Math.abs((curIdx < 0 ? 0 : curIdx) - i), i: i });
+    } else if (i < curIdx) {
+      other.push({ k: k, d: curIdx - i, i: i });
     }
   }
   function byNear(a, b) { return (a.d - b.d) || (b.i - a.i); }
   same.sort(byNear); other.sort(byNear);
-  var out = same.map(function (x) { return x.k; });
-  for (i = 0; i < other.length && out.length < want; i++) out.push(other[i].k);
-  out = out.slice(0, Math.max(want, same.length > want ? want : out.length));
-  /* 같은 교재 이전 Day가 모자랄 때만 다른 세트로 채운다 */
-  if (same.length >= want) out = same.slice(0, want).map(function (x) { return x.k; });
+  var out = same.slice(0, want).map(function (x) { return x.k; });
+  if (!info.isDay) {
+    for (i = 0; i < other.length && out.length < want; i++) out.push(other[i].k);
+  }
   return out.slice(0, want);
 }
 /* 학생 오답 노트에서 이 반 세트의 틀린 단어 (많이 틀린 순) */
