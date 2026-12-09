@@ -7207,8 +7207,9 @@ function showHome(){
 function refreshHome(){ return login(S.cred); }
 
 /* ============ 단어 세트 ============ */
-var W = { set:null, words:[] };
+var W = { set:null, words:[], acc:[], accMap:{}, testPool:[] };
 function openWordSet(s){
+  W.acc=[]; W.accMap={}; W.testPool=[];   /* v213: 세트를 새로 열면 누적 테스트 기록도 비운다 */
   call('getWordSet',S.cred,s.name).then(function(words){ W.set=s; W.words=words; showWordMenu(); }).catch(function(e){ alert(errMsg(e)); });
 }
 function showWordMenu(){
@@ -7264,7 +7265,7 @@ function showWordMenu(){
       '<button class="mode" data-m="spell">' + tick('스펠링') + '<div class="n">✏️</div><b>④ 스펠링 쓰기 <span class="badge-tag opt">자율</span></b><span>뜻 보고 영어 쓰기</span></button>' +
       '<button class="mode" data-m="match">' + tick('짝맞추기') + '<div class="n">🧩</div><b>⑤ 짝 맞추기 <span class="badge-tag req">필수</span></b><span>단어와 뜻 연결</span></button>' +
       clozeBtn +
-      '<button class="mode final" data-m="test">' + tick('테스트') + '<div class="n">🏁</div><b>' + testNum + ' 마지막 테스트 <span class="badge-tag req-final">필수</span></b><span>필수 모드 완료 + ' + wordPassMin() + '점 이상 통과!</span></button>' +
+      '<button class="mode final" data-m="test">' + tick('테스트') + '<div class="n">🏁</div><b>' + testNum + ' 마지막 테스트 <span class="badge-tag req-final">필수</span></b><span>필수 모드 완료 + ' + wordPassMin() + '점 이상 통과!</span>' + accBadgeMenu() + '</button>' +
     '</div>' + wnMenuHtml();
 
   bindBack(function(){ refreshHome(); });
@@ -7280,6 +7281,7 @@ function showWordMenu(){
 function finish(mode,label,correct,total,wrong,extra){
   var sec=secs();
   try { wnAdd(mode, wrong); } catch(e){} /* v117: 오답 노트에 모으기 */
+  try { if(mode === '테스트') accWrongNote(wrong); } catch(e){} /* v213: 누적 단어 오답은 원래 세트 오답 노트에 */
   saveStudentProgressDB(S.cred.ban, S.cred.name, W.set.name, mode, Math.round((correct/(total||1))*100));
   call('submitWord',S.cred,W.set.name,mode,correct,total,wrong,sec).then(function(r){
     W.set.progress=W.set.progress||{modes:{},test:null};
@@ -7345,7 +7347,7 @@ function finish(mode,label,correct,total,wrong,extra){
     } catch(e){}
     if(wrong.length){
       html+='<div class="card"><h2>틀린 단어 '+wrong.length+'개</h2><ul class="list">'+
-      wrong.map(function(w){ var x=W.words.filter(function(o){return o.w===w;})[0]; return '<li><b>'+esc(w)+'</b><span>'+esc(x?x.m:'')+'</span></li>'; }).join('')+'</ul>'+
+      wrong.map(function(w){ var x=testWordOf(w); return '<li><b>'+esc(w)+'</b><span>'+esc(x?x.m:'')+'</span></li>'; }).join('')+'</ul>'+
       '<button class="btn" id="again">틀린 단어만 다시 하기</button></div>';
     }
     if (isTest && !passNow) {
@@ -7688,7 +7690,7 @@ function options(c,pool,key){
   /* v171: g(뜻이 겹치는 표현 묶음)가 같은 단어는 오답 보기로 넣지 않는다 — 정답 2개 방지 */
   var okD=function(o){ return o[key]!==c[key] && !(c.g && o.g===c.g); };
   var others=shuffle(pool.filter(okD)).slice(0,3);
-  if(others.length<3){ others=others.concat(shuffle(W.words.filter(function(o){return okD(o)&&others.indexOf(o)<0;})).slice(0,3-others.length)); }
+  if(others.length<3){ var _p2=(pool&&pool.length)?pool:W.words; others=others.concat(shuffle(_p2.filter(function(o){return okD(o)&&others.indexOf(o)<0;})).slice(0,3-others.length)); }
   return shuffle([c].concat(others));
 }
 function runChoice(words,retry){
@@ -7773,17 +7775,244 @@ function runMatch(words){
   draw();
 }
 
-/* ⑤ 테스트: 뜻 고르기 + 영어 고르기 + 스펠링 섞어서 */
+/* ================= v213: 중·고등 자동 누적 테스트 6:4 (새 단어 60% + 이전 누적 40%) =================
+   대상: 중·고등 7개 반 (초5·풍덕초6은 이 기능을 타지 않는다)
+   활성화: 예비고1 2026-12-10~ / 수지중1·수지중2 2026-12-15~ (기말 4일 특훈 12/10~14 보호)
+           / 홍천고1·현암고1·수지고2·죽전고2 2026-12-23~ (수지고2 기말 12/22 종료 후)
+   · 일일 테스트(⑥·⑦ 마지막 테스트): 이전 진도 Day 최근 5개에서 누적 단어
+   · 자기주도 1단계 단어 시험: 이전 Day 최근 12개(2~4주)에서 누적 단어
+   · 오답 노트(wnGet)에 남은 단어를 누적 칸 맨 앞에 놓고, 남은 칸은 이전 단어 중 랜덤(맞힌 단어 포함)
+   · 오늘 새 단어와 같은 단어는 빼고, 이전 단어가 모자라면 오늘 새 단어로 채워 문항 수를 지킨다 */
+var ACC_DATES = {
+  '예비고1': '2026-12-10', '수지중1': '2026-12-15', '수지중2': '2026-12-15',
+  '홍천고1': '2026-12-23', '현암고1': '2026-12-23', '수지고2': '2026-12-23', '죽전고2': '2026-12-23'
+};
+var ACC_RATIO = 0.6;
+var ACC_MAX_SETS = { daily: 5, ss: 12 };
+/* 검증용: window.__accTestDay = '2026-12-15' 로 두면 그 날짜 기준으로 켜짐(앱 동작은 그대로) */
+function accToday() { try { return (window.__accTestDay || '') || tdKey(); } catch (e) { return tdKey(); } }
+function accOn(ban) { var d = ACC_DATES[String(ban || '')]; return !!d && accToday() >= d; }
+function accWKey(w) { return String(w == null ? '' : w).toLowerCase().replace(/\s+/g, ' ').trim(); }
+function accBadgeMenu() {
+  try { if (accOn((S.cred || {}).ban)) return '<span style="font-size:11px;font-weight:800;color:#0f766e">🔁 누적 복습 40% 포함</span>'; } catch (e) {}
+  return '';
+}
+/* 세트 이름 → { base: '능률VOCA 어원편', day: 21, last: 21, isDay: true } */
+function accSetInfo(name) {
+  var s = String(name || '').replace(/\s*\(복습\)\s*$/, '');
+  var m = s.match(/^(.*?)\s*Day\s*(\d+)\s*(?:[~\-]\s*(\d+))?\s*$/);
+  if (m) return { base: String(m[1] || '').trim(), day: +m[2], last: m[3] ? +m[3] : +m[2], isDay: true };
+  return { base: s, day: 0, last: 0, isDay: false };
+}
+function accWordsOf(name) {
+  var sd = ALL_WORD_SETS[name] || ALL_WORD_SETS[name + ' (복습)'];
+  if (!sd) return [];
+  var wl = Array.isArray(sd) ? sd : (sd.words || []);
+  return (wl || []).filter(function (w) { return w && w.w; });
+}
+function accBelongs(ban, name) {
+  var sd = ALL_WORD_SETS[name];
+  if (!sd) return false;
+  var t = Array.isArray(sd) ? '전체' : String(sd.target || '전체');
+  if (t.indexOf(ban) >= 0) return true;
+  if (String(name).indexOf('[' + ban + ']') === 0) return true;
+  return t === '전체';
+}
+/* 누적 단어를 모을 이전 세트들 — 가까운 진도부터 (daily 5개 / ss 12개)
+   · Day 세트는 같은 교재의 '이전 Day'만 (앞 Day가 없으면 누적 0 — 뒤 Day를 끌어오지 않는다)
+   · Day가 없는 세트(기말 묶음·과별·프린트)는 같은 반의 앞에 올린 세트에서 */
+function accPrevSets(ban, setName, mode) {
+  var want = ACC_MAX_SETS[mode === 'ss' ? 'ss' : 'daily'] || 5, info = accSetInfo(setName);
+  var keys = Object.keys(ALL_WORD_SETS), idx0 = keys.indexOf(setName);
+  var curIdx = idx0 < 0 ? keys.length : idx0;
+  var i, same = [], other = [], late = [];
+  for (i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    if (k === setName || k === setName + ' (복습)') continue;
+    if (!accBelongs(ban, k)) continue;
+    if (accWordsOf(k).length < 3) continue;
+    var inf = accSetInfo(k);
+    if (info.isDay) {
+      if (inf.isDay && inf.base === info.base && inf.last < info.day) same.push({ k: k, d: info.day - inf.last, i: i });
+    } else if (i < curIdx) {
+      other.push({ k: k, d: curIdx - i, i: i });
+    } else {
+      late.push({ k: k, d: i - curIdx, i: i });
+    }
+  }
+  function byNear(a, b) { return (a.d - b.d) || (b.i - a.i); }
+  same.sort(byNear); other.sort(byNear); late.sort(byNear);
+  var out = same.slice(0, want).map(function (x) { return x.k; });
+  if (!info.isDay) {
+    for (i = 0; i < other.length && out.length < want; i++) out.push(other[i].k);
+    /* 앞에 올린 세트가 없으면(기말 묶음처럼 나중에 추가된 세트) 가까운 같은 반 세트로 채운다 */
+    if (!out.length) { for (i = 0; i < late.length && out.length < want; i++) out.push(late[i].k); }
+  }
+  return out.slice(0, want);
+}
+/* 학생 오답 노트에서 이 반 세트의 틀린 단어 (많이 틀린 순) */
+function accWrongMap(ban, name) {
+  var out = {};
+  if (!ban || !name) return out;
+  var db = {};
+  try { db = wnGet(ban, name) || {}; } catch (e) { return out; }
+  Object.keys(db).forEach(function (sn) {
+    if (!accBelongs(ban, sn)) return;
+    var ws = accWordsOf(sn), i;
+    var rec = db[sn] || {};
+    Object.keys(rec).forEach(function (w) {
+      if (!w) return;
+      var obj = null;
+      for (i = 0; i < ws.length; i++) { if (ws[i].w === w) { obj = ws[i]; break; } }
+      if (!obj) return;
+      var key = accWKey(w), r = rec[w] || {};
+      if (out[key]) { out[key].n = Math.max(out[key].n || 0, r.n || 0); return; }
+      out[key] = { w: obj, s: sn, n: Number(r.n) || 0, at: Number(r.at) || 0 };
+    });
+  });
+  return out;
+}
+/* 단어 하나 찾기 (오늘 세트 → 이전 세트들) */
+function accFindWord(ban, setName, w) {
+  var key = accWKey(w), i;
+  var now = accWordsOf(setName);
+  for (i = 0; i < now.length; i++) { if (accWKey(now[i].w) === key) return now[i]; }
+  var sets = [];
+  try { sets = accPrevSets(ban, setName, 'ss'); } catch (e) { sets = []; }
+  for (var s = 0; s < sets.length; s++) {
+    var wl = accWordsOf(sets[s]);
+    for (i = 0; i < wl.length; i++) { if (accWKey(wl[i].w) === key) return wl[i]; }
+  }
+  return null;
+}
+/* 누적 풀 — 오답 먼저 → 최근 이전 세트 → 그 밖의 세트 */
+function accPool(ban, setName, newWords, need, mode, opt) {
+  opt = opt || {};
+  var res = { list: [], map: {} };
+  if (!need || need < 1) return res;
+  var have = {};
+  (newWords || []).forEach(function (w) { if (w && w.w) have[accWKey(w.w)] = 1; });
+  function usable(x) {
+    var w = x && x.w;
+    if (!w || !w.w || !w.m) return false;
+    if (have[accWKey(w.w)]) return false;
+    if (opt.def && !(w.engDef || w.ed)) return false;
+    return true;
+  }
+  var near = [], far = [];
+  try {
+    accPrevSets(ban, setName, mode).forEach(function (sn) {
+      accWordsOf(sn).forEach(function (w) { if (w && w.w) near.push({ w: w, s: sn }); });
+    });
+  } catch (e) {}
+  /* 기말 묶음(d.ex)은 같은 시험 범위의 다른 묶음 단어도 누적 풀에 넣는다 */
+  if (opt.ex) {
+    try {
+      ssExamChunks(ban).forEach(function (c) {
+        if (!c || c.name === setName) return;
+        (c.words || []).forEach(function (w) { if (w && w.w) far.push({ w: w, s: c.name }); });
+      });
+    } catch (e) {}
+  }
+  near = near.filter(usable); far = far.filter(usable);
+  var byKey = {};
+  near.concat(far).forEach(function (x) { var k = accWKey(x.w.w); if (!byKey[k]) byKey[k] = x; });
+  var wrongPick = [];
+  try {
+    var wr = accWrongMap(ban, (S.cred || {}).name || '');
+    Object.keys(wr).forEach(function (k) { if (byKey[k]) wrongPick.push({ w: byKey[k].w, s: byKey[k].s, n: wr[k].n || 0, at: wr[k].at || 0 }); });
+  } catch (e) {}
+  wrongPick.sort(function (a, b) { return ((b.n || 0) - (a.n || 0)) || ((b.at || 0) - (a.at || 0)); });
+  var picked = [], used = {};
+  function take(x) {
+    if (!x || !usable(x)) return false;
+    var k = accWKey(x.w.w);
+    if (used[k]) return false;
+    used[k] = 1; picked.push(x); return true;
+  }
+  wrongPick.forEach(function (x) { if (picked.length < need) take(x); });
+  shuffle(near.filter(function (x) { return !used[accWKey(x.w.w)]; })).forEach(function (x) { if (picked.length < need) take(x); });
+  shuffle(far.filter(function (x) { return !used[accWKey(x.w.w)]; })).forEach(function (x) { if (picked.length < need) take(x); });
+  res.list = picked.map(function (x) { res.map[x.w.w] = x.s; return x.w; });
+  return res;
+}
+/* 테스트 문항 목록 만들기 — 새 단어 60% + 누적 40% (모자라면 새 단어로 채움) */
+function accBuildTestList(words, n, mode, opt) {
+  opt = opt || {};
+  var ban = opt.ban || (S.cred && S.cred.ban) || '';
+  if (!accOn(ban)) return null;   /* 활성화 날짜 전·대상 아닌 반은 기존 100% 그대로 */
+  var src = (words || []).filter(function (w) { return w && w.w; });
+  var total = Math.max(1, Number(n) || src.length);
+  var newN = Math.min(src.length, Math.max(1, Math.round(total * ACC_RATIO)));
+  var cumN = Math.max(0, total - newN);
+  var newPick = shuffle(src).slice(0, newN);
+  var pool = { list: [], map: {} };
+  if (cumN > 0 && src.length) {
+    try { pool = accPool(ban, opt.setName || '', src, cumN, mode, opt); } catch (e) { pool = { list: [], map: {} }; }
+  }
+  var cumPick = (pool.list || []).slice(0, cumN);
+  var filler = [];
+  if (cumPick.length < cumN) {
+    var restNew = shuffle(src.filter(function (w) { return newPick.indexOf(w) < 0; }));
+    filler = restNew.slice(0, cumN - cumPick.length);
+  }
+  var items = [];
+  newPick.forEach(function (c) { items.push({ c: c, cum: 0 }); });
+  filler.forEach(function (c) { items.push({ c: c, cum: 0 }); });
+  cumPick.forEach(function (c) { items.push({ c: c, cum: 1 }); });
+  return { items: items, newN: items.length - cumPick.length, cumN: cumPick.length, map: pool.map || {} };
+}
+/* 틀린 단어 뜻 보기 — 오늘 세트 단어가 아니면 누적 풀에서 찾는다 */
+function testWordOf(w) {
+  var pool = (W.testPool && W.testPool.length) ? W.testPool : W.words;
+  var x = pool.filter(function (o) { return o && o.w === w; })[0];
+  if (!x) x = W.words.filter(function (o) { return o && o.w === w; })[0];
+  return x || null;
+}
+/* 누적 단어를 틀렸을 때 — 그 단어가 있던 세트의 오답 노트에 기록 */
+function accWrongNote(wrong) {
+  var me = S.cred || {};
+  if (!me.ban || !me.name || !wrong || !wrong.length) return;
+  var db = wnGet(me.ban, me.name), ch = false, now = Date.now();
+  wrong.forEach(function (w) {
+    if (W.words.some(function (o) { return o.w === w; })) return;   /* 오늘 세트 단어는 wnAdd가 이미 넣음 */
+    var sn = (W.accMap && W.accMap[w]) || '';
+    var obj = null;
+    if (sn) obj = accWordsOf(sn).filter(function (o) { return o.w === w; })[0] || null;
+    if (!obj) obj = accFindWord(me.ban, (W.set || {}).name || '', w);
+    if (!obj) return;
+    if (!sn) sn = (W.set || {}).name || '';
+    var set = db[sn] || {};
+    var cur = set[w] || { m: obj.m || '', n: 0 };
+    cur.m = obj.m || cur.m; cur.n = (Number(cur.n) || 0) + 1; cur.at = now;
+    set[w] = cur; db[sn] = set; ch = true;
+  });
+  if (ch) { try { wnPut(me.ban, me.name, db); } catch (e) {} }
+}
+
+/* ⑤ 테스트: 뜻 고르기 + 영어 고르기 + 스펠링 섞어서 (v213: 중·고등은 누적 6:4) */
 function runTest(words){
-  var list=shuffle(words).slice(0,Math.min(words.length,30));
-  var qs=list.map(function(c,k){ var t=k%4; return {c:c,kind:t===3?((/[\/+]/.test(c.w)||irregForms(c))?'ko':'spell'):(t===1?'en':'ko')}; });   /* v171: 'A/B', '+ -ing' 같은 구문은 스펠링 대신 뜻 고르기 / v212: 3단변화도 철자 쓰기 대신 뜻 고르기 */
+  var total=Math.min(words.length,30), acc=null;
+  try { if(accOn((S.cred||{}).ban)) acc=accBuildTestList(words,total,'daily',{ban:(S.cred||{}).ban,setName:(W.set||{}).name}); } catch(e){ acc=null; }
+  var items = acc ? acc.items : shuffle(words).slice(0,total).map(function(c){ return {c:c,cum:0}; });
+  var extras=[];
+  items.forEach(function(it){ if(it.cum) extras.push(it.c); });
+  W.acc=extras; W.accMap=acc?(acc.map||{}):{}; W.testPool=words.slice();
+  extras.forEach(function(c){ if(!W.testPool.some(function(o){ return o.w===c.w; })) W.testPool.push(c); });
+  var cumCount=extras.length, newCount=items.length-cumCount;
+  var qs=items.map(function(it,k){
+    var c=it.c;
+    if(it.cum) return {c:c,cum:1,kind:(k%3===2?'en':'ko')};   /* 누적 단어는 철자 쓰기 없이 뜻/영어 고르기 */
+    var t=k%4; return {c:c,kind:t===3?((/[\/+]/.test(c.w)||irregForms(c))?'ko':'spell'):(t===1?'en':'ko')};
+  });   /* v171: 'A/B', '+ -ing' 같은 구문은 스펠링 대신 뜻 고르기 / v212: 3단변화도 철자 쓰기 대신 뜻 고르기 */
   qs=shuffle(qs);
   var i=0, correct=0, wrong=[];
   startClock();
   function draw(){
     if(i>=qs.length){ finish('테스트','마지막 테스트',correct,qs.length,wrong); return; }
     var q=qs[i], c=q.c;
-    var head=topBar((W.words.some(clozeOf)?'⑦':'⑥')+' 마지막 테스트')+'<div class="sub">'+(i+1)+' / '+qs.length+' · 정답은 끝나고 알려줘요</div><div class="bar"><i style="width:'+(i/qs.length*100)+'%"></i></div>';
+    var head=topBar((W.words.some(clozeOf)?'⑦':'⑥')+' 마지막 테스트')+'<div class="sub">'+(i+1)+' / '+qs.length+' · 정답은 끝나고 알려줘요</div><div class="bar"><i style="width:'+(i/qs.length*100)+'%"></i></div>'
+      +(cumCount?'<div class="sub" style="color:#0f766e;font-weight:800;margin:2px 0 6px">🔁 누적 복습 40% 포함 · 새 단어 '+newCount+' : 누적 '+cumCount+'</div>':'');
     function next(ok){ if(ok) correct++; else wrong.push(c.w); i++; draw(); }
     if(q.kind==='spell'){
       app.innerHTML=head+'<div class="q ko">'+esc(c.m)+'</div><div class="sub" style="text-align:center">영어로 쓰세요 ('+c.w.length+'글자)</div>'+
@@ -7804,7 +8033,7 @@ function runTest(words){
       };
       $('#ok').onclick=go; inp.onkeydown=function(e){ if(e.key==='Enter') go(); };
     } else {
-      var key=q.kind==='ko'?'m':'w', ops=options(c,W.words,key);
+      var key=q.kind==='ko'?'m':'w', ops=options(c,(W.testPool&&W.testPool.length)?W.testPool:W.words,key);
       app.innerHTML=head+'<div class="q'+(q.kind==='en'?' ko':'')+'">'+esc(q.kind==='ko'?c.w:c.m)+'</div>'+
         ops.map(function(o,k){return '<button class="opt" data-k="'+k+'">'+esc(o[key])+'</button>';}).join('');
       var answered = false;
@@ -12155,7 +12384,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v212';
+var TOPEDU_APP_VERSION = 'v213';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -16772,7 +17001,7 @@ function ssViewS1Learn() {
   if (!d) return ssViewS1();
   var words = d.words || [];
   var h = '<div class="ssx-pane"><div class="ssx-h1">' + (d.lbl ? esc(d.lbl) : esc(ssBookLabel(d.name)) + ' · Day ' + bbPad(d.day)) + '</div>'
-    + '<div class="ssx-sub">' + words.length + '단어 · 🔊로 발음을 듣고 한 번 훑은 뒤 [외웠어요]를 눌러요.</div></div>';
+    + '<div class="ssx-sub">' + words.length + '단어 · 🔊로 발음을 듣고 한 번 훑은 뒤 [외웠어요]를 눌러요.' + (accOn(SS.ban) ? ' (시험에는 🔁 누적 복습 40% 함께)' : '') + '</div></div>';
   h += '<div class="ssx-pane"><div class="ssx-list">';
   words.forEach(function (w, i) {
     h += '<div class="ssx-wrow"><b>' + esc(w.w) + '</b><span>' + esc(w.m || '') + '</span>'
@@ -16849,13 +17078,19 @@ function ssS1Quiz() {
     });
     return;
   }
-  var words = d.words, n = ssTestN(d);
-  var pool = shuffle(words).slice(0, n);
-  if (!pool.length) {   /* v199: 문제를 못 만들면 조용히 Day 목록으로 돌아가지 않고 알린다 */
+  var words = d.words, n = ssTestN(d), acc = null;
+  try { if (accOn(SS.ban)) acc = accBuildTestList(words, n, 'ss', { ban: SS.ban, setName: d.name, ex: !!d.ex, def: !!d.def }); } catch (e) { acc = null; }
+  var items = acc ? acc.items : shuffle(words).slice(0, n).map(function (c) { return { c: c, cum: 0 }; });
+  if (!items.length) {   /* v199: 문제를 못 만들면 조용히 Day 목록으로 돌아가지 않고 알린다 */
     alert('시험 문제를 만들지 못했어요.\n[🔄 재시험]을 한 번 더 눌러 주세요. 계속 그러면 선생님께 알려 주세요.');
     ssRender(); return;
   }
-  d.quiz = pool.map(function (c) { return ssS1MakeQ(c, words, d); });
+  var extras = [];
+  items.forEach(function (it) { if (it.cum) extras.push(it.c); });
+  var qpool = words.slice();
+  extras.forEach(function (c) { if (!qpool.some(function (o) { return o.w === c.w; })) qpool.push(c); });
+  d.accWords = extras; d.accN = extras.length;
+  d.quiz = items.map(function (it) { return ssS1MakeQ(it.c, qpool, d); });
   d.qi = 0; d.qok = 0; d.qwrong = []; d.answered = false;
   d.retry = null; d.fixed = false;
   SS.scr = 's1quiz'; ssSaveSnap(); ssRender();
@@ -16884,9 +17119,11 @@ function ssS1RetryStart(d) {
     ssS1WordsThen(d, function (ok) { if (ok) ssS1RetryStart(d); });
     return;
   }
-  var words = d.words || [], seen = {};
+  var words = d.words || [], seen = {}, extra = (d.accWords || []).slice();
+  if (!extra.length && Number(d.accN) > 0) { try { (d.qwrong || []).forEach(function (w) { var o = accFindWord(SS.ban, d.name, w); if (o) extra.push(o); }); } catch (e) {} }
+  var qpool = words.concat(extra);
   var pool = shuffle((d.qwrong || []).filter(function (w) { if (!w || seen[w]) return false; seen[w] = 1; return true; }).map(function (w) {
-    return words.filter(function (x) { return x && x.w === w; })[0] || { w: w, m: '' };
+    return qpool.filter(function (x) { return x && x.w === w; })[0] || { w: w, m: '' };
   }));
   if (!pool.length) {
     d.qwrong = []; d.retry = null; d.fixed = true;
@@ -16896,7 +17133,7 @@ function ssS1RetryStart(d) {
     ssSaveSnap(); ssStatusPub();
     SS.scr = d.pass ? 's1res' : 's1low'; ssRender(); return;
   }
-  d.retry = { quiz: pool.map(function (c) { return ssS1MakeQ(c, words, d); }), qi: 0, ok: 0, wrong: [], round: ((d.retry && d.retry.round) || 0) + 1 };
+  d.retry = { quiz: pool.map(function (c) { return ssS1MakeQ(c, qpool, d); }), qi: 0, ok: 0, wrong: [], round: ((d.retry && d.retry.round) || 0) + 1 };
   d.answered = false;
   SS.scr = 's1rq';
   ssSaveSnap(); ssStatusPub(); ssRender();
@@ -16988,6 +17225,7 @@ function ssViewS1Quiz() {
     + '<div class="ssx-row"><span class="ssx-chip pri">' + esc(ssDLbl(d)) + '</span>'
     + '<span class="ssx-sub" style="margin-left:auto">' + (d.qi + 1) + ' / ' + d.quiz.length + ' · 맞은 개수 ' + d.qok + '</span></div>'
     + '<div class="ssx-prog"><i style="width:' + ssPct(d.qi, d.quiz.length) + '%"></i></div>'
+    + (Number(d.accN) > 0 ? '<div class="ssx-sub" style="color:#0f766e;font-weight:800">🔁 누적 복습 40% 포함 · 새 단어 ' + Math.max(0, d.quiz.length - Number(d.accN)) + ' : 누적 ' + Number(d.accN) + '</div>' : '')
     + (q.flip ? '<div class="ssx-word" style="font-size:18px;line-height:1.5;font-weight:600">' + esc(q.show) + '</div>'
       + '<div class="ssx-sub" style="text-align:center;margin-bottom:10px">' + (q.eng ? '이 영영풀이에 맞는 단어를 고르세요' : '이 뜻에 맞는 단어를 고르세요') + '</div>'
       : '<div class="ssx-word">' + esc(q.w) + '</div>'
