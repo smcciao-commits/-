@@ -7935,6 +7935,7 @@ function accPool(ban, setName, newWords, need, mode, opt) {
 function accBuildTestList(words, n, mode, opt) {
   opt = opt || {};
   var ban = opt.ban || (S.cred && S.cred.ban) || '';
+  if (!accOn(ban)) return null;   /* 활성화 날짜 전·대상 아닌 반은 기존 100% 그대로 */
   var src = (words || []).filter(function (w) { return w && w.w; });
   var total = Math.max(1, Number(n) || src.length);
   var newN = Math.min(src.length, Math.max(1, Math.round(total * ACC_RATIO)));
