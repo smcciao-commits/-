@@ -15151,9 +15151,17 @@ function ssOvRetire(c, e) {
 }
 
 function ssDLbl(d) { return d && d.lbl ? d.lbl : ('Day ' + bbPad(d.day)); }
+/* v215: 시험범위 코스 이름 — 방학 예습(예비중2)은 '기말' 대신 코스 이름으로 표시 */
+function ssExamTagTxt() {
+  try {
+    var b = (typeof SS !== 'undefined' && SS && SS.ban) ? SS.ban : ((typeof S !== 'undefined' && S.home && S.home.me) ? S.home.me.ban : '');
+    var e = b ? ssExam(b) : null;
+    return (e && e.courseTag) ? (e.courseTag + ' ') : '기말 ';
+  } catch (e2) { return '기말 '; }
+}
 function ssRangeTxt(days) {
   if (!days || !days.length) return '';
-  if (days[0].lbl) return '기말 ' + days.length + '묶음';
+  if (days[0].lbl) return ssExamTagTxt() + days.length + '묶음';
   return 'Day ' + days[0].day + '~' + days[days.length - 1].day;
 }
 function ssExamUntilTxt(e) { var p = String(e.until || '').split('-'); return p.length === 3 ? (+p[1]) + '/' + (+p[2]) : ''; }
@@ -15425,7 +15433,7 @@ function ssStatusObj() {
 function ssDayTxt() {
   var d = SS.s1.days || [];
   if (!d.length) return '';
-  if (d[0].lbl) return '기말 ' + d[0].lbl + (d.length > 1 ? ' 외 ' + (d.length - 1) : '');
+  if (d[0].lbl) return ssExamTagTxt() + d[0].lbl + (d.length > 1 ? ' 외 ' + (d.length - 1) : '');
   return 'Day ' + d[0].day + '~' + d[d.length - 1].day;
 }
 function ssStageProgress() {
