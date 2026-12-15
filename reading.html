@@ -1771,7 +1771,7 @@ let curCourseFilter = (qCourse) ? decodeURIComponent(qCourse) : ((curBan === '�
 let curPassage = (curCourseFilter === '예비고1-13') ? 7 : 3;
 if (qPassage) {
   const _qp = parseInt(qPassage, 10);
-  if (PASSAGES[_qp]) curPassage = _qp;
+  if (_qp) curPassage = _qp;   /* v214: PASSAGES 는 아래에서 선언되므로 여기서는 값만 받는다 (없는 번호는 render()가 7번으로 돌린다) */
 }
 let curMode = 1; // 1: Read, 2: Blank, 3: Exam, 4: Worksheet
 let filterWrongOnly = false; // clinic mode
