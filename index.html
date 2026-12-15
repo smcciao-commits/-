@@ -15517,7 +15517,7 @@ function ssHomeCard(ban) {
   }
   if (exm && exm.lessonMode) h += '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.55"><b style="color:#fde68a">📚 ' + esc(exm.title || '빠바 기초세우기') + '</b><br>1단계 단어 → 2단계 <b style="color:#fff">강 문법 예문</b> 문장 배열 → 3단계 <b style="color:#fff">문법 ' + (Number(exm.s3plan && exm.s3plan.fix) || 20) + ' + 지문 독해 OX ' + (Number(exm.s3plan && exm.s3plan.ox) || 10) + '</b>' + (ssOvAny(ssOvActive(ban)) ? '<br><b style="color:#fdba74">🎯 오늘은 원장님이 고른 복습이에요</b>' : '') + '<br>화면을 벗어나면 기록돼요. (전화·알림 등 첫 1회는 유예)</div>';
   else if (exm) h += '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.55"><b style="color:#fde68a">📚 ' + esc(exm.title || '기말 대비') + ' (~' + ssExamUntilTxt(exm) + ')</b><br>' + ((exm.sent && exm.sent.length) ? ((days[0] && days[0].def) ? '교과서 단어·영영풀이' : '교과서 본문 단어') : '시험범위 지문 단어') + ' <b style="color:#fff">' + days.length + '묶음</b> → 본문 문장 배열 ' + '<b style="color:#fff">' + (Math.max(Number(cfg.sentCount) || 8, Number(exm.sentMin) || 0)) + '문장</b> → ' + (Number(exm.s3plan && exm.s3plan.blank) ? ('본문 빈칸 <b style="color:#fff">' + Number(exm.s3plan.blank) + '</b> + OX ' + (Number(exm.s3plan.ox) || 10) + (Number(exm.s3plan.fix) ? ' + 어법 <b style="color:#fff">' + Number(exm.s3plan.fix) + '</b>' : '')) : '문법·독해') + (ssOvAny(ssOvActive(ban)) ? '<br><b style="color:#fdba74">🎯 오늘은 원장님이 고른 복습이에요</b>' : '') + '<br>화면을 벗어나면 기록돼요. (전화·알림 등 첫 1회는 유예)</div>';
-  else h += '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.55">단어 <b style="color:#fff">' + range + '</b> 암기·시험 → 문장 어순배열 → 문법·독해<br>보조 선생님 없이 여기서 50~60분 안에 끝내요. 화면을 실제로 벗어났을 때만 기록되고, 전화·알림 등 첫 1회는 유예돼요.</div>';
+  else h += '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.55">단어 <b style="color:#fff">' + range + '</b> 암기·시험' + ((ban === '수지중1' || ban === '수지중2') ? ' <b style="color:#fde68a">(문장·문제 세트 준비 중 — 지금은 단어만)</b>' : ' → 문장 어순배열 → 문법·독해') + '<br>보조 선생님 없이 여기서 50~60분 안에 끝내요. 화면을 실제로 벗어났을 때만 기록되고, 전화·알림 등 첫 1회는 유예돼요.</div>';
   /* v152: 오늘 이미 완주한 학생은 버튼 자체를 잠근다 — 다시 눌러 완료 기록이 덮어쓰이지 않게 */
   if (stoday.st === 'done') {
     h += '<button type="button" id="ss_go" disabled aria-disabled="true" style="width:100%;margin-top:10px;border:none;border-radius:13px;padding:12px;font-size:15px;font-weight:900;font-family:inherit;background:#334155;color:#94a3b8;cursor:not-allowed;box-shadow:none">✅ 오늘 자기주도 완료 — 다시 시작 불가</button>'
@@ -18177,7 +18177,13 @@ function ssPrevText() {
     : '오늘 1단계 → <b>Day를 찾지 못했어요</b> (교재·시작 Day를 직접 지정해 주세요)';
   if (exm && exm.lessonMode) txt += '<br>2단계 강 문법 예문 ' + Math.max(Number(c.sentCount) || 8, exm.sentMin || 0) + '개 (전체 ' + (exm.sent || []).length + '문장 차례로) · 3단계 <b>문법 ' + (Number(exm.s3plan && exm.s3plan.fix) || 20) + ' + 지문 독해 OX ' + (Number(exm.s3plan && exm.s3plan.ox) || 10) + '</b> (전체 ' + (exm.probs || []).length + '문제 중) · Day 시험 ' + (Number(c.testCount) || 10) + '문항';
   else if (exm) txt += (Number(exm.s3plan && exm.s3plan.blank) ? ('<br>2단계 본문 문장 <b>' + Math.max(Number(c.sentCount) || 8, exm.sentMin || 0) + (exm.sentOrder === 'text' ? '개 전부</b> (본문 교과서 순서)' : '개</b> (전체 ' + (exm.sent || []).length + '문장 차례로)') + ' · 3단계 <b>본문 빈칸 ' + Number(exm.s3plan.blank) + ' + 본문 OX ' + (Number(exm.s3plan.ox) || 10) + (Number(exm.s3plan.fix) ? ' + 어법 ' + Number(exm.s3plan.fix) : '') + '</b>') : ('<br>2단계 본문 문장 ' + Math.max(Number(c.sentCount) || 8, exm.sentMin || 0) + '개 (전체 ' + (exm.sent || []).length + '문장 차례로) · 3단계 문제 ' + Math.max(Number(c.probCount) || 8, exm.probMin || 0) + '개 (전체 ' + (exm.probs || []).length + '문제 차례로)')) + ' · 묶음 시험 ' + (Number(c.testCount) || 10) + '문항';
-  else txt += '<br>2단계 문장 ' + (Number(c.sentCount) || 8) + '개 · 3단계 문제 ' + (Number(c.probCount) || 8) + '개 · Day 시험 ' + (Number(c.testCount) || 10) + '문항';
+  else {
+    /* v214: 실제로 출제될 문장·문제 수(세트가 비면 '건너뜀')로 보여 준다 */
+    var _p2 = 0, _p3 = 0;
+    try { _p2 = ssBuildS2(ban, 1, Number(c.sentCount) || 8).length; } catch (e) {}
+    try { _p3 = ssBuildS3(ban, 1, Number(c.probCount) || 8).length; } catch (e) {}
+    txt += '<br>2단계 ' + (_p2 ? ('문장 ' + _p2 + '개') : '<b>문장 세트 준비 중 · 건너뜀</b>') + ' · 3단계 ' + (_p3 ? ('문제 ' + _p3 + '개') : '<b>문제 세트 준비 중</b>') + ' · Day 시험 ' + (Number(c.testCount) || 10) + '문항';
+  }
   try {
     var ovl = exm ? ssOvLive(ban) : null;
     if (ovl && ssOvAny(ovl)) txt += '<br>🎯 <b>원장님이 고른 내용</b> ' + (ovl.once ? ssMD(ovl.date) + ' 수업 1번만' : ssMD(ovl.date) + '부터 계속')

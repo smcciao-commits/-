@@ -1766,6 +1766,7 @@ function saveWrongList(pId, list) {
 // Global App State
 /* v214: 기말 본문·외부지문 정리 — 지금 reading.html에는 예비고1 빠바 지문(3~11)만 있습니다 */
 const NO_READING_BANS = { '수지중1': 1, '수지중2': 1 };
+let READING_LOCKED = false;   /* v214: 정리 안내 화면이 render()에 덮이지 않게 */
 let curCourseFilter = (qCourse) ? decodeURIComponent(qCourse) : ((curBan === '예비고1') ? '예비고1-13' : 'all');
 let curPassage = (curCourseFilter === '예비고1-13') ? 7 : 3;
 if (qPassage) {
@@ -5150,6 +5151,7 @@ function initCourseFiltersUI() {
 
 /* v214: 수지중1·2 — 기말 대비 본문·외부지문 정리 안내 */
 function showReadingCleanupNotice() {
+  READING_LOCKED = true;
   const chips = document.querySelectorAll('.dash-chip');
   chips.forEach(function (c) { c.style.display = 'none'; });
   const ptabs = document.getElementById('passageTabsContainer');
@@ -5277,6 +5279,7 @@ function updateHeaderSummary() {
 }
 
 function render() {
+  if (READING_LOCKED) return;   /* v214: 수지중1·2 정리 안내 화면 유지 */
   const p = getP(curPassage);
   const area = document.getElementById('contentArea');
   if (!p) {
