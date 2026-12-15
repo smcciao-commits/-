@@ -13413,6 +13413,7 @@ function hwQuizOpen(kind) {
     var run = qs.map(function (_, i) { return i; });
     HWQ = {
       kind: kind, ban: me.ban, name: me.name, key: t.key, title: set.title || set.name || '',
+      passText: (kind === 'read') ? (set.pass || '') : '',
       day: hpToday(), qs: qs, run: run, i: 0, right: 0, wrong: [],
       total: qs.length, phase: 'ask', picked: -1, lastOk: false, saved: false
     };
@@ -13456,6 +13457,10 @@ function hwQuestionHtml() {
   h += '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px">'
     + '<span style="font-size:11.5px;font-weight:900;color:#0f766e;background:#ccfbf1;border-radius:999px;padding:3px 10px">' + (item.t === 's' ? '✍️ 서술형' : (item.t === 'g' ? '어법 선택' : '객관식')) + '</span>'
     + '<span style="font-size:11.5px;color:#94a3b8;font-weight:800">' + (q.i + 1) + '번</span></div>';
+  if (q.passText) {
+    h += '<div style="font-size:13.5px;color:#1e293b;line-height:1.8;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:11px 12px;margin-bottom:10px;max-height:260px;overflow-y:auto">'
+      + '<div style="font-size:11px;font-weight:900;color:#0f766e;margin-bottom:4px">📖 지문</div>' + ssH(q.passText) + '</div>';
+  }
   h += '<div style="font-size:14.5px;font-weight:800;color:#0f172a;line-height:1.5;margin-bottom:8px">' + ssH(item.q || '') + '</div>';
   if (item.p) h += '<div style="font-size:14px;color:#334155;line-height:1.8;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:11px;padding:11px 12px;margin-bottom:12px">' + ssH(item.p) + '</div>';
   if (item.t === 's') {
