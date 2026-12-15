@@ -15280,7 +15280,11 @@ function ssExamTagTxt() {
 function ssRangeTxt(days) {
   if (!days || !days.length) return '';
   if (days[0].lbl) return ssExamTagTxt() + days.length + '묶음';
-  return 'Day ' + days[0].day + '~' + days[days.length - 1].day;
+  /* v216: 능률VOCA Day와 교과서 과 묶음이 섞인 반은 Day 범위 + 과 묶음 이름을 따로 보여 준다 */
+  var d = days.filter(function (x) { return !x.ex; });
+  if (!d.length) d = days;
+  var ex = days.filter(function (x) { return x.ex && x.lbl; });
+  return 'Day ' + d[0].day + '~' + d[d.length - 1].day + (ex.length ? ' + ' + ex.map(function (x) { return x.lbl; }).join('·') : '');
 }
 function ssExamUntilTxt(e) { var p = String(e.until || '').split('-'); return p.length === 3 ? (+p[1]) + '/' + (+p[2]) : ''; }
 /* v132: 초등반 기본 문제 (Let's Go Grammar 1 기초 문법 + 짧은 독해) — 수지중1·고1 문제가 섞이지 않게 */
