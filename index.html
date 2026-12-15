@@ -16640,7 +16640,7 @@ function ssViewHub() {
 
   h += '<div class="ssx-stage ' + (open3 ? (SS.done ? '' : 'on') : 'lock') + '">'
     + '<div class="num">3</div>'
-    + '<div class="tx"><b>' + (SS.s3.qs.some(function (q) { return q && q.k === 'blank'; }) ? '본문 빈칸 · OX 확인' : '문법 · 독해 문제') + '</b><span>' + (SS.s3.qs.length ? (SS.s3.qs.length + '문제 · 약 ' + Math.max(8, Math.round(SS.s3.qs.length * 0.4)) + '분' + (open3 ? '' : ' · 2단계를 끝내면 열려요')) : '문제 세트 준비 중 — 오늘은 단어 완주로 끝나요') + '</span></div>'
+    + '<div class="tx"><b>' + (SS.s3.qs.some(function (q) { return q && q.k === 'blank'; }) ? '본문 빈칸 · OX 확인' : ((function(){ try { var e=ssExam(SS.ban); return (e && e.courseTag) ? '본문·대화문 문제' : '문법 · 독해 문제'; } catch(_) { return '문법 · 독해 문제'; } })())) + '</b><span>' + (SS.s3.qs.length ? (SS.s3.qs.length + '문제 · 약 ' + Math.max(8, Math.round(SS.s3.qs.length * 0.4)) + '분' + (open3 ? '' : ' · 2단계를 끝내면 열려요')) : '문제 세트 준비 중 — 오늘은 단어 완주로 끝나요') + '</span></div>'
     + (SS.done ? '<span class="ssx-chip ok">완료</span>' : '')
     + '<button type="button" class="ssx-btn sm ' + (open3 ? 'pri' : '') + '" ' + (open3 ? '' : 'disabled') + ' onclick="ssGoS3()">열기</button>'
     + '</div>';
@@ -16754,7 +16754,7 @@ function ssGoS1() {
 function ssViewS1() {
   var days = SS.s1.days, cfg = ssCfg(SS.ban);
   var h = '<div class="ssx-pane"><div class="ssx-h1">1단계 · 단어 암기 + 시험</div>'
-    + '<div class="ssx-sub">' + (days.length && days[0].lbl ? '기말 범위 묶음을' : 'Day를') + ' 하나씩 [암기 → 시험]. 시험은 <b>' + wordPassMin() + '점 이상</b>이라야 통과예요. ' + wordPassMin() + '점 미만이면 단어를 다시 보고 재시험을 보게 되고, 통과한 뒤에도 <b>틀린 단어는 오답 재시험으로 모두 맞출 때까지</b> 반복해요. 둘 다 돼야 다음 Day·2단계로 넘어가요.</div></div>';
+    + '<div class="ssx-sub">' + (days.length && days[0].lbl ? (ssExamTagTxt() + '묶음을') : 'Day를') + ' 하나씩 [암기 → 시험]. 시험은 <b>' + wordPassMin() + '점 이상</b>이라야 통과예요. ' + wordPassMin() + '점 미만이면 단어를 다시 보고 재시험을 보게 되고, 통과한 뒤에도 <b>틀린 단어는 오답 재시험으로 모두 맞출 때까지</b> 반복해요. 둘 다 돼야 다음 Day·2단계로 넘어가요.</div></div>';
   days.forEach(function (d, i) {
     var pend = (d.qwrong || []).length, okDay = d.status === 'ok' && !pend;
     /* v170: 80점 미만으로 끝난 Day 는 '재시험 필요'로 보여 준다 */
