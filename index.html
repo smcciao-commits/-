@@ -17366,14 +17366,15 @@ function ssFinish() {
     var v169s2 = ssPct(Math.max(Number(SS.stats.s2ok) || 0, Number(SS.s2.ok) || 0), (SS.s2.qs || []).length || 0);
     var v169s3 = ssPct(SS.stats.s3ok, Math.max(Number(SS.stats.s3tot) || 0, (SS.s3.qs || []).length || 0));
     SS.doneS2 = v169s2; SS.doneS3 = v169s3;
-    dbSaveReliable(SS.ban, SS.name, '자기주도 2단계(문장배열)', '문장배열', v169s2);
-    dbSaveReliable(SS.ban, SS.name, '자기주도 3단계(문법·독해OX)', '문법·독해OX', v169s3);
+    /* v214: 문장·문제 세트가 없는 반(수지중1·2)은 0%짜리 행을 남기지 않는다 */
+    if ((SS.s2.qs || []).length) dbSaveReliable(SS.ban, SS.name, '자기주도 2단계(문장배열)', '문장배열', v169s2);
+    if ((SS.s3.qs || []).length) dbSaveReliable(SS.ban, SS.name, '자기주도 3단계(문법·독해OX)', '문법·독해OX', v169s3);
   } catch (e) {}
   ssSaveSnap(); ssStatusPub(true);
   try {
     ssNtfy('✅ [자기주도 완주] ' + SS.name + ' (' + SS.ban + ')',
       ssDurKo(el) + ' 만에 완료 · 이탈 ' + SS.leaveCnt + '회 · 밖에서 ' + ssDurKo(awayNow) + ' 머무름 · ' + (SS.s0 ? '듣기 ' + SS.s0.pct + '점 / ' : '') + '단어 ' + ssPct(SS.stats.s1ok, SS.stats.s1tot)
-      + '% / 문장 ' + ssPct(SS.s2.ok, SS.s2.qs.length || 0) + '% / 독해 ' + ssPct(SS.stats.s3ok, SS.stats.s3tot) + '%', 'study');
+      + '%' + ((SS.s2.qs || []).length ? (' / 문장 ' + ssPct(SS.s2.ok, SS.s2.qs.length) + '%') : '') + ((SS.s3.qs || []).length ? (' / 독해 ' + ssPct(SS.stats.s3ok, SS.stats.s3tot) + '%') : ''), 'study');
   } catch (e) {}
   ssRender();
 }
