@@ -18427,7 +18427,15 @@ function ssPrevText() {
   var exm = ssExam(ban);
   var txt = days.length
     ? (days[0].lbl ? ('📚 <b>' + esc(exm ? (exm.title || '기말 대비') : '기말 대비') + '</b> 기간 (~' + (exm ? ssExamUntilTxt(exm) : '') + ', 끝나면 저절로 원래대로)<br>오늘 1단계 → <b>' + esc(days.map(function (x) { return x.lbl; }).join(', ')) + '</b>')
-      : ('오늘 1단계 → <b>Day ' + days[0].day + '~' + days[days.length - 1].day + '</b> (' + esc(ssBookLabel(days[0].name)) + ')' + (days.length !== Number(c.dayCount) ? ' · 찾은 Day ' + days.length + '개' : '')))
+      : (function () {
+          /* v216: 능률VOCA Day + 교과서 과 묶음이 섞여도 Day 범위·개수는 실제 Day만 센다 */
+          var _d = days.filter(function (x) { return !x.ex; });
+          var _ex = days.filter(function (x) { return x.ex && x.lbl; });
+          if (!_d.length) _d = days;
+          return '오늘 1단계 → <b>' + 'Day ' + _d[0].day + '~' + _d[_d.length - 1].day + '</b> (' + esc(ssBookLabel(_d[0].name)) + ')'
+            + (_d.length !== Number(c.dayCount) ? ' · 찾은 Day ' + _d.length + '개' : '')
+            + (_ex.length ? ' + <b>' + esc(_ex.map(function (x) { return x.lbl; }).join('·')) + '</b>' : '');
+        })())
     : '오늘 1단계 → <b>Day를 찾지 못했어요</b> (교재·시작 Day를 직접 지정해 주세요)';
   if (exm && exm.lessonMode && exm.courseTag) { var _p3s = [];
     if (Number(exm.s3plan && exm.s3plan.blank)) _p3s.push('본문 빈칸 ' + Number(exm.s3plan.blank));
