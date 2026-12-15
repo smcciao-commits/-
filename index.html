@@ -2646,6 +2646,28 @@ var TOPEDU_DB_URL = 'https://script.google.com/macros/s/AKfycbyg2I4a1-fyP7cj1lrM
 var TOPEDU_DB_ROWS = [], TOPEDU_DB_AT = 0, TOPEDU_DB_PULL_AT = 0, TOPEDU_DB_SEQ = 0, TOPEDU_PROG_DIRTY = 0;
 var TOPEDU_DB_RESTORE_AT = {};
 function dbKey(b,n,s,m){ return (b||'')+'|'+(n||'')+'|'+(s||'')+'|'+(m||''); }
+/* ================= v216: '완료했는데 미완료' 방지 — 늦게 올라온 기록의 날짜 바로잡기 =================
+   수민 님 지적(12/16): 남서연 학생이 12/10에 자기주도를 끝냈는데 12/10 화면에서는 미완료로 보였다.
+   원인: 12/10에 2단계·완주 행이 서버로 못 올라가 폰에 남아 있다가 12/15에 다시 올라갔는데,
+   그때 시트의 '날짜' 칸에는 올린 날(12/15)이 찍혀 12/10 기록이 12/15 기록처럼 보였다.
+   (앱은 이미 완료한 날짜를 세트 이름 끝에 '(2026-12-10)'로 붙여 보내고 있다)
+   → 시트에서 받은 행의 날짜를 세트 이름의 (YYYY-MM-DD)로 먼저 맞춘 뒤 화면·집계에 쓴다. */
+function dbRowNameDay(setName){
+  var m = String(setName || '').match(/\((\d{4})-(\d{1,2})-(\d{1,2})\)/);
+  return m ? (m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2)) : '';
+}
+function dbRowsFixDay(rows){
+  if (!rows || !rows.length) return rows || [];
+  var fixed = 0;
+  rows.forEach(function (r) {
+    if (!r) return;
+    var nd = dbRowNameDay(r.s);
+    if (!nd) return;
+    var cur = String(r.d || '').trim().replace(/[.\/]/g, '-');
+    if (cur !== nd) { r.d = nd; fixed++; }
+  });
+  return rows;
+}
 function dbDay(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 /* v109: 시트 진도 DB는 본인 확인이 필요하다 — 이 기기에 저장된 로그인 정보에서 비밀번호를 꺼내 함께 보낸다.
    (선생님이 학생 화면을 대신 볼 때는 선생님 비밀번호를 쓴다) */
@@ -3049,7 +3071,7 @@ function dbAdminPull(force, cb){
   TOPEDU_DB_PULL_AT = now;
   dbFetch({action:'all', pw:pw}, function(d){
     if(d && d.rows){
-      TOPEDU_DB_ROWS = d.rows;
+      TOPEDU_DB_ROWS = dbRowsFixDay(d.rows);   /* v216: 늦게 올라온 기록의 날짜를 세트 이름의 (YYYY-MM-DD)로 되돌린다 */
       TOPEDU_DB_AT = Date.now();
       try { hwcAppSync(); hwcAppPaint(); } catch(e){}
       try { if(S.admin && S.admin.tab === 'dash' && document.getElementById('aout')) loadAdminDashboard(); } catch(e){}
