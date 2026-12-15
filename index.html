@@ -16625,7 +16625,7 @@ function ssViewHub() {
   }
   h += '<div class="ssx-stage ' + (open1 ? (s1 ? '' : 'on') : 'lock') + '">'
     + '<div class="num">1</div>'
-    + '<div class="tx"><b>' + (days.length && days[0].lbl ? ((days[0].def ? '기말 단어·영영풀이 ' : '본문 단어 ') + days.length + '묶음 암기 + 시험') : '단어 Day ' + days.length + '일치 암기 + 앱 단어 시험') + '</b>'
+    + '<div class="tx"><b>' + (days.length && days[0].lbl ? ((days[0].def ? (ssExamTagTxt() + '단어·영영풀이 ') : '본문 단어 ') + days.length + '묶음 암기 + 시험') : '단어 Day ' + days.length + '일치 암기 + 앱 단어 시험') + '</b>'
     + '<span>' + (days.length ? (days[0].lbl ? esc(days.map(function (x) { return x.lbl; }).join(', ')) : (esc(ssBookLabel(days[0].name)) + ' · Day ' + ssDayTxt().replace('Day ', ''))) : '') + ' · 시험 ' + ssTestN({}) + '문항 · 약 ' + Math.round(SS.goal * 0.42) + '분</span></div>'
     + (s1 ? '<span class="ssx-chip ok">완료</span>' : '<span class="ssx-chip pri">' + doneDays + '/' + days.length + '</span>')
     + '<button type="button" class="ssx-btn sm ' + (open1 ? 'pri' : '') + '" ' + (open1 ? '' : 'disabled') + ' onclick="ssGoS1()">' + (doneDays ? '이어서' : (open1 ? '시작' : '듣기 먼저')) + '</button>'
@@ -18133,7 +18133,7 @@ function ssOvHtml(ban) {
   var auto1 = ssS1At(ch, e, k1).map(function (c) { return c.lbl; }).join(', ');
   var h = '<div class="card" id="ssOvCard" style="border:2px solid #f59e0b;background:#fffbeb;border-radius:16px;padding:16px;margin-bottom:12px">'
     + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:20px">🎯</span>'
-    + '<b style="font-size:16px;color:#92400e;font-family:Maplestory,sans-serif">' + esc(ban) + ' 오늘 내용 바꾸기' + (e && e.lessonMode ? ' (진도 강별)' : ' (기말 대비)') + '</b></div>'
+    + '<b style="font-size:16px;color:#92400e;font-family:Maplestory,sans-serif">' + esc(ban) + ' 오늘 내용 바꾸기' + ((e && e.lessonMode) ? (e.courseTag ? ' (방학 예습)' : ' (진도 강별)') : ' (기말 대비)') + '</b></div>'
     + '<div style="font-size:12.5px;color:#92400e;line-height:1.55;margin-bottom:10px">평소엔 <b>자동으로 차례대로</b> 나가요. 아이들이 부족한 부분을 <b>한 번 더</b> 시키고 싶을 때 단계별로 골라 저장하세요. 바꾼 날은 자동 순서에서 빠져서, 다음 수업 때 <b>원래 하던 다음 차례</b>부터 이어져요.</div>';
   /* 지금 상태 */
   var stTxt;
@@ -18263,11 +18263,14 @@ function ssPrevText() {
     ? (days[0].lbl ? ('📚 <b>' + esc(exm ? (exm.title || '기말 대비') : '기말 대비') + '</b> 기간 (~' + (exm ? ssExamUntilTxt(exm) : '') + ', 끝나면 저절로 원래대로)<br>오늘 1단계 → <b>' + esc(days.map(function (x) { return x.lbl; }).join(', ')) + '</b>')
       : ('오늘 1단계 → <b>Day ' + days[0].day + '~' + days[days.length - 1].day + '</b> (' + esc(ssBookLabel(days[0].name)) + ')' + (days.length !== Number(c.dayCount) ? ' · 찾은 Day ' + days.length + '개' : '')))
     : '오늘 1단계 → <b>Day를 찾지 못했어요</b> (교재·시작 Day를 직접 지정해 주세요)';
-  if (exm && exm.lessonMode && exm.courseTag) txt += '<br>2단계 문장 <b>' + Math.max(Number(c.sentCount) || 8, exm.sentMin || 0)
+  if (exm && exm.lessonMode && exm.courseTag) { var _p3s = [];
+    if (Number(exm.s3plan && exm.s3plan.blank)) _p3s.push('본문 빈칸 ' + Number(exm.s3plan.blank));
+    if (Number(exm.s3plan && exm.s3plan.ox)) _p3s.push('본문 OX ' + Number(exm.s3plan.ox));
+    if (Number(exm.s3plan && exm.s3plan.fix)) _p3s.push('어법 ' + Number(exm.s3plan.fix));
+    txt += '<br>2단계 문장 <b>' + Math.max(Number(c.sentCount) || 8, exm.sentMin || 0)
     + (exm.sentOrder === 'text' ? '개 전부</b> (교과서 순서)' : '개</b> (전체 ' + (exm.sent || []).length + '문장 차례로)')
-    + ' · 3단계 <b>본문 빈칸 ' + (Number(exm.s3plan && exm.s3plan.blank) || 0) + ' + 본문 OX ' + (Number(exm.s3plan && exm.s3plan.ox) || 0)
-    + (Number(exm.s3plan && exm.s3plan.fix) ? (' + 어법 ' + Number(exm.s3plan.fix)) : '') + '</b> (전체 ' + (exm.probs || []).length + '문제 중)';
-  else if (exm && exm.lessonMode) txt += '<br>2단계 강 문법 예문 ' + Math.max(Number(c.sentCount) || 8, exm.sentMin || 0) + '개 (전체 ' + (exm.sent || []).length + '문장 차례로) · 3단계 <b>문법 ' + (Number(exm.s3plan && exm.s3plan.fix) || 20) + ' + 지문 독해 OX ' + (Number(exm.s3plan && exm.s3plan.ox) || 10) + '</b> (전체 ' + (exm.probs || []).length + '문제 중) · Day 시험 ' + (Number(c.testCount) || 10) + '문항';
+    + ' · 3단계 <b>' + _p3s.join(' + ') + '</b> (전체 ' + (exm.probs || []).length + '문제 중)';
+  } else if (exm && exm.lessonMode) txt += '<br>2단계 강 문법 예문 ' + Math.max(Number(c.sentCount) || 8, exm.sentMin || 0) + '개 (전체 ' + (exm.sent || []).length + '문장 차례로) · 3단계 <b>문법 ' + (Number(exm.s3plan && exm.s3plan.fix) || 20) + ' + 지문 독해 OX ' + (Number(exm.s3plan && exm.s3plan.ox) || 10) + '</b> (전체 ' + (exm.probs || []).length + '문제 중) · Day 시험 ' + (Number(c.testCount) || 10) + '문항';
   else if (exm) txt += (Number(exm.s3plan && exm.s3plan.blank) ? ('<br>2단계 본문 문장 <b>' + Math.max(Number(c.sentCount) || 8, exm.sentMin || 0) + (exm.sentOrder === 'text' ? '개 전부</b> (본문 교과서 순서)' : '개</b> (전체 ' + (exm.sent || []).length + '문장 차례로)') + ' · 3단계 <b>본문 빈칸 ' + Number(exm.s3plan.blank) + ' + 본문 OX ' + (Number(exm.s3plan.ox) || 10) + (Number(exm.s3plan.fix) ? ' + 어법 ' + Number(exm.s3plan.fix) : '') + '</b>') : ('<br>2단계 본문 문장 ' + Math.max(Number(c.sentCount) || 8, exm.sentMin || 0) + '개 (전체 ' + (exm.sent || []).length + '문장 차례로) · 3단계 문제 ' + Math.max(Number(c.probCount) || 8, exm.probMin || 0) + '개 (전체 ' + (exm.probs || []).length + '문제 차례로)')) + ' · 묶음 시험 ' + (Number(c.testCount) || 10) + '문항';
   else {
     /* v214: 실제로 출제될 문장·문제 수(세트가 비면 '건너뜀')로 보여 준다 */
