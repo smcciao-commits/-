@@ -15562,10 +15562,19 @@ function ssStatusObj() {
   };
 }
 function ssDayTxt() {
-  var d = SS.s1.days || [];
+  /* v216: 능률VOCA Day와 교과서 과 단어 묶음이 섞인 반(예비중2·예비중3)은 Day 범위를
+     실제 Day 묶음만으로 계산한다(묶음 번호 1·2가 'Day 22~2'처럼 섞이지 않게). */
+  var all = SS.s1.days || [];
+  var d = all.filter(function (x) { return !x.ex; });
+  if (!d.length) d = all;
   if (!d.length) return '';
   if (d[0].lbl) return ssExamTagTxt() + d[0].lbl + (d.length > 1 ? ' 외 ' + (d.length - 1) : '');
   return 'Day ' + d[0].day + '~' + d[d.length - 1].day;
+}
+/* v216: 1단계에서 실제로 외우는 'Day 몇 일치' = 교과서 묶음(ex)을 뺀 Day 수 */
+function ssDayCnt(days) {
+  var n = (days || []).filter(function (x) { return !x.ex; }).length;
+  return n || (days || []).length;
 }
 function ssStageProgress() {
   if (SS.done) return 100;
@@ -16756,8 +16765,8 @@ function ssViewHub() {
   }
   h += '<div class="ssx-stage ' + (open1 ? (s1 ? '' : 'on') : 'lock') + '">'
     + '<div class="num">1</div>'
-    + '<div class="tx"><b>' + (days.length && days[0].lbl ? ((days[0].def ? (ssExamTagTxt() + '단어·영영풀이 ') : '본문 단어 ') + days.length + '묶음 암기 + 시험') : '단어 Day ' + days.length + '일치 암기 + 앱 단어 시험') + '</b>'
-    + '<span>' + (days.length ? (days[0].lbl ? esc(days.map(function (x) { return x.lbl; }).join(', ')) : (esc(ssBookLabel(days[0].name)) + ' · Day ' + ssDayTxt().replace('Day ', ''))) : '') + ' · 시험 ' + ssTestN({}) + '문항 · 약 ' + Math.round(SS.goal * 0.42) + '분</span></div>'
+    + '<div class="tx"><b>' + (days.length && days[0].lbl ? ((days[0].def ? (ssExamTagTxt() + '단어·영영풀이 ') : '본문 단어 ') + days.length + '묶음 암기 + 시험') : '단어 Day ' + ssDayCnt(days) + '일치 암기 + 앱 단어 시험') + '</b>'
+    + '<span>' + (days.length ? (days[0].lbl ? esc(days.map(function (x) { return x.lbl; }).join(', ')) : (esc(ssBookLabel(days[0].name)) + ' · ' + ssDayTxt() + (function () { var ex = days.filter(function (x) { return x.ex && x.lbl; }); return ex.length ? ' + ' + esc(ex.map(function (x) { return x.lbl; }).join('·')) : ''; })())) : '') + ' · 시험 ' + ssTestN({}) + '문항 · 약 ' + Math.round(SS.goal * 0.42) + '분</span></div>'
     + (s1 ? '<span class="ssx-chip ok">완료</span>' : '<span class="ssx-chip pri">' + doneDays + '/' + days.length + '</span>')
     + '<button type="button" class="ssx-btn sm ' + (open1 ? 'pri' : '') + '" ' + (open1 ? '' : 'disabled') + ' onclick="ssGoS1()">' + (doneDays ? '이어서' : (open1 ? '시작' : '듣기 먼저')) + '</button>'
     + '</div>';
