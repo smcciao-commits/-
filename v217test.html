@@ -13333,7 +13333,7 @@ function hwSsTarget(ban) {
   try { days = ssDayWalkDays(ban, Number(ex.dayAdd) || 4, ex.dayBook || ''); } catch (e) { days = []; }
   return {
     date: d, when: when, key: key, title: ex.title || '',
-    gram: g, read: r, days: days,
+    gram: g, read: r, days: days, dayCount: Number(ex.dayAdd) || 0,
     wordSet: pre + key + ' 단어', defSet: pre + key + ' 영영풀이'
   };
 }
@@ -13363,7 +13363,7 @@ function hwRowsPanel(ban, name, day) {
   var h = '';
   /* ① 자기주도 1단계에서 시험 볼 단어 — 그 과 단어 + 영영풀이 */
   if (t.wordSet && ALL_WORD_SETS[t.wordSet]) {
-    h += _shRow('📒', '<b>' + esc(t.key) + ' 단어 · ' + esc(t.when) + ' 자기주도 시험 범위</b><span>단어장에서 암기 → 뜻 고르기 → 짝맞추기 → 테스트</span>', '단어장 →', "hpOpenWord('" + String(t.wordSet).replace(/'/g, "\\'") + "')", '', 0);
+    h += _shRow('📒', '<b>' + esc(t.key) + ' 단어 · ' + esc(t.when) + ' 자기주도 시험 범위</b><span>자기주도 1단계 = 능률VOCA ' + (t.dayCount ? t.dayCount + ' Day + ' : '') + esc(t.key) + ' 단어·영영풀이 — 매일 미리 외우고 테스트</span>', '단어장 →', "hpOpenWord('" + String(t.wordSet).replace(/'/g, "\\'") + "')", '', 0);
   }
   if (t.defSet && ALL_WORD_SETS[t.defSet]) {
     h += _shRow('🔤', '<b>' + esc(t.key) + ' 영영풀이</b><span>영어 뜻을 보고 단어 고르기 — 자기주도 1단계 시험에 그대로 나와요</span>', '영영풀이 →', "hpOpenWord('" + String(t.defSet).replace(/'/g, "\\'") + "')", '', 0);
@@ -13393,7 +13393,7 @@ function hwRnd(seed) {
 function hwShuffle(qs, seed) {
   var rnd = hwRnd(seed);
   qs.forEach(function (q) {
-    if (q.t === 's' || !q.c || q.c.length < 2) return;
+    if (q.ns || q.t === 's' || !q.c || q.c.length < 2) return;
     var c = q.c.slice(), correct = c[q.a];
     for (var i = c.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = c[i]; c[i] = c[j]; c[j] = t; }
     q.c = c;
@@ -13412,7 +13412,7 @@ function hwQuizOpen(kind) {
     var qs = hwShuffle(JSON.parse(JSON.stringify(set.qs)), (kind === 'gram' ? 7717 : 9917) + (+String(t.date).replace(/-/g, '').slice(-4) || 0));
     var run = qs.map(function (_, i) { return i; });
     HWQ = {
-      kind: kind, ban: me.ban, name: me.name, key: t.key, title: set.title || '',
+      kind: kind, ban: me.ban, name: me.name, key: t.key, title: set.title || set.name || '',
       day: hpToday(), qs: qs, run: run, i: 0, right: 0, wrong: [],
       total: qs.length, phase: 'ask', picked: -1, lastOk: false, saved: false
     };
@@ -13431,7 +13431,7 @@ function hwQuizShell(inner) {
     + '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:900;font-family:Maplestory,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'
     + (q.kind === 'gram' ? '⚡ 문법 10문제' : '📖 독해 5문제') + ' · ' + esc(q.key) + '</div>'
     + '<div style="font-size:11.5px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(q.ban) + ' · ' + esc(q.name) + ' · ' + esc(q.title) + '</div></div>'
-    + '<div style="font-size:13px;font-weight:900;white-space:nowrap">' + Math.min(q.i + (q.phase === 'ask' ? 1 : 0), n) + ' / ' + n + '</div>'
+    + '<div style="font-size:13px;font-weight:900;white-space:nowrap">' + Math.min(q.i + (q.phase === 'result' ? 0 : 1), n) + ' / ' + n + '</div>'
     + '</div>'
     + '<div style="margin-top:9px;height:6px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden"><i style="display:block;height:100%;width:' + pct + '%;background:#fff;border-radius:99px"></i></div>'
     + '</div>'
