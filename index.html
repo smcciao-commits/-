@@ -3087,6 +3087,7 @@ function dbTodayMap(){
     if(!r || !r.b || !r.n) return;
     /* v203: dbStreakDayMap 과 같은 날짜 규칙 — 시트 날짜 셀 표기가 달라도(시간 포함 등) 오늘 행을 읽는다 */
     if(dbDayKey(r.d) !== today) return;
+    if(ssV219IsPreRow(r)) return;   /* v219: 수지중1 오늘 배포 전 자기주도 완주 행 제외 */
     var k = r.b + '|' + r.n;
     var o = out[k] || (out[k] = { modes:0, done:0, score:null, last:'' });
     o.modes++;
@@ -3124,10 +3125,12 @@ function dbStreakDayMap(){
     if (_pass) (any[k] || (any[k] = {}))[day] = 1;
     if(_pass && (_mm === '테스트' || _mm === '일일완료' || _mm === '자기주도완주')) (done[k] || (done[k] = {}))[day] = 1;
     if(_mm === '일일완료') (daily[k] || (daily[k] = {}))[day] = 1;
-    if(_mm === '자기주도완주') (ssDone[k] || (ssDone[k] = {}))[day] = 1;   /* v168 */
+    /* v219: 수지중1 2026-12-16 배포(18:45 KST) 전 자기주도 완주 행은 오늘 완료 잠금·집계에서 뺀다 */
+    var _pre219 = false; try { _pre219 = ssV219IsPreRow(r); } catch(e){}
+    if(_mm === '자기주도완주' && !_pre219) (ssDone[k] || (ssDone[k] = {}))[day] = 1;   /* v168 */
     /* v216: 완주 행이 없어도 2·3단계가 모두 있으면 완주로 본다 */
-    if(_mm === '문장배열'){ (ssStage[k] || (ssStage[k] = {})); ssStage[k][day] = (ssStage[k][day] || 0) | 1; }
-    if(_mm === '문법·독해OX'){ (ssStage[k] || (ssStage[k] = {})); ssStage[k][day] = (ssStage[k][day] || 0) | 2; }
+    if(_mm === '문장배열' && !_pre219){ (ssStage[k] || (ssStage[k] = {})); ssStage[k][day] = (ssStage[k][day] || 0) | 1; }
+    if(_mm === '문법·독해OX' && !_pre219){ (ssStage[k] || (ssStage[k] = {})); ssStage[k][day] = (ssStage[k][day] || 0) | 2; }
   });
   Object.keys(ssStage).forEach(function(k){ Object.keys(ssStage[k]).forEach(function(dd){ if((ssStage[k][dd] || 0) === 3){ (ssDone[k] || (ssDone[k] = {}))[dd] = 1; } }); });
   TOPEDU_DB_DAYMAP = { done: done, any: any, daily: daily, ssDone: ssDone };
@@ -3152,6 +3155,7 @@ function dbSsDoneOn(ban, name, dateKey){
     return (TOPEDU_DB_ROWS || []).some(function(r){
       if(!r || String(r.b||'') !== String(ban) || String(r.n||'') !== String(name)) return false;
       if(String(r.m || '').trim() !== '자기주도완주') return false;
+      if(ssV219IsPreRow(r)) return false;   /* v219 */
       var t = String(r.d || '').trim().replace(/[.\/]/g, '-'), mm = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
       if(!mm) return false;
       return (mm[1] + '-' + ('0' + mm[2]).slice(-2) + '-' + ('0' + mm[3]).slice(-2)) === day;
@@ -4447,6 +4451,7 @@ function login(c){
     TOPEDU_AUTH_BUSY = 0;
     var me = (r && r.me) ? r.me : { ban: c.ban, name: c.name };
     S.cred = { ban: me.ban, name: me.name, pw: c.pw };
+    try { ssV219Unlock(me.ban, me.name); } catch (e) {}
     S.home = buildStudentHome(S.cred);
     store('cred', S.cred); store('topedu_student', S.cred); store('last_user', S.cred);
     showHome();
@@ -4884,7 +4889,7 @@ function owlWarnMsgHtml(msg){
 }
 function drawOwlWarnCard(name, note){
   var done = false;
-  try { var sn = ssSnapGet(); done = !!(sn && sn.done && sn.ban && sn.name === name && sn.t0 && new Date(sn.t0).toDateString() === new Date().toDateString()); } catch (e) {}
+  try { var sn = ssSnapGet(); done = !!(sn && sn.done && sn.ban && sn.name === name && sn.t0 && new Date(sn.t0).toDateString() === new Date().toDateString() && !ssV219StaleSnap(sn)); } catch (e) {}
   return '<div class="card teacher-note-card owl-warn-card" id="card_note_' + esc(name) + '" style="border-radius:18px;padding:14px 16px;margin:10px 0 14px">' +
     '<div class="owl-warn-head">' +
       '<div class="owl-warn-title">🚨 부엉이 경고 🚨</div>' +
@@ -5195,6 +5200,7 @@ function hwcAppBuild(){
     var board = (typeof SS_NET !== 'undefined' && SS_NET && SS_NET.board) ? SS_NET.board : {};
     Object.keys(board).forEach(function(k){
       var r = board[k] || {}, p = k.split('|'), ban = p[0], nm = p.slice(1).join('|');
+      if(ssV219StaleDoneRow(r, ban)) return;   /* v219: 수지중1 2026-12-16 배포 전 완주 상태 제외 */
       var stg = Number(r.st);
       put(ban, nm, {
         done: !!(r.done || r.d === 1 || stg === 99),
@@ -5212,6 +5218,7 @@ function hwcAppBuild(){
     var sb = (typeof STREAK_BOARD !== 'undefined' && STREAK_BOARD) ? STREAK_BOARD : {};
     Object.keys(sb).forEach(function(k){
       var r = sb[k] || {}, p = k.split('|'), ban = p[0], nm = p.slice(1).join('|');
+      if(r.k === 'ss97' && ssV219StaleDoneRow(r, ban)) return;   /* v219 */
       put(ban, nm, {
         done: !!r.d, ing: (Number(r.s) || 0) > 0 && !r.d, pct: 0,
         ev: r.ev || '', t: r.t || today, at: Number(r.ts) || 0
@@ -7194,6 +7201,7 @@ function drawHallOfFameBanner(){
 function showHome(){
   /* v150: 🔥 12과 특훈 화면이 열려 있으면 뒤따라오는 홈 재렌더로 덮어쓰지 않는다 */
   try { if (typeof X12_UI !== 'undefined' && X12_UI.open) return; } catch(e){}
+  try { if (S.cred && S.cred.ban && S.cred.ban !== '선생님') ssV219Unlock(S.cred.ban, S.cred.name); } catch (e) {}
   /* v102: 시트에서 복구된 기록이 있으면 홈 정보를 최신으로 다시 계산 */
   if(TOPEDU_PROG_DIRTY && S.cred){
     TOPEDU_PROG_DIRTY = 0;
@@ -10732,6 +10740,7 @@ function v169SheetSs(ban, name, day){
     if(!r) return;
     if(String(r.b || '') !== String(ban) || String(r.n || '') !== String(name)) return;
     if(v169DayKey(r.d) !== day) return;
+    if(ssV219IsPreRow(r)) return;   /* v219: 수지중1 2026-12-16 배포 전 자기주도 행 제외 */
     var m = String(r.m || '').trim();
     if(m === '자기주도완주') out.done = true;
     else if(m === '문장배열') out.s2 = v169Max(out.s2, r.sc);
@@ -10755,6 +10764,7 @@ function v169BoardSs(ban, name, day){
   try { if(typeof STREAK_BOARD !== 'undefined' && STREAK_BOARD && STREAK_BOARD[k]) rows.push(STREAK_BOARD[k]); } catch(e){}
   rows.forEach(function(o){
     if(!o) return;
+    if(ssV219StaleDoneRow(o, ban)) return;   /* v219: 수지중1 2026-12-16 배포 전 완주 상태 제외 */
     if(o.t && v169DayKey(o.t) !== day) return;
     if(Number(o.l0) === 1){ out.s0 = v169Max(out.s0, o.a0); out.s0r = v169Max(out.s0r, o.r0); }   /* v180: 듣기는 완주 전에도 */
     var done = !!(o.done === true || Number(o.st) === 99);
@@ -12553,7 +12563,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v218';
+var TOPEDU_APP_VERSION = 'v219';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -13828,7 +13838,7 @@ var OWL_LAST_KEY = 'topedu_owl_last_state';
 function owlHM(s) { var p = String(s || '0:0').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
 function owlIsToday(ms) { return !!ms && new Date(ms).toDateString() === new Date().toDateString(); }
 function owlSsSnapToday(name) {
-  try { var sn = ssSnapGet(); if (sn && sn.name === name && owlIsToday(sn.t0)) return sn; } catch (e) {}
+  try { var sn = ssSnapGet(); if (sn && sn.name === name && owlIsToday(sn.t0) && !ssV219StaleSnap(sn)) return sn; } catch (e) {}
   return null;
 }
 function owlSsWarnNow(ban, now) {
@@ -15614,6 +15624,131 @@ var SS_CFG_KEY = 'topedu_ss97_cfg';
 var SS_ST_KEY = 'topedu_ss97_st';
 var SS_SESS_KEY = 'topedu_ss97_sess_';
 var SS_SNAP_KEY = 'topedu_ss97_snap';
+/* ================= v219 (2026-12-16): 수지중1 오늘 자기주도 완료 잠금 1회 해제 =================
+   오늘(2026-12-16) 수지중1 학생들이 짧은 버전(v218 이전)으로 이미 자기주도 완료를 찍어 다시 풀 수 없게 됐다.
+   · 대상은 오직 '2026-12-16' '수지중1' 뿐 — 다른 반·다른 날짜 기록은 건드리지 않는다.
+   · 폰에서 v219를 처음 열면(localStorage topedu_v219_sujung1_unlock_1216 없음) 그 학생의 오늘 로컬 완료 기록·
+     자기주도 스냅샷·현황 상태를 한 번 비운다.
+   · 오늘 완료 잠금 판정(폰 기록·스냅샷·현황판·진도DB)에서 v219 이전 완료는 모두 무시한다.
+     v219에서 새로 완주하면 v219:1 마커(로컬)와 배포 시각(18:45 KST) 이후 갱신시각(진도DB u)으로 다시 정상 잠금된다.
+   · 진도DB 시트 행 자체는 지우지 않는다. */
+var SS_V219_UNLOCK_KEY = 'topedu_v219_sujung1_unlock_1216';
+var SS_V219_BAN = '수지중1';
+var SS_V219_DAY = '2026-12-16';
+var SS_V219_AT = Date.parse('2026-12-16T18:45:00+09:00');
+function ssV219IsTarget(ban, day) { return String(ban || '') === SS_V219_BAN && String(day || '') === SS_V219_DAY; }
+function ssV219Day(ms) { try { return ssSnapDayKey(ms); } catch (e) { return ''; } }
+/* v219 이전에 끝낸 기록(마커 없음)인가 — 대상 반·대상 날짜에만 적용 */
+function ssV219StaleRec(ban, rec) {
+  try {
+    if (!rec || !rec.done) return false;
+    if (String(rec.ban || ban || '') !== SS_V219_BAN) return false;
+    if (rec.v219) return false;
+    return ssV219Day(rec.doneAt || rec.at || rec.t0 || 0) === SS_V219_DAY;
+  } catch (e) { return false; }
+}
+function ssV219StaleSnap(snap) {
+  try {
+    if (!snap || !snap.done) return false;
+    if (String(snap.ban || '') !== SS_V219_BAN) return false;
+    if (snap.v219) return false;
+    return ssV219Day(snap.doneAt || snap.at || snap.t0 || 0) === SS_V219_DAY;
+  } catch (e) { return false; }
+}
+function ssV219StaleDoneRow(o, ban) {
+  try {
+    if (!o) return false;
+    var done = !!(o.done === true || Number(o.st) === 99 || Number(o.stage) === 99);
+    if (!done) return false;
+    if (String(o.b || ban || '') !== SS_V219_BAN) return false;
+    if (o.v219) return false;
+    var day = o.t ? v169DayKey(o.t) : ssV219Day(o.at || o.ts || o.t0 || 0);
+    return day === SS_V219_DAY;
+  } catch (e) { return false; }
+}
+function ssV219RowMs(r) {
+  try {
+    var u = r && r.u;
+    if (u === null || u === undefined || u === '') return 0;
+    if (typeof u === 'number') return u;
+    var t = String(u).trim();
+    if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(t)) { var ms0 = Date.parse(t); return isNaN(ms0) ? 0 : ms0; }
+    var m = t.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5], +(m[6] || 0));   /* 시트 갱신시각 = KST */
+    var ms = Date.parse(t);
+    return isNaN(ms) ? 0 : ms;
+  } catch (e) { return 0; }
+}
+/* 진도DB 행 하나가 '수지중1 · 2026-12-16 · 배포(18:45 KST) 전' 자기주도 완주 기록인가 */
+function ssV219IsPreRow(r) {
+  try {
+    if (!r) return false;
+    if (String(r.b || '') !== SS_V219_BAN) return false;
+    if (dbDayKey(r.d) !== SS_V219_DAY) return false;
+    var m = String(r.m || '').trim();
+    if (m !== '자기주도완주' && m !== '문장배열' && m !== '문법·독해OX') return false;
+    var ms = ssV219RowMs(r);
+    return !(ms >= SS_V219_AT);   /* 시각이 없거나 배포 전이면 예전 기록으로 본다 */
+  } catch (e) { return false; }
+}
+/* v219 첫 실행 — 수지중1 학생의 오늘 로컬 완료 기록·스냅샷을 한 번만 비운다 */
+function ssV219Unlock(ban, name) {
+  try {
+    if (String(ban || '') !== SS_V219_BAN || !name) return false;
+    if (tdKey() !== SS_V219_DAY) return false;
+    var flag = null;
+    try { flag = localStorage.getItem(SS_V219_UNLOCK_KEY); } catch (e) {}
+    if (flag) return false;
+    try { localStorage.setItem(SS_V219_UNLOCK_KEY, String(Date.now())); } catch (e) {}
+    /* 1) 오늘 자기주도 완료 기록(daylog) — 그 학생 것만 */
+    try {
+      var dl = ssDayLogAll(), hit = false;
+      Object.keys(dl || {}).forEach(function (k) {
+        var rec = dl[k] || {};
+        if (k.split('|')[0] !== name) return;
+        if (String(rec.ban || ban) !== SS_V219_BAN) return;
+        if (rec.v219) return;
+        if (k.indexOf('|' + SS_V219_DAY) < 0 && ssV219Day(rec.doneAt || rec.t0 || 0) !== SS_V219_DAY) return;
+        delete dl[k]; hit = true;
+      });
+      if (hit) store(SS_DAYLOG_KEY, dl);
+    } catch (e) {}
+    /* 2) 자기주도 스냅샷(이어하기·완료) */
+    try {
+      var sn = ssSnapAll(), hit2 = false;
+      Object.keys(sn || {}).forEach(function (k) {
+        var sp = sn[k] || {};
+        if (String(sp.name || '') !== name) return;
+        if (String(sp.ban || ban) !== SS_V219_BAN) return;
+        if (sp.v219) return;
+        if (ssV219Day(sp.at || sp.t0 || sp.doneAt || 0) !== SS_V219_DAY && ssV219Day(sp.t0 || sp.doneAt || 0) !== SS_V219_DAY) return;
+        delete sn[k]; hit2 = true;
+      });
+      if (hit2) store(SS_SNAPS_KEY, sn);
+    } catch (e) {}
+    /* 3) 예전 단일 스냅샷 */
+    try {
+      var old = store(SS_SNAP_KEY);
+      if (old && String(old.name || '') === name && String(old.ban || ban) === SS_V219_BAN && !old.v219 &&
+          (ssV219Day(old.at || old.t0 || 0) === SS_V219_DAY || tdKey() === SS_V219_DAY)) store(SS_SNAP_KEY, null);
+    } catch (e) {}
+    /* 4) 현황판 상태(로컬 보관) */
+    try {
+      var st = ssStatusAll(), hit3 = false;
+      Object.keys(st || {}).forEach(function (k) {
+        var o = st[k] || {};
+        if (String(o.n || '') !== name) return;
+        if (String(o.b || ban) !== SS_V219_BAN) return;
+        if (o.v219) return;
+        if (!ssStSameDay(o)) return;
+        delete st[k]; hit3 = true;
+      });
+      if (hit3) store(SS_ST_KEY, st);
+    } catch (e) {}
+    try { if (SS_REMOTE && SS_REMOTE.key === ssSnapKey(ban, name) && SS_REMOTE.snap && !SS_REMOTE.snap.v219) SS_REMOTE.snap = null; } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
 var SS_PARENTS_KEY = 'topedu_parents_v97';
 var SS_TOPIC_ST = 'topedu/ss97/st/';
 var SS_TOPIC_SESS = 'topedu/ss97/sess/';
@@ -15903,6 +16038,7 @@ function ssStatusObj() {
     del: Math.round(SS.doneEl || 0),
     aw: Math.round(ssAwayNow()), awl: SS.leaveT ? 1 : 0,
     done: !!SS.done,
+    v219: SS.done ? 1 : 0,
     a1: ssPct(SS.stats.s1ok, SS.stats.s1tot),
     a2: (SS.done && SS.doneS2 != null) ? Number(SS.doneS2) : ssPct(SS.s2.ok, SS.s2.qs.length || 0),   /* v169: 완주 뒤 재시작해도 완주 점수를 그대로 */
     a3: (SS.done && SS.doneS3 != null) ? Number(SS.doneS3) : ssPct(SS.stats.s3ok, SS.stats.s3tot),
@@ -16005,7 +16141,10 @@ function ssStIsDone(o) {
 /* v152: 같은 날 이미 완주 기록이 있으면 그날 나중에 온 '미완료' 상태로 절대 덮어쓰지 않는다.
    (완주 17초 뒤 다시 시작해 done:false가 올라와 현황판 '완료'가 지워지던 문제) */
 function ssStKeepDone(prev, next) {
-  try { return !!(prev && ssStSameDay(prev) && ssStIsDone(prev) && !ssStIsDone(next)); } catch (e) { return false; }
+  try {
+    if (ssV219StaleDoneRow(prev)) return false;   /* v219: 배포 전 완주는 재도전을 막지 않는다 */
+    return !!(prev && ssStSameDay(prev) && ssStIsDone(prev) && !ssStIsDone(next));
+  } catch (e) { return false; }
 }
 function ssStRemember(ban, name, o) {
   try {
@@ -16032,6 +16171,13 @@ function ssStatusOf(ban, name) {
   if (row && ssStKeepDone(a[k], row)) row = a[k];
   /* v148: 어제 완주한 기록이 오늘 '완료'로 보이지 않게 오늘 것만 인정 */
   if (row && !ssStSameDay(row)) return null;
+  /* v219: 수지중1 2026-12-16 배포 전 완주 상태는 무시하고, 더 최신(재도전) 상태가 있으면 그것을 쓴다 */
+  if (row && ssV219StaleDoneRow(row, ban)) {
+    var _alt = null;
+    if (mq && mq !== row && !ssV219StaleDoneRow(mq, ban)) _alt = mq;
+    if (!_alt && a[k] && a[k] !== row && !ssV219StaleDoneRow(a[k], ban)) _alt = a[k];
+    row = _alt;
+  }
   return row;
 }
 
@@ -16185,7 +16331,7 @@ function ssEntry() {
     if (loadEl) { try { loadEl.parentNode.removeChild(loadEl); } catch (e) {} loadEl = null; }
     SS._entryBusy = false;
     /* v167: 다른 기기에서 오늘 이미 완주했으면 이 폰에 남은 중간 기록보다 완료가 우선 */
-    if (remote && remote.done && ssSnapDayKey(remote.at) === tdKey()) {
+    if (remote && remote.done && ssSnapDayKey(remote.at) === tdKey() && !ssV219StaleSnap(remote)) {
       ssSnapStash(remote);
       alert('🎉 오늘 자기주도는 이미 완료했어요!'
         + (Number(remote.doneEl) ? ('\n\n완료 시간 ' + ssMMSS(Number(remote.doneEl))) : '')
@@ -16194,7 +16340,7 @@ function ssEntry() {
       return;
     }
     var use = ssPickSnap(snap, remote);
-    if (use && use.done) {
+    if (use && use.done && !ssV219StaleSnap(use)) {
       ssSnapStash(use);
       alert('🎉 오늘 자기주도는 이미 완료했어요!'
         + (Number(use.doneEl) ? ('\n\n완료 시간 ' + ssMMSS(Number(use.doneEl))) : '')
@@ -16292,7 +16438,7 @@ function ssSaveSnap() {
     sentCount: SS.s2.qs.length, probCount: SS.s3.qs.length,
     /* v167: 다른 기기(ntfy)로도 보낼 수 있게 틀린 문제는 '번호'만 따로 남긴다 (문제 원문은 큼) */
     s3wi: (SS.s3.wrong || []).map(function (q) { return SS.s3.qs.indexOf(q); }).filter(function (i) { return i >= 0; }),
-    wrongWords: SS.wrongWords, wrongProbs: SS.wrongProbs, at: Date.now(), ver: 167
+    wrongWords: SS.wrongWords, wrongProbs: SS.wrongProbs, at: Date.now(), ver: 167, v219: SS.done ? 1 : 0
   };
   /* v159: 이어하기 기록을 학생별(반|이름)로 따로 저장 — 한 폰을 여러 학생이 쓰면
      다른 학생 기록(이름·반·문제)이 그대로 이어지던 문제 수정 */
@@ -16359,7 +16505,7 @@ function ssSnapSlim(s) {
     s0: s.s0 || null,
     s2i: Number(s.s2i) || 0, s3i: Number(s.s3i) || 0, s2wrong: Number(s.s2wrong) || 0, s3wi: (s.s3wi || []).slice(0, 30),
     done: !!s.done, sentCount: Number(s.sentCount) || 0, probCount: Number(s.probCount) || 0,
-    wrongWords: (s.wrongWords || []).slice(0, 30), at: Number(s.at) || Date.now(), ver: 167, slim: 1
+    wrongWords: (s.wrongWords || []).slice(0, 30), at: Number(s.at) || Date.now(), ver: 167, slim: 1, v219: s.v219 ? 1 : 0
   };
 }
 function ssSnapRemoteJson(s) {
@@ -16539,17 +16685,17 @@ function ssTodayDoneInfo(ban, name){
   if (!name) return null;
   try {
     var rec = ssDayLogToday(name);
-    if (rec && rec.done && (!rec.ban || !ban || rec.ban === ban))
+    if (rec && rec.done && (!rec.ban || !ban || rec.ban === ban) && !ssV219StaleRec(ban, rec))
       return { done: true, el: Number(rec.el) || 0, doneAt: Number(rec.doneAt) || 0, leaveCnt: Number(rec.leaveCnt) || 0, awaySec: Number(rec.awaySec) || 0, src: 'phone' };
   } catch (e) {}
   try {
     var sn = ssSnapGet(ban, name);
-    if (sn && sn.name === name && sn.done && owlIsToday(sn.t0))
+    if (sn && sn.name === name && sn.done && owlIsToday(sn.t0) && !ssV219StaleSnap(sn))
       return { done: true, el: Number(sn.doneEl) || 0, doneAt: Number(sn.doneAt) || 0, leaveCnt: Number(sn.leaveCnt) || 0, awaySec: Number(sn.awaySec) || 0, src: 'snap' };
   } catch (e) {}
   try {
     var row = ssStatusOf(ban, name);
-    if (row && ssStSameDay(row) && (row.done === true || Number(row.st) === 99))
+    if (row && ssStSameDay(row) && (row.done === true || Number(row.st) === 99) && !ssV219StaleDoneRow(row, ban))
       return { done: true, el: Number(row.el) || 0, doneAt: Number(row.ts || row.at) || 0, leaveCnt: Number(row.lv) || 0, awaySec: Number(row.aw) || 0, src: 'board' };
   } catch (e) {}
   return null;
@@ -16562,7 +16708,7 @@ function ssTodayState(ban, name){
   /* v167: 다른 기기에서 푼 오늘 기록(서버)이 더 앞서 있으면 그것으로 보여 준다 */
   var rem = (SS_REMOTE && SS_REMOTE.key === ssSnapKey(ban, name)) ? SS_REMOTE.snap : null;
   if (rem && rem.name === name && ssSnapDayKey(rem.at) === tdKey()) {
-    if (rem.done) return { st: 'done', el: Number(rem.doneEl) || 0, leaveCnt: Number(rem.leaveCnt) || 0, awaySec: Number(rem.awaySec) || 0, at: Number(rem.doneAt) || 0 };
+    if (rem.done && !ssV219StaleSnap(rem)) return { st: 'done', el: Number(rem.doneEl) || 0, leaveCnt: Number(rem.leaveCnt) || 0, awaySec: Number(rem.awaySec) || 0, at: Number(rem.doneAt) || 0 };
     if (ssSnapIsToday(rem) && (!ssSnapIsToday(snap) || ssSnapPct(rem) > ssSnapPct(snap))) snap = rem;
   }
   if (snap && snap.name === name && ssSnapIsToday(snap)) {
@@ -17932,7 +18078,7 @@ function ssFinish() {
   var el = (Date.now() - SS.t0) / 1000;
   SS.doneEl = el; SS.doneAt = Date.now();
   var awayNow = ssAwayNow();
-  try { ssDayLogSet(SS.name, { done: 1, doneAt: Date.now(), t0: SS.t0, goal: SS.goal, ban: SS.ban, el: Math.round(el), leaveCnt: SS.leaveCnt, leaveSec: Math.round(SS.leaveSec), awaySec: Math.round(awayNow) }); } catch (e) {}
+  try { ssDayLogSet(SS.name, { done: 1, doneAt: Date.now(), t0: SS.t0, goal: SS.goal, ban: SS.ban, el: Math.round(el), leaveCnt: SS.leaveCnt, leaveSec: Math.round(SS.leaveSec), awaySec: Math.round(awayNow), v219: 1 }); } catch (e) {}
   try { playFanfareSound(); } catch (e) {}
   /* v153: 자기주도 완주도 시트에 확실히 남긴다(응답 확인·재전송) — 성실왕 집계 */
   try { dbSaveReliable(SS.ban, SS.name, '자기주도 1시간', '자기주도완주', 100); } catch (e) {}
