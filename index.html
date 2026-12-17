@@ -7467,8 +7467,9 @@ function bookShelfHtml(me){
       bb.items.forEach(function (it) { if (getWordSetCompletion(it.s).isComplete) doneN++; });
       var firstTxt = String(bb.items[0].b.item), lastTxt = String(bb.items[bb.items.length - 1].b.item);
       var fN = firstTxt.match(/\d+/), lNs = lastTxt.match(/\d+/g);
-      var sfx = lastTxt.replace(/^\d+/, '').replace(/[~\-].*$/, '');
-      var range = (bb.items.length > 1 && fN && lNs && lNs.length) ? (firstTxt.replace(/\d.*$/, '') + fN[0] + '~' + lNs[lNs.length - 1] + sfx) : firstTxt;
+      var _pre = firstTxt.replace(/\d.*$/, '');
+      var sfx = String(lastTxt.slice(_pre.length)).replace(/^\d+/, '').replace(/[~\-].*$/, '');
+      var range = (bb.items.length > 1 && fN && lNs && lNs.length) ? (_pre + fN[0] + '~' + lNs[lNs.length - 1] + sfx) : firstTxt;
       hh += '<details class="bs-book">'
         + '<summary><span class="bs-t">📘 ' + esc(bb.name) + '</span><span class="bs-c">' + esc(range) + ' · ' + doneN + '/' + bb.items.length + '</span></summary>'
         + '<div class="bs-in bs-grid">';
