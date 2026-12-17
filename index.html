@@ -12963,7 +12963,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v222';
+var TOPEDU_APP_VERSION = 'v223';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -14082,30 +14082,270 @@ function v220IrregRow(ban, name) {
       + ir.it.count + '동사 · 원형-과거-과거분사 — ' + (done ? '오늘 Day 끝! 🎉' : '미리 외우고 테스트 ' + wordPassMin() + '점 이상이면 완료') + '</span>',
     done ? '🔁 복습' : '시작 →', "hpOpenWord('" + v220Jsq(ir.it.name) + "')", '', 0);
 }
-/* 초5(하린) — 학원 영어 수업 없음. 매일 집 할 일만: 초등필수 2 Day + 불규칙 3단변화 1 Day + 초6 예습 + 에듀키즈 */
+/* ============ v223: 🎬 초5 오늘의 영어 영상 & 독후퀴즈 (ORT Stage 4·5 일차 순환) ============
+   수민 님 확정(12/18): 초5 오늘의 할 일 = ① 초6 예습(천재함 1과) ② 능률VOCA 초등필수 2 Day ③ 🎬 영상 & 독후퀴즈.
+   · 불규칙 3단변화는 '단어 · 본문 책 목록'에만 두고 오늘의 할 일에서는 뺐다(3개로 정리).
+   · 영상은 repo/edukids.html 의 ORT4·ORT5 시리즈(실제 임베드 확인한 유튜브 ID)를 날짜별로 12편 순환.
+   · 독후퀴즈 5문항(4지선다) — 80점(4문항) 이상 통과, 진도DB '테스트' 행으로 저장 → 오늘의 할 일 3/3·성실왕 반영.
+   ※ ORT4 2권(The New House) 영상은 유튜브에서 비공개(oEmbed 401)라 재생이 안 되어, 같은 시리즈의 ORT5 7권(Husky Adventure)으로 대체했다. */
+var VQ_KEY = 'topedu_vq_v223';
+var VQ_PASS = 80;
+var VQ_NEED = 4;            /* 5문항 중 4문항 = 80점 */
+var VQ_BASE_DAY = '2026-12-18';
+var VQ_VIDEOS = [
+  { id: 'dhenXGjGCF8', t: 'ORT 4-1 House for Sale', k: '팔려고 내놓은 집', qs: [
+    { q: '아빠와 엄마가 가족을 위해 찾은 것은?', o: ['더 큰 집', '새 자동차', '새 학교', '작은 텐트'], a: 0, w: 'Dad and Mum wanted to find a bigger house.' },
+    { q: '집 앞에 세워진 나무 표지판에 쓰인 말은?', o: ['School', 'For Sale', 'Bus Stop', 'Police'], a: 1, w: '표지판: House for Sale = 팔려고 내놓은 집' },
+    { q: '비프와 칩이 올라간 곳은?', o: ['지붕 위', '수영장', '나무 위 오두막', '차고'], a: 2, w: 'Biff and Chip climbed up into the tree house.' },
+    { q: '키퍼가 벗겨진 벽지 뒤에서 찾은 것은?', o: ['보물 상자', '새 자전거', '강아지 밥그릇', '비밀 공간(비밀 문)'], a: 3, w: '벽지를 당기자 비밀 공간이 드러났어요.' },
+    { q: '새 집을 보며 가족들은?', o: ['아주 신나 했다', '너무 슬펐다', '무서워했다', '화가 났다'], a: 0, w: 'The family was so excited to move in.' }
+  ] },
+  { id: '5YY8-YRUtW0', t: 'ORT 4-3 Come In!', k: '들어와서 같이 놀자!', qs: [
+    { q: '아빠가 철물점에서 산 페인트 색은?', o: ['밝은 빨간색', '파란색', '검은색', '노란색'], a: 0, w: 'a big can of bright red paint' },
+    { q: '아빠가 칠하고 있던 것은?', o: ['지붕', '새 현관문', '울타리', '자전거'], a: 1, w: 'painting the new front door' },
+    { q: '놀러 온 학교 친구들의 이름은?', o: ['톰과 제리', '비프와 칩', '윌프와 윌마', '키퍼와 플로피'], a: 2, w: 'Wilf와 Wilma가 진입로를 따라 걸어왔어요.' },
+    { q: '엄마가 가져온 간식은?', o: ['피자와 콜라', '사과와 우유', '케이크와 차', '초콜릿 비스킷과 주스'], a: 3, w: 'crispy chocolate biscuits and cold juice' },
+    { q: '아이들이 한 놀이는?', o: ['술래잡기', '축구', '보드게임', '낚시'], a: 0, w: 'played tag = 술래잡기' }
+  ] },
+  { id: '6PeL52MLUkE', t: 'ORT 4-4 The Secret Room', k: '비밀의 방', qs: [
+    { q: '칩이 새 침실에서 벗기고 있던 것은?', o: ['낡은 꽃무늬 벽지', '카펫', '나무 판자', '그림'], a: 0, w: 'peeling the old floral wallpaper' },
+    { q: '벽지 뒤에서 나온 것은?', o: ['창문', '낡은 나무 문', '거울', '책장'], a: 1, w: 'an old wooden door behind the paper' },
+    { q: '비밀 문을 연 것은?', o: ['맨손', '망치', '쇠지렛대', '열쇠'], a: 2, w: 'Dad brought a metal crowbar (쇠지렛대)' },
+    { q: '숨은 방 탁자 위에서 발견한 것은?', o: ['금화', '인형', '비밀 편지', '미니어처 인형의 집'], a: 3, w: 'a beautiful miniature dollhouse' },
+    { q: '미니어처 인형의 집은 어떻게 생겼나?', o: ['진짜 자기 집과 똑같다', '아주 작은 성', '비행기 모양', '동굴 모양'], a: 0, w: 'looked exactly like their own real house' }
+  ] },
+  { id: '2rk_tRaTOck', t: 'ORT 4-5 The Play', k: '신나는 학교 연극', qs: [
+    { q: '학교에서 무엇을 했나?', o: ['운동회', '연극', '가을 소풍', '과학 축제'], a: 1, w: 'school theater play' },
+    { q: '칩이 맡은 역할은?', o: ['토끼', '공주', '왕', '기사'], a: 2, w: 'Chip = a brave royal king' },
+    { q: '비프가 맡은 역할은?', o: ['공주', '왕', '토끼', '용'], a: 0, w: 'Biff = an adventurous princess' },
+    { q: '키퍼가 입은 의상은?', o: ['왕관', '드레스', '갑옷', '푹신한 토끼 옷'], a: 3, w: 'a funny fluffy rabbit costume' },
+    { q: '관객들은 어떻게 했나?', o: ['박수와 환호를 보냈다', '모두 잠들었다', '화를 냈다', '아무도 없었다'], a: 0, w: 'clapped their hands and cheered loudly' }
+  ] },
+  { id: 'tPnjWbxYKW4', t: 'ORT 4-6 The Storm', k: '폭풍우와 마법의 열쇠', qs: [
+    { q: '그날 저녁 날씨는?', o: ['맑고 따뜻했다', '폭풍우가 쳤다', '눈이 왔다', '안개가 꼈다'], a: 1, w: 'stormy evening sky' },
+    { q: '바람에 쓰러진 것은?', o: ['울타리', '가로등', '정원의 오래된 나무', '집 지붕'], a: 2, w: 'the ancient tree in the garden fell over' },
+    { q: '다음 날 아침은?', o: ['비가 계속 왔다', '눈보라가 쳤다', '해가 밝게 났다', '바람이 더 세졌다'], a: 2, w: 'the bright sun came out and the storm was over' },
+    { q: '플로피가 나무뿌리 밑에서 파낸 것은?', o: ['뼈다귀', '작은 조각 상자', '동전', '공'], a: 1, w: 'a small, dusty carved box' },
+    { q: '그 상자 안에 있던 것은?', o: ['빛나는 마법 열쇠', '금반지', '사탕', '편지'], a: 0, w: 'an antique, glowing magic key' }
+  ] },
+  { id: 'z1QBjbs3w1o', t: 'ORT 5-1 Rowing Boats', k: '노 젓는 보트와 플로피', qs: [
+    { q: '가족이 탄 것은?', o: ['요트', '노 젓는 보트', '카누', '수상 자전거'], a: 1, w: 'rowing boats' },
+    { q: '아빠 손에서 미끄러져 빠진 것은?', o: ['노', '모자', '밧줄', '구명조끼'], a: 2, w: 'the rope slipped out of Dad hands' },
+    { q: '밧줄을 이빨로 잡은 것은?', o: ['비프', '플로피', '키퍼', '칩'], a: 1, w: 'Floppy caught the rope with his teeth.' },
+    { q: '플로피는 어떻게 밧줄을 잡았나?', o: ['물에 뛰어들어 헤엄쳐서', '배 위에서 기다려서', '날아가서', '낚싯대로'], a: 0, w: 'jumped into the water and swam fast' },
+    { q: '아이들이 물에서 본 동물은?', o: ['거북이', '오리', '상어', '돌고래'], a: 1, w: 'watched the ducks swimming happily' }
+  ] },
+  { id: 'T5IFhvMKCWs', t: 'ORT 5-2 Kipper and the Trolls', k: '키퍼와 트롤들', qs: [
+    { q: '마법 열쇠가 데려간 곳은?', o: ['바닷가', '이상한 숲', '우주', '사막'], a: 1, w: 'a strange forest' },
+    { q: '트롤들은 어떻게 생겼나?', o: ['작고 하얗다', '크고 초록색이다', '날개가 있다', '물속에 산다'], a: 1, w: 'big, green, and very noisy' },
+    { q: '트롤들은 어디에 살았나?', o: ['동굴 속', '나무 위', '낡은 나무다리 아래', '성 안'], a: 2, w: 'lived under an old wooden bridge' },
+    { q: '플로피가 한 일은?', o: ['숨었다', '괴물들에게 용감하게 짖었다', '도망갔다', '잠들었다'], a: 1, w: 'Floppy barked bravely' },
+    { q: '트롤들이 굴러떨어진 까닭은?', o: ['돌에 걸려서', '젖은 이끼에 미끄러져서', '배가 아파서', '눈이 와서'], a: 1, w: 'slipped on the wet moss' }
+  ] },
+  { id: 'vaEQhPb80yA', t: 'ORT 5-3 Castle Adventure', k: '거대한 성의 모험', qs: [
+    { q: '마법 열쇠가 데려간 곳은?', o: ['바닷속', '거대한 돌로 된 성', '공항', '놀이공원'], a: 1, w: 'a giant stone castle' },
+    { q: '아이들을 맞이한 사람은?', o: ['왕과 왕비', '은빛 갑옷을 입은 기사', '요리사', '해적'], a: 1, w: 'a friendly knight in silver armor' },
+    { q: '키퍼가 융단 뒤에서 찾은 것은?', o: ['계단', '창문', '비밀 통로', '보물 상자'], a: 2, w: 'a secret passage behind a tapestry' },
+    { q: '주방의 요리사가 준 것은?', o: ['케이크', '따뜻하고 달콤한 빵', '과일 주스', '아이스크림'], a: 1, w: 'warm sweet bread' },
+    { q: '모두가 즐긴 것은?', o: ['수영 경기', '불꽃놀이', '축구', '마상 시합과 축제 음악'], a: 3, w: 'the exciting tournament and festive music' }
+  ] },
+  { id: 'w4gqYg52is8', t: 'ORT 5-4 Mirror Island', k: '거울 섬과 캡틴 크로우', qs: [
+    { q: '섬은 어떻게 보였나?', o: ['온통 하얗게 덮여 있었다', '거울처럼 반짝이고 비쳤다', '캄캄했다', '불이 났다'], a: 1, w: 'Everything looked shiny like a mirror.' },
+    { q: '해적 선장의 이름은?', o: ['Captain Crow', 'Captain Hook', 'Captain Jack', 'Captain Black'], a: 0, w: 'Captain Crow' },
+    { q: '선장이 찾던 것은?', o: ['식량', '숨겨진 황금 보물', '물', '옷'], a: 1, w: 'searched for the hidden treasure chest' },
+    { q: '비프가 사용한 것은?', o: ['작은 손거울', '망원경', '횃불', '깃발'], a: 0, w: 'Biff used a small hand mirror.' },
+    { q: '해적들이 달아난 이유는?', o: ['폭풍이 와서', '거대한 괴물이 와서', '눈부신 햇빛이 눈을 비춰서', '배가 침몰해서'], a: 2, w: 'bright flash of sunlight into the pirates eyes' }
+  ] },
+  { id: '9yf-G9VDXro', t: 'ORT 5-5 The Magic Paintbrush', k: '마법의 붓', qs: [
+    { q: '마법의 붓을 준 사람은?', o: ['한 할머니', '황제', '선생님', '마법사'], a: 0, w: 'An old woman gave Shen a magic paintbrush.' },
+    { q: '마법의 붓으로 그린 것은?', o: ['종이에만 남았다', '모두 진짜가 되었다', '지워졌다', '깨졌다'], a: 1, w: 'Whatever she painted came to real life.' },
+    { q: '가난한 마을 사람들을 위해 그린 것은?', o: ['멜론 한 바구니', '사과 한 상자', '금화', '옷'], a: 0, w: 'a big basket of delicious melons' },
+    { q: '욕심 많은 황제가 시킨 것은?', o: ['성을 그려라', '금화 산을 그려라', '바다를 그려라', '배를 그려라'], a: 1, w: 'Paint me a mountain of gold coins.' },
+    { q: '셴이 마지막에 그린 것은?', o: ['거대한 바다와 작은 돛배', '황금 산', '왕궁', '숲'], a: 0, w: 'a giant blue sea and a tiny sailing boat' }
+  ] },
+  { id: 'nlEwjr_fCaY', t: 'ORT 5-6 A Monster Mistake', k: '괴물 소동', qs: [
+    { q: '덤불 뒤에서 들린 소리는?', o: ['새 노래', '낮게 으르렁거리는 소리', '물소리', '종소리'], a: 1, w: 'a deep rumbling noise' },
+    { q: '무서운 그림자의 정체는?', o: ['거대한 괴물', '친절한 판다 곰', '늑대', '공룡'], a: 1, w: 'a friendly forest panda bear' },
+    { q: '플로피는 어떻게 했나?', o: ['용감하게 짖었다', '뛰어가 물었다', '아빠 다리 뒤에 숨어 낑낑거렸다', '잠들었다'], a: 2, w: 'hid behind Dad legs and whined softly' },
+    { q: '판다가 키퍼에게 준 것은?', o: ['빨간 산딸기', '꿀', '도토리', '꽃'], a: 0, w: 'a sweet red forest berry' },
+    { q: '모두는 어떻게 했나?', o: ['무서워 도망갔다', '크게 웃으며 즐거워했다', '화를 냈다', '울었다'], a: 1, w: 'Everyone laughed out loud' }
+  ] },
+  { id: 'aZNp63Hfa4U', t: 'ORT 5-7 Husky Adventure', k: '허스키 썰매 모험', qs: [
+    { q: '마법 열쇠가 데려간 곳은?', o: ['북극(눈 덮인 곳)', '사막', '정글', '도시'], a: 0, w: 'took them to the Arctic' },
+    { q: '안내원이 소개한 허스키는 몇 마리?', o: ['두 마리', '열두 마리', '스무 마리', '한 마리'], a: 1, w: 'twelve beautiful husky dogs' },
+    { q: '허스키들의 생김새는?', o: ['두꺼운 회색 털과 파란 눈', '짧은 검은 털', '긴 갈기', '날개'], a: 0, w: 'thick grey fur and bright blue eyes' },
+    { q: '허스키들이 끌고 간 것은?', o: ['수레', '나무 썰매', '자동차', '배'], a: 1, w: 'pulled the wooden sled' },
+    { q: '썰매가 도착한 곳은?', o: ['차가운 동굴', '따뜻하고 아늑한 오두막', '커다란 성', '해변'], a: 1, w: 'the warm cozy cabin' }
+  ] }
+];
+function vqPad2(n) { n = String(n || 0); return n.length < 2 ? ('0' + n) : n; }
+/* 날짜별 순환 — 12/18을 1번째로 12편을 하루에 한 편씩 */
+function vqIdxForDay(day) {
+  var t = hpParse(day || hpToday());
+  var b = hpParse(VQ_BASE_DAY);
+  if (!t || !b) return 0;
+  var n = Math.round((t.getTime() - b.getTime()) / 86400000);
+  n = ((n % VQ_VIDEOS.length) + VQ_VIDEOS.length) % VQ_VIDEOS.length;
+  return n;
+}
+function vqToday(ban, name) { return VQ_VIDEOS[vqIdxForDay(dbDay())] || VQ_VIDEOS[0]; }
+function vqAll() { try { var a = JSON.parse(localStorage.getItem(VQ_KEY) || '{}'); return (a && typeof a === 'object') ? a : {}; } catch (e) { return {}; } }
+function vqSaveAll(o) { try { localStorage.setItem(VQ_KEY, JSON.stringify(o || {})); } catch (e) {} }
+function vqRecKey(ban, name, day) { return String(ban || '') + '|' + String(name || '') + '|' + String(day || ''); }
+function vqRec(ban, name, day) { var a = vqAll(); return a[vqRecKey(ban, name, day)] || null; }
+function vqMark(ban, name, day, v, score) {
+  var a = vqAll();
+  a[vqRecKey(ban, name, day)] = { sc: Number(score) || 0, id: (v && v.id) || '', t: (v && v.t) || '', at: Date.now() };
+  var ks = Object.keys(a);
+  if (ks.length > 400) { ks.sort(function (x, y) { return (a[x].at || 0) - (a[y].at || 0); }); for (var i = 0; i < ks.length - 300; i++) delete a[ks[i]]; }
+  vqSaveAll(a);
+}
+/* 시트(진도DB)에 오늘 통과한 '테스트' 행이 있으면 다른 기기에서 해도 완료로 본다 */
+function vqSheetDone(ban, name) {
+  try {
+    var day = dbDay(), arr = (typeof TOPEDU_MY_ROWS !== 'undefined' && TOPEDU_MY_ROWS) ? TOPEDU_MY_ROWS : [];
+    for (var i = 0; i < arr.length; i++) {
+      var r = arr[i]; if (!r) continue;
+      if (String(r.s || '').indexOf('🎬') < 0) continue;
+      if (dbDayKey(r.d) !== day) continue;
+      if ((Number(r.sc) || 0) >= VQ_PASS) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function vqDoneToday(ban, name) {
+  var r = vqRec(ban, name, dbDay());
+  if (r && Number(r.sc) >= VQ_PASS) return true;
+  return vqSheetDone(ban, name);
+}
+/* 오늘의 할 일 3번째 줄 */
+function vqHomeRow(ban, name) {
+  var v = null; try { v = vqToday(ban, name); } catch (e) {}
+  if (!v) return '';
+  var done = false; try { done = vqDoneToday(ban, name); } catch (e) {}
+  var rec = null; try { rec = vqRec(ban, name, dbDay()); } catch (e) {}
+  var sc = rec ? (Number(rec.sc) || 0) : 0;
+  var no = vqIdxForDay(dbDay()) + 1;
+  return _shRow(done ? '✅' : '🎬',
+    '<b>🎬 오늘의 영어 영상 & 독후퀴즈</b><span>ORT ' + esc(v.t.replace(/^ORT\s*/, '')) + ' (' + no + '/' + VQ_VIDEOS.length + ') — '
+      + (done ? ('오늘 통과! ' + sc + '점 🎉') : ('영상 보고 퀴즈 5문항 · ' + VQ_NEED + '문항 이상 맞히면 완료'))
+      + '</span>',
+    done ? '🔁 다시 보기' : '보러 가기 →', 'openVideoQuiz()', '', 0);
+}
+var VQ_ST = { sel: {}, submitted: false, score: null, v: null };
+function openVideoQuiz() {
+  var c = S.cred || {};
+  if (!c.ban || c.ban === '선생님') { alert('학생으로 로그인했을 때 볼 수 있어요.'); return; }
+  VQ_ST = { sel: {}, submitted: false, score: null, v: vqToday(c.ban, c.name) };
+  drawVideoQuiz();
+}
+function vqQuizHtml() {
+  var v = VQ_ST.v; if (!v) return '';
+  var h = '';
+  (v.qs || []).forEach(function (q, qi) {
+    h += '<div class="card" style="margin:10px 0;padding:12px 14px">'
+      + '<div style="font-weight:800;font-size:14px;margin-bottom:8px">Q' + (qi + 1) + '. ' + esc(q.q) + '</div>';
+    (q.o || []).forEach(function (o, oi) {
+      var sel = (VQ_ST.sel[qi] === oi);
+      h += '<button type="button" class="opt vqopt' + (sel ? ' pick' : '') + '" data-q="' + qi + '" data-o="' + oi + '"'
+        + ' style="display:block;width:100%;text-align:left;margin:5px 0;' + (sel ? 'outline:3px solid #0ea5e9;font-weight:800;' : '') + '">'
+        + '<b style="color:#0ea5e9;margin-right:6px">' + '①②③④'.charAt(oi) + '</b>' + esc(o) + '</button>';
+    });
+    h += '</div>';
+  });
+  h += '<button class="btn" id="vq_submit" style="margin-top:6px">✅ 채점하기</button>'
+    + '<div class="sub" style="text-align:center;margin:8px 0 2px">5문제 중 ' + VQ_NEED + '문제 이상 맞히면 통과 (' + VQ_PASS + '점 이상) · 틀려도 다시 풀 수 있어요</div>';
+  return h;
+}
+function vqBind() {
+  [].forEach.call(app.querySelectorAll('.vqopt'), function (b) {
+    b.onclick = function () {
+      var qi = +this.dataset.q, oi = +this.dataset.o;
+      VQ_ST.sel[qi] = oi;
+      [].forEach.call(app.querySelectorAll('.vqopt[data-q="' + qi + '"]'), function (x) { x.classList.remove('pick'); x.style.outline = ''; x.style.fontWeight = ''; });
+      this.classList.add('pick'); this.style.outline = '3px solid #0ea5e9'; this.style.fontWeight = '800';
+    };
+  });
+  var s = $('#vq_submit'); if (s) s.onclick = vqSubmit;
+}
+function drawVideoQuiz() {
+  var v = VQ_ST.v; if (!v) { alert('오늘 볼 영상이 없어요.'); return; }
+  var i = vqIdxForDay(dbDay());
+  app.innerHTML = topBar('🎬 오늘의 영어 영상 & 독후퀴즈')
+    + '<div class="sub">' + (i + 1) + ' / ' + VQ_VIDEOS.length + ' · ' + esc(v.t) + ' (' + esc(v.k) + ')</div>'
+    + '<div style="position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:14px;overflow:hidden;margin:8px 0 4px">'
+    + '<iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&modestbranding=1&playsinline=1" title="Top Edu ORT video"'
+    + ' style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
+    + '<div class="sub">영상을 끝까지 본 뒤 아래 5문제를 풀어 보세요. ' + VQ_NEED + '문항 이상 맞히면 오늘 완료!</div>'
+    + '<div id="vq_quiz">' + vqQuizHtml() + '</div>';
+  bindBack(showHome);
+  vqBind();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function vqSubmit() {
+  var v = VQ_ST.v; if (!v) return;
+  var qs = v.qs || [], c = S.cred || {}, answered = 0, correct = 0;
+  qs.forEach(function (q, i2) { if (VQ_ST.sel[i2] !== undefined) answered++; if (VQ_ST.sel[i2] === q.a) correct++; });
+  if (answered < qs.length) { alert('아직 안 고른 문제가 있어요. ' + qs.length + '문제를 모두 골라 주세요.'); return; }
+  var score = Math.round(correct / qs.length * 100);
+  var pass = score >= VQ_PASS && correct >= VQ_NEED;
+  VQ_ST.score = score; VQ_ST.submitted = true;
+  if (pass) {
+    try { vqMark(c.ban, c.name, dbDay(), v, score); } catch (e) {}
+    try { dbSaveAsync(c.ban, c.name, '🎬 영상독후퀴즈 ' + v.t + ' (' + dbDay() + ')', '테스트', score); } catch (e) {}
+    try { playCorrectSound(); } catch (e) {}
+  }
+  var h = '<div class="card" style="margin:10px 0;padding:14px;text-align:center;' + (pass ? 'border:2px solid #10b981;background:#ecfdf5' : 'border:2px solid #f59e0b;background:#fffbeb') + '">'
+    + '<div style="font-size:22px;font-weight:900;color:' + (pass ? '#047857' : '#b45309') + '">' + score + '점 · ' + correct + ' / ' + qs.length + '</div>'
+    + '<div style="font-weight:800;margin-top:4px;color:' + (pass ? '#047857' : '#b45309') + '">' + (pass ? '🎉 통과! 오늘의 할 일 완료!' : ('아쉬워요 — ' + VQ_NEED + '문항 이상 맞혀야 완료예요. 다시 풀어 봐요!')) + '</div></div>';
+  qs.forEach(function (q, i2) {
+    var my = VQ_ST.sel[i2], ok = (my === q.a);
+    h += '<div class="card" style="margin:8px 0;padding:11px 13px;' + (ok ? 'border:1.5px solid #a7f3d0' : 'border:1.5px solid #fecaca') + '">'
+      + '<div style="font-weight:800;font-size:13.5px">' + (ok ? '✔' : '✘') + ' Q' + (i2 + 1) + '. ' + esc(q.q) + '</div>'
+      + '<div style="font-size:12.5px;margin-top:4px;color:#334155">정답: <b>' + esc((q.o || [])[q.a]) + '</b>'
+      + (ok ? '' : (' · 내 답: <s>' + esc((q.o || [])[my]) + '</s>')) + '</div>'
+      + (q.w ? '<div style="font-size:12px;color:#64748b;margin-top:3px">' + esc(q.w) + '</div>' : '')
+      + '</div>';
+  });
+  h += pass
+    ? '<button class="btn" id="vq_home">🏠 홈으로 (오늘 완료!)</button>'
+    : '<button class="btn" id="vq_retry">🔄 다시 풀기</button><button class="linkbtn" id="vq_home">홈으로</button>';
+  var box = $('#vq_quiz'); if (box) box.innerHTML = h;
+  var hb = $('#vq_home'); if (hb) hb.onclick = showHome;
+  var rb = $('#vq_retry'); if (rb) rb.onclick = function () {
+    VQ_ST.sel = {}; VQ_ST.submitted = false; VQ_ST.score = null;
+    var bx = $('#vq_quiz'); if (bx) { bx.innerHTML = vqQuizHtml(); vqBind(); try { window.scrollTo(0, bx.offsetTop - 60); } catch (e) {} }
+  };
+  try { window.scrollTo(0, box ? (box.offsetTop - 60) : 0); } catch (e) {}
+}
+/* 초5(하린·해솔) — 학원 영어 수업 없음. 매일 집 할 일만: ① 초6 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈 + 에듀키즈 */
 function v220TodoElem5(me, today) {
   var ban = '초5', name = me.name || '';
   var plan = null; try { plan = dailyPlan(me); } catch (e) {}
   var h = '<div class="sh-sec" id="sh_home_todo">' + v220TodoHead('매일');
+  /* v223: 3개 할 일 순서 = ① 초6 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈 */
+  var _planRow = '', _g6Row = '', _vqRow = '';
   if (plan && plan.days && plan.days.length) {
     var dn = plan.days.map(dayShort).join(' + ');
-    h += _shRow(plan.done ? '✅' : '📒',
+    _planRow += _shRow(plan.done ? '✅' : '📒',
       '<b>능률VOCA 초등필수 ' + esc(dn) + ' (2 Day)</b><span>'
         + (plan.done ? '오늘 몫 끝! 🎉' : ('남은 ' + plan.remainCount + '단어 — 카드 → 뜻고르기 → 짝맞추기 → 테스트'))
         + '</span>',
       plan.done ? '🔁 복습하기' : '🚀 시작하기', 'v220DailyQuest()', '', 0);
   } else {
-    h += _shRow('📒', '<b>능률VOCA 초등필수 2 Day</b><span>오늘의 학습 세트를 찾는 중…</span>', '🚀 시작하기', 'v220DailyQuest()', '', 0);
+    _planRow += _shRow('📒', '<b>능률VOCA 초등필수 2 Day</b><span>오늘의 학습 세트를 찾는 중…</span>', '🚀 시작하기', 'v220DailyQuest()', '', 0);
   }
-  h += v220IrregRow(ban, name);
-  var g6 = v220G6Today(ban, name);
+  /* v223: 불규칙 3단변화는 '단어 · 본문 책 목록'에서만 — 오늘의 할 일 3번째 칸은 영상 & 독후퀴즈 */
+  var g6 = v220G6Today('초5', name);
   if (g6) {
     var g6ok = false; try { g6ok = isSetCompleteByName(ban, name, g6.name); } catch (e) {}
-    h += _shRow(g6ok ? '✅' : '🎒',
+    _g6Row += _shRow(g6ok ? '✅' : '🎒',
       '<b>초6 예습 · ' + esc(g6.lbl) + ' 단어</b><span>2022 개정 천재(함) 6학년 — '
         + (g6ok ? '오늘 과 끝! 🎉' : '단어와 예문 미리 보기 (내년 6학년 예습)') + '</span>',
       g6ok ? '🔁 복습' : '단어장 →', "hpOpenWord('" + v220Jsq(g6.name) + "')", '', 0);
   }
+  _vqRow = vqHomeRow('초5', name);
+  h += _g6Row + _planRow + _vqRow;
   h += _shRow('🎒', '<b>에듀키즈 · 초등 전용 앱</b><span>캐츠 스튜디오 · Hand in Hand 영상 · 15분 보상 플래너</span>', '열기 →', "location.href='edukids.html'", '', 0);
   h += '<div class="sh-note2">매일 30~40분 · 학원 영어 수업 없이 집에서만 하는 숙제예요.</div></div>';
   return h;
@@ -14210,7 +14450,8 @@ function v220HomeTodoStatus(me) {
       var p = null; try { p = dailyPlan(me); } catch (e) {}
       add(!!(p && p.done));
       var ir = null; try { ir = irregToday(ban, name); } catch (e) {}
-      var ird = false; try { ird = !!(ir && (ir.allDone || isSetCompleteByName(ban, name, ir.it.name))); } catch (e) {}
+      /* v223: 불규칙 3단변화 대신 🎬 영상 & 독후퀴즈(80점 이상)를 3번째 할 일로 센다 */
+      var ird = false; try { ird = vqDoneToday(ban, name); } catch (e) {}
       add(ird);
       var g6 = v220G6Today(ban, name), g6d = false; try { g6d = !!(g6 && isSetCompleteByName(ban, name, g6.name)); } catch (e) {}
       add(g6d);
