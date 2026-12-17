@@ -7388,6 +7388,8 @@ function bsBookInfo(name){
   if ((m = core.match(/^(주니어\s*)?능률VOCA\s+(.+?)\s+Day\s+(\d+)/))) return { g: 'book', book: (m[1] ? '주니어 능률VOCA ' : '능률VOCA ') + m[2], item: 'Day ' + bsPad(m[3]), ord: parseInt(m[3], 10) };
   if ((m = core.match(/^Hand in Hand \d+ - Unit (\d+)/))) return { g: 'book', book: 'Hand in Hand 5', item: 'Unit ' + bsPad(m[1]), ord: parseInt(m[1], 10) };
   if ((m = core.match(/^ORT (\d)권/))) return { g: 'book', book: 'ORT ' + m[1] + '권', item: '핵심 어휘', ord: 0 };
+  /* v222: 초5 천재(함) 11~12과(지난 11월 특훈분)는 단어책 목록이 아니라 '지난 자료' 폴더로 접어 둔다 — 초6 예습(2022)은 그대로 */
+  if ((m = raw.match(/^\[초5\]\s*천재\(함\)\s*(\d+)과/))) return { g: 'past', book: '📁 지난 시험 · 기타 자료', item: '초5 천재(함) ' + bsPad(m[1]) + '과', ord: 0 };
   if ((m = raw.match(/^\[(초[56])\]\s*천재\(함\)(\s*2022)?\s*(\d+)과/))) return { g: 'book', book: m[1] + ' 천재(함)' + (m[2] ? ' 2022' : ''), item: m[3] + '과', ord: parseInt(m[3], 10) };
   return { g: 'past', book: '📁 지난 시험 · 기타 자료', item: raw, ord: 0 };
 }
@@ -7682,8 +7684,10 @@ function showHome(){
     try { html += drawHallOfFameBanner(); } catch (e4) {}
     html += '</div>';
   }
-  /* ③ 단어 · 본문 책 목록 — 책 제목 카드만 보이고 누르면 펼쳐진다 */
-  html += homeSecLabel('③', '단어 · 본문 책 목록');
+  /* ③ 단어 · 본문 책 목록 — 책 제목 카드만 보이고 누르면 펼쳐진다
+     v222: 초5는 학원 자기주도(②) 카드가 없으니 책 목록이 ② — 자기주도가 있는 다른 반은 ① ② ③ 그대로 */
+  var _homeBookNo = _ssBlock ? '③' : '②';
+  html += homeSecLabel(_homeBookNo, '단어 · 본문 책 목록');
   try { html += bookShelfHtml(me); } catch (e5) { html += _setsHtml; }
   /* 맨 아래 접기 — 쪽지 보내기 · 화상수업 · 다른 도구 */
   html += '<details class="home-more"><summary>📚 쪽지 보내기 · 화상수업 · 다른 도구</summary><div class="home-more-in">' + _extra + '</div></details>';
@@ -12959,7 +12963,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v221';
+var TOPEDU_APP_VERSION = 'v222';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
