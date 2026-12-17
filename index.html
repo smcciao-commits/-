@@ -12963,7 +12963,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v223';
+var TOPEDU_APP_VERSION = 'v224';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -14233,6 +14233,22 @@ function vqHomeRow(ban, name) {
     done ? '🔁 다시 보기' : '보러 가기 →', 'openVideoQuiz()', '', 0);
 }
 var VQ_ST = { sel: {}, submitted: false, score: null, v: null };
+/* index.html 은 <meta name="referrer" content="no-referrer"> 라서 유튜브 임베드가 '오류 153'으로 재생을 거부한다.
+   인강관(bbaba)과 같은 방식으로 영상 화면에 있는 동안만 origin 으로 바꾸고, 나가면 되돌려 놓는다. */
+var VQ_REF_META = '';
+function vqRefOn() {
+  try {
+    var m = document.querySelector('meta[name="referrer"]');
+    if (m) { if (VQ_REF_META === '') VQ_REF_META = m.getAttribute('content') || 'no-referrer'; m.setAttribute('content', 'origin'); }
+  } catch (e) {}
+}
+function vqRefOff() {
+  try {
+    var m = document.querySelector('meta[name="referrer"]');
+    if (m && VQ_REF_META) m.setAttribute('content', VQ_REF_META);
+  } catch (e) {}
+}
+function vqExit() { vqRefOff(); showHome(); }
 function openVideoQuiz() {
   var c = S.cred || {};
   if (!c.ban || c.ban === '선생님') { alert('학생으로 로그인했을 때 볼 수 있어요.'); return; }
@@ -14274,11 +14290,12 @@ function drawVideoQuiz() {
   app.innerHTML = topBar('🎬 오늘의 영어 영상 & 독후퀴즈')
     + '<div class="sub">' + (i + 1) + ' / ' + VQ_VIDEOS.length + ' · ' + esc(v.t) + ' (' + esc(v.k) + ')</div>'
     + '<div style="position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:14px;overflow:hidden;margin:8px 0 4px">'
-    + '<iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&modestbranding=1&playsinline=1" title="Top Edu ORT video"'
+    + '<iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&modestbranding=1&playsinline=1" title="Top Edu ORT video" referrerpolicy="origin"'
     + ' style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
     + '<div class="sub">영상을 끝까지 본 뒤 아래 5문제를 풀어 보세요. ' + VQ_NEED + '문항 이상 맞히면 오늘 완료!</div>'
     + '<div id="vq_quiz">' + vqQuizHtml() + '</div>';
-  bindBack(showHome);
+  bindBack(vqExit);
+  vqRefOn();
   vqBind();
   try { window.scrollTo(0, 0); } catch (e) {}
 }
@@ -14311,7 +14328,7 @@ function vqSubmit() {
     ? '<button class="btn" id="vq_home">🏠 홈으로 (오늘 완료!)</button>'
     : '<button class="btn" id="vq_retry">🔄 다시 풀기</button><button class="linkbtn" id="vq_home">홈으로</button>';
   var box = $('#vq_quiz'); if (box) box.innerHTML = h;
-  var hb = $('#vq_home'); if (hb) hb.onclick = showHome;
+  var hb = $('#vq_home'); if (hb) hb.onclick = vqExit;
   var rb = $('#vq_retry'); if (rb) rb.onclick = function () {
     VQ_ST.sel = {}; VQ_ST.submitted = false; VQ_ST.score = null;
     var bx = $('#vq_quiz'); if (bx) { bx.innerHTML = vqQuizHtml(); vqBind(); try { window.scrollTo(0, bx.offsetTop - 60); } catch (e) {} }
