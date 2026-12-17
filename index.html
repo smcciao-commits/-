@@ -7482,7 +7482,7 @@ function bookShelfHtml(me){
   /* ③ 지난 시험 · 기타 자료 (삭제 없이 접어 보관) */
   if (pastItems.length) {
     hh += '<details class="bs-book"><summary><span class="bs-t">📁 지난 시험 · 기타 자료</span><span class="bs-c">' + pastItems.length + '개</span></summary><div class="bs-in bs-grid">';
-    pastItems.forEach(function (it) { hh += bsItemBtn(it, (it.s.type === '문제' ? '📝' : '📎'), it.s.name); });
+    pastItems.forEach(function (it) { hh += bsItemBtn(it, (it.s.type === '문제' ? '📝' : '📎'), (it.b && it.b.item) ? it.b.item : it.s.name); });
     hh += '</div></details>';
   }
   hh += '</div>';
@@ -12963,7 +12963,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v224';
+var TOPEDU_APP_VERSION = 'v225';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
