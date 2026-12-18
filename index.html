@@ -12965,7 +12965,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v226';
+var TOPEDU_APP_VERSION = 'v226.1';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -14524,9 +14524,9 @@ function v220HeroState(me) {
   var ban = me.ban, name = me.name || '';
   try {
     if (homeSsDay(ban)) {
-      var sst = 'none';
-      try { sst = ssTodayState(ban, name).st || 'none'; } catch (e) {}
-      return { ssDay: true, ss: sst };
+      var sst = 'none', spg = 0;
+      try { var _so = ssTodayState(ban, name) || {}; sst = _so.st || 'none'; spg = Number(_so.pg) || 0; } catch (e) {}
+      return { ssDay: true, ss: sst, pg: spg };
     }
   } catch (e) { return null; }
   var ts = null;
@@ -14920,7 +14920,7 @@ function drawStreakHero(me){
     if (vDone) pct = 100;
     else if (vh.ssDay) {
       var _spg = 0;
-      if (vh.ss === 'ing') { try { var _sn0 = ssSnapGet(me.ban, me.name); _spg = _sn0 ? ssSnapPct(_sn0) : 0; } catch (e) {} }
+      _spg = Number(vh.pg) || 0;
       pct = Math.max(0, Math.min(95, Math.round(_spg)));
     } else {
       pct = vh.total ? Math.max(0, Math.min(95, Math.round((vh.done || 0) / vh.total * 100))) : 0;
