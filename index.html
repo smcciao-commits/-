@@ -3080,6 +3080,8 @@ function dbRestoreStudent(ban,name,force){
       if (rows && rows.length) {
         TOPEDU_MY_ROWS = rows.slice(-1500);
         localStorage.setItem('topedu_myrows_v221', JSON.stringify(TOPEDU_MY_ROWS));
+        /* v226: 시트 행을 처음 받았을 때 명예의 전당 '내 완료 N일'이 0일로 남던 문제 — 바로 다시 그린다 */
+        try { hofRepaint(); } catch(e2){}
       }
     } catch(e){}
     var sheetMap = {};
@@ -12963,7 +12965,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v225';
+var TOPEDU_APP_VERSION = 'v226';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -14077,9 +14079,14 @@ function v220IrregRow(ban, name) {
   var ir = null; try { ir = irregToday(ban, name); } catch (e) {}
   if (!ir || !ir.it) return '';
   var done = false; try { done = !!(ir.allDone || isSetCompleteByName(ban, name, ir.it.name)); } catch (e) {}
+  /* v226: 테스트를 통과했는데 카드만 안 해서 미완료로 보이던 일(서호준 12/18) — 남은 단계를 그대로 알려 준다 */
+  var miss = [];
+  if (!done) { try { miss = wordSetMissingModes(ban, name, ir.it.name); } catch (e2) { miss = []; } }
+  var sub = done ? '오늘 Day 끝! 🎉'
+    : (miss.length ? ('남은 단계: ' + miss.join(' · ') + ' → 끝내면 완료!') : ('미리 외우고 테스트 ' + wordPassMin() + '점 이상이면 완료'));
   return _shRow(done ? '✅' : '🔥',
     '<b>불규칙 3단변화 Day ' + ('0' + ir.it.day).slice(-2) + (ir.allDone ? ' · 마지막 복습' : '') + ' (1 Day)</b><span>'
-      + ir.it.count + '동사 · 원형-과거-과거분사 — ' + (done ? '오늘 Day 끝! 🎉' : '미리 외우고 테스트 ' + wordPassMin() + '점 이상이면 완료') + '</span>',
+      + ir.it.count + '동사 · 원형-과거-과거분사 — ' + sub + '</span>',
     done ? '🔁 복습' : '시작 →', "hpOpenWord('" + v220Jsq(ir.it.name) + "')", '', 0);
 }
 /* ============ v223: 🎬 초5 오늘의 영어 영상 & 독후퀴즈 (ORT Stage 4·5 일차 순환) ============
@@ -14383,7 +14390,7 @@ function v220TodoElem6(me, today) {
     var allOk = done >= days.length;
     h += _shRow(allOk ? '✅' : '📒',
       '<b>다음 자기주도 시험 볼 단어 · 능률VOCA 초등필수 Day ' + ('0' + d0).slice(-2) + '~' + ('0' + d1).slice(-2) + ' (' + days.length + ' Day)</b>'
-        + '<span>미리 외우기 ' + done + ' / ' + days.length + ' Day — 카드 → 뜻고르기 → 짝맞추기 → 테스트 ' + wordPassMin() + '점 이상</span>',
+        + '<span>미리 외우기 ' + done + ' / ' + days.length + ' Day — ' + (allOk ? '모두 완료! 🎉' : ('Day ' + ('0' + (Number(firstOpen.day) || 0)).slice(-2) + ' 남은 단계: ' + ((function () { try { var mm = wordSetMissingModes(ban, name, firstOpen.name); return mm.length ? mm.join(' · ') : ('카드 → 뜻고르기 → 짝맞추기 → 예문빈칸 → 테스트 ' + wordPassMin() + '점 이상'); } catch (e0) { return '카드 → 뜻고르기 → 짝맞추기 → 예문빈칸 → 테스트 ' + wordPassMin() + '점 이상'; } })()))) + '</span>',
       allOk ? '🔁 다시' : '단어장 →', "hpOpenWord('" + v220Jsq(firstOpen.name) + "')", '', 0);
     h += v220DayChips(ban, name, days);
   } else {
@@ -14507,6 +14514,121 @@ function v220HomeTodoStatus(me) {
   return { total: total, done: done };
 }
 /* 집에 있는 날 접힌 자기주도 카드 — 다음 학원 수업일에 열린다는 안내만 */
+/* ============ v226: 5개 반 '오늘 완료' 기준 통일 ============
+   v220에서 5개 반은 학원 오는 날 '자기주도 1시간', 집에 있는 날 '오늘의 할 일'이 오늘 몫이다.
+   그런데 부엉이 카드(오늘 1일차)는 예전 '2 Day' 기준(dailyPlan)으로 완료·진행 바를 그려,
+   오늘 몫을 다 해도 '아직 시작 전·2 Day면 끝나'로 보이고 진행 바가 100%까지 차지 않았다(12/18 서호준).
+   여기서 오늘 상태를 한 곳으로 모으고, 스트릭(연속일)·일일완료 기록도 같은 기준으로 맞춘다. */
+function v220HeroState(me) {
+  if (!me || !homeV220(me.ban)) return null;
+  var ban = me.ban, name = me.name || '';
+  try {
+    if (homeSsDay(ban)) {
+      var sst = 'none';
+      try { sst = ssTodayState(ban, name).st || 'none'; } catch (e) {}
+      return { ssDay: true, ss: sst };
+    }
+  } catch (e) { return null; }
+  var ts = null;
+  try { ts = v220HomeTodoStatus({ ban: ban, name: name }); } catch (e) { ts = null; }
+  return { ssDay: false, done: ts ? (Number(ts.done) || 0) : 0, total: ts ? (Number(ts.total) || 0) : 0 };
+}
+/* 오늘 v220 몫이 끝났는지 (집: 오늘의 할 일 전부, 학원: 자기주도 완주) */
+function v220GoalDone(ban, name) {
+  if (!homeV220(ban) || !name) return false;
+  if (homeSsDay(ban)) { try { return ssTodayState(ban, name).st === 'done'; } catch (e) { return false; } }
+  try { var st = v220HomeTodoStatus({ ban: ban, name: name }); return !!(st && st.total > 0 && st.done >= st.total); } catch (e) { return false; }
+}
+/* 자기주도 완주 → 오늘 스트릭(연속일)도 완료로 (자기주도완주 행은 ssFinish 가 이미 저장) */
+function v220MarkSsGoal(ban, name) {
+  if (!ban || !name || !homeV220(ban)) return;
+  try {
+    var t = tdKey(), db = getStreakDB(ban, name);
+    var d = db.days[t] || { acts: 0 };
+    if (d.done) return;
+    d.done = 1; d.doneAt = Date.now(); d.ssDone = 1;
+    db.days[t] = d; db.lastDone = t;
+    var cs = computeStreak(db.days);
+    if (cs.cur > (db.best || 0)) db.best = cs.cur;
+    saveStreakDB(ban, name, db);
+    try { pushStreakBoard(ban, name, true, cs.cur); } catch (e) {}
+    try { syncSwState(ban, name); } catch (e) {}
+  } catch (e) {}
+}
+/* 오늘 실제로 무언가 끝낸 기록이 있는지 — 어제 이미 끝낸 세트를 다시 본 것만으로 오늘 완료를 찍지 않기 위해 */
+function v220TouchedToday(ban, name) {
+  var t = tdKey();
+  try {
+    if (ban === '풍덕초6' || ban === '예비고1') {
+      var ds = v220NextSsDays(ban);
+      for (var i = 0; i < ds.length; i++) if (dayDoneAt(ban, name, ds[i].name) === t) return true;
+      if (ban === '풍덕초6') {
+        var ir = null; try { ir = irregToday(ban, name); } catch (e) {}
+        if (ir && ir.it && dayDoneAt(ban, name, ir.it.name) === t) return true;
+      } else {
+        try { var rp = rpTodaySet(ban, t); if (rp && rpTestedOn(ban, name, rp.name, t)) return true; } catch (e) {}
+        try { var hl = hwListenToday(ban, t); if (hl && hwListenDone(hl.id, name)) return true; } catch (e) {}
+      }
+      return false;
+    }
+    if (ban === '초5') {
+      var p = null; try { p = dailyPlan({ ban: ban, name: name }); } catch (e) {}
+      if (p && p.done) return true;
+      try { if (vqDoneToday(ban, name)) return true; } catch (e) {}
+      try { var g6 = v220G6Today(ban, name); if (g6 && dayDoneAt(ban, name, g6.name) === t) return true; } catch (e) {}
+      return false;
+    }
+    if (ban === '수지중1' || ban === '수지중2') {
+      try { if (hwDone(ban, name, t, 'gram') || hwDone(ban, name, t, 'read')) return true; } catch (e) {}
+      var tt = null; try { tt = hwSsTarget(ban); } catch (e) {}
+      if (tt) {
+        if (tt.wordSet && dayDoneAt(ban, name, tt.wordSet) === t) return true;
+        if (tt.defSet && dayDoneAt(ban, name, tt.defSet) === t) return true;
+      }
+      return false;
+    }
+  } catch (e) {}
+  return false;
+}
+/* 집에 있는 날 — 오늘의 할 일을 다 했고 오늘 실제로 끝낸 기록이 있으면 스트릭·일일완료를 오늘로 찍는다 */
+function v220ReconcileToday(ban, name) {
+  try {
+    if (!homeV220(ban) || !name) return;
+    if (homeSsDay(ban)) return;
+    var t = tdKey(), db = getStreakDB(ban, name);
+    if (db.days && db.days[t] && db.days[t].done) return;
+    var st = v220HomeTodoStatus({ ban: ban, name: name });
+    if (!st || !st.total || st.done < st.total) return;
+    if (!v220TouchedToday(ban, name)) return;
+    var d = db.days[t] || { acts: 0 };
+    d.done = 1; d.doneAt = Date.now();
+    db.days[t] = d; db.lastDone = t;
+    var cs = computeStreak(db.days);
+    if (cs.cur > (db.best || 0)) db.best = cs.cur;
+    saveStreakDB(ban, name, db);
+    try { onDailyGoalComplete(ban, name, cs.cur, ''); } catch (e) {}
+  } catch (e) {}
+}
+/* 단어 세트에서 아직 안 한 필수 단계 (카드·뜻고르기·짝맞추기·예문빈칸·테스트 80점) — '다 했는데 왜 완료가 아니지?' 안내용 */
+function wordSetMissingModes(ban, name, setName) {
+  var out = [];
+  try {
+    var sData = (typeof ALL_WORD_SETS !== 'undefined') ? ALL_WORD_SETS[setName] : null;
+    var db = getStudentProgressDB(ban, name);
+    var p = (db && db[setName]) || {};
+    var m = p.modes || {};
+    var wList = sData ? (Array.isArray(sData) ? sData : (sData.words || [])) : [];
+    var hasCloze = false;
+    for (var i = 0; i < wList.length; i++) { if (clozeOf(wList[i])) { hasCloze = true; break; } }
+    if (m['카드'] === undefined) out.push('카드');
+    if (m['뜻고르기'] === undefined) out.push('뜻고르기');
+    if (m['짝맞추기'] === undefined) out.push('짝맞추기');
+    if (hasCloze && m['예문빈칸'] === undefined) out.push('예문빈칸');
+    var tsc = (p.test !== null && p.test !== undefined) ? p.test : (m['테스트'] !== undefined ? m['테스트'] : null);
+    if (!wordScorePass(tsc)) out.push((tsc === null || tsc === undefined) ? '테스트' : ('테스트 재시험(현재 ' + tsc + '점)'));
+  } catch (e) {}
+  return out;
+}
 function homeSsLockedCard(ban) {
   var nc = '';
   try { var cfg = hpGet(ban); if (cfg) nc = hpNextClass(cfg, hpToday()); } catch (e) {}
@@ -14552,9 +14674,14 @@ function homeTaskPanel(me) {
     var _ssDayV = false;
     try { _ssDayV = homeSsDay(ban); } catch (e) { _ssDayV = false; }
     if (_ssDayV) {
-      h += '<div class="sh-sec" id="sh_ssday_note">'
+      /* v226: 안 눌리던 카드 — 누르면 아래 ⏱️ 자기주도 1시간 카드로 이동(없으면 바로 시작), 버튼처럼 보이게 */
+      h += '<div class="sh-sec" id="sh_ssday_note" role="button" tabindex="0" onclick="ssJumpFromNote()" onkeydown="if(event.keyCode===13||event.keyCode===32){event.preventDefault();ssJumpFromNote();}" style="cursor:pointer;border:1.5px solid #14b8a6;box-shadow:0 3px 10px rgba(13,148,136,.14);-webkit-tap-highlight-color:transparent">'
         + '<div class="sh-sec-h"><span class="sh-sec-t">🏫 오늘은 학원 자기주도 날</span><span class="sh-pill">학원에서 1시간</span></div>'
         + '<div class="sh-planline">오늘은 <b>학원 자기주도 날</b>! 학원 가서 <b>⏱️ 자기주도 1시간</b>만 들어가세요.</div>'
+        + '<div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px">'
+        + '<span style="font-size:12px;font-weight:800;color:#0f766e;line-height:1.4">눌러서 아래 <b>⏱️ 자기주도 1시간 모드</b>로 이동</span>'
+        + '<span style="flex:0 0 auto;background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:900;white-space:nowrap">▶ 시작 →</span>'
+        + '</div>'
         + '</div>';
     } else {
       try { h += v220HomeTodo(me, today) || ''; } catch (e) {}
@@ -14680,6 +14807,8 @@ function homeTaskPanel(me) {
 
 function drawStreakHero(me){
   if(!me) return '';
+  /* v226: 5개 반 — 집에 있는 날 오늘의 할 일을 다 했으면 스트릭·일일완료를 오늘로 찍고 시작 */
+  try { v220ReconcileToday(me.ban, me.name); } catch (e) {}
   var info = getStreakInfo(me.ban, me.name);
   var now = new Date();
   var hh = now.getHours();
@@ -14738,24 +14867,65 @@ function drawStreakHero(me){
     tag = '🚨 자기주도 안내'; btn = '📘 지금 바로 오늘의 학습';
   }
 
+  /* v226: 5개 반 — 오늘 카드의 주인은 '🏠 오늘의 할 일'(집) / '⏱️ 자기주도 1시간'(학원).
+     예전 '2 Day' 기준은 v220 오늘 몫과 무관해, 다 해도 '아직 시작 전·2 Day면 끝나'로 보이고
+     진행 바가 100%까지 차지 않던 문제를 고친다(학원 자기주도 날은 자기주도 진행률로 채운다). */
+  var vh = null;
+  try { vh = v220HeroState(me); } catch (e) { vh = null; }
+  var vDone = false, vSsDone = false;
+  if (vh) {
+    if (vh.ssDay) {
+      vSsDone = (vh.ss === 'done');
+      if (vSsDone) {
+        vDone = true;
+        if (owl !== 'scary') { cls = 's-done'; mood = '🥳'; tag = '오늘 완료'; msg = '오늘 <b>자기주도 1시간</b> 완주! 오늘 목표 끝! 🎉'; }
+      } else if (vh.ss === 'ing') {
+        if (owl !== 'scary') { cls = 's-calm'; tag = '⏱️ 진행 중'; msg = '<b>자기주도 1시간</b> 진행 중 — 아래 <b>② 자기주도 1시간 모드</b>에서 이어서 끝내면 오늘 완료!'; }
+      } else {
+        if (owl !== 'scary') { cls = 's-calm'; tag = '아직 시작 전'; msg = '오늘은 학원에서 <b>자기주도 1시간</b>만 하면 끝! 아래 <b>② 자기주도 1시간 모드</b>에서 시작해.'; }
+      }
+    } else {
+      var _vd = vh.done || 0, _vt = vh.total || 0;
+      if (_vt > 0 && _vd >= _vt) {
+        vDone = true;
+        if (owl !== 'scary') { cls = 's-done'; mood = '🥳'; tag = '오늘 완료'; msg = '오늘의 할 일 <b>' + _vt + '개 모두 끝!</b> 🎉 내일도 이 흐름 그대로 가자!'; }
+      } else if (_vd > 0) {
+        if (owl !== 'scary') { cls = 's-calm'; tag = '오늘의 할 일 ' + _vd + ' / ' + _vt; msg = '오늘의 할 일 <b>' + _vd + ' / ' + _vt + '</b> 끝! 남은 ' + (_vt - _vd) + '개만 마저 하면 오늘 완료!'; }
+      } else {
+        if (owl !== 'scary') { cls = 's-calm'; tag = '아직 시작 전'; msg = '오늘의 할 일 <b>' + _vt + '개</b>, 30~40분이면 끝나! 아래에서 시작해.'; }
+      }
+    }
+  }
   /* v147: 이 카드의 주인은 '오늘의 학습(2 Day)' — 완료/진행을 카드 안에서 바로 보여 준다 */
   /* v220: 5개 반은 '🏠 오늘의 할 일'(집) / '🏫 학원 자기주도 날'(학원) 태그로 보여 준다 */
   var dayPlan = null;
   try { dayPlan = dailyPlan(me); } catch (e) {}
   var dayTag = '';
+  var dayTagDone = false;
   if (homeV220(me.ban)) {
     try {
-      if (homeSsDay(me.ban)) dayTag = '🏫 오늘은 학원 자기주도 날';
+      if (homeSsDay(me.ban)) { dayTag = vSsDone ? '✅ 오늘 자기주도 1시간 완료' : '🏫 오늘은 학원 자기주도 날'; dayTagDone = vSsDone; }
       else {
         var _v22st = v220HomeTodoStatus(me);
         dayTag = '🏠 오늘의 할 일' + (_v22st && _v22st.total ? (' ' + _v22st.done + ' / ' + _v22st.total) : '') + ' · 30~40분';
+        dayTagDone = vDone;
       }
     } catch (e22) { dayTag = '🏠 오늘의 할 일 · 30~40분'; }
-  } else if (dayPlan) dayTag = dayPlan.done
+  } else if (dayPlan) { dayTag = dayPlan.done
     ? ('✅ 오늘의 학습 완료 · ' + dayPlan.needDays + (dayPlan.exam ? '세트' : ' Day'))
-    : ('📘 오늘의 학습 ' + dayPlan.doneDays + ' / ' + dayPlan.needDays + (dayPlan.exam ? '세트' : ' Day'));
+    : ('📘 오늘의 학습 ' + dayPlan.doneDays + ' / ' + dayPlan.needDays + (dayPlan.exam ? '세트' : ' Day')); dayTagDone = !!dayPlan.done; }
 
   var pct = done ? 100 : Math.min(90, (info.acts || 0) * 20);
+  if (vh) {
+    if (vDone) pct = 100;
+    else if (vh.ssDay) {
+      var _spg = 0;
+      if (vh.ss === 'ing') { try { var _sn0 = ssSnapGet(me.ban, me.name); _spg = _sn0 ? ssSnapPct(_sn0) : 0; } catch (e) {} }
+      pct = Math.max(0, Math.min(95, Math.round(_spg)));
+    } else {
+      pct = vh.total ? Math.max(0, Math.min(95, Math.round((vh.done || 0) / vh.total * 100))) : 0;
+    }
+  }
   var bestLine = (info.best > info.streak && info.best > 0) ? ' · 최고 🔥' + info.best + '일' : '';
 
   /* v153: 부엉이 카드 한 장 = 오늘의 학습 + 집 숙제 + 스페셜 숙제 (중복 카드 제거) */
@@ -14769,7 +14939,7 @@ function drawStreakHero(me){
       '<div class="sh-row"><span class="sh-days">' + (streak > 0 ? ('🔥 ' + streak + '일 연속') : '🔥 오늘 1일차') + '</span><span class="sh-tag">' + tag + '</span>' +
         '<button type="button" class="sh-bell sm" id="streak_bell" title="매일 학습 알림 설정">🔔</button></div>' +
       '<div class="sh-msg">' + msg + bestLine + '</div>' +
-      (dayTag ? '<div style="margin-top:5px;display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid ' + (dayPlan.done ? '#10b981' : '#99f6e4') + ';background:' + (dayPlan.done ? '#ecfdf5' : '#f0fdfa') + ';color:' + (dayPlan.done ? '#047857' : '#0f766e') + '">' + dayTag + '</div>' : '') +
+      (dayTag ? '<div style="margin-top:5px;display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid ' + (dayTagDone ? '#10b981' : '#99f6e4') + ';background:' + (dayTagDone ? '#ecfdf5' : '#f0fdfa') + ';color:' + (dayTagDone ? '#047857' : '#0f766e') + '">' + dayTag + '</div>' : '') +
       '<div class="sh-bar"><i style="width:' + pct + '%"></i></div>' +
     '</div>' +
     taskPanel +
@@ -14859,12 +15029,33 @@ function owlState(me, info) {
   var ssDone = !!(snap && snap.done);
   if (student && !ssDone && (owlSsWarnNow(me.ban, now) || owlWarnNoteToday(me.name))) return 'scary';
   if (ssDone) return 'proud';
+  /* v226: 5개 반 — 학원 자기주도 날에는 자기주도 시간이 끝나기 전엔 울상 대신 '학원 가는 날' 표정 */
+  if (homeV220(me.ban)) {
+    try {
+      if (homeSsDay(me.ban)) {
+        var _rw = OWL_SS_WIN[me.ban], _afterWin = false;
+        if (_rw) { var _hm = now.getHours() * 60 + now.getMinutes(); _afterWin = _hm >= owlHM(_rw.to); }
+        if (!_afterWin) return 'happy';
+        return now.getHours() >= 18 ? 'angry' : 'sad';
+      }
+    } catch (e) {}
+  }
   if (info.todayDone || (student && owlPlanAllDone(me.ban))) return 'happy';
   return now.getHours() >= 18 ? 'angry' : 'sad';
 }
 function owlSay(st, me) {
   var started = false;
   try { var sn = owlSsSnapToday(me.name); started = !!(sn && !sn.done); } catch (e) {}
+  /* v226: 5개 반 학원 자기주도 날 — 아직 시작 전이면 울상 대신 학원날 안내 */
+  try {
+    if (st === 'happy' && me && me.ban && typeof homeV220 === 'function' && homeV220(me.ban) && homeSsDay(me.ban)) {
+      var _vst0 = ssTodayState(me.ban, me.name);
+      if (!_vst0 || _vst0.st !== 'done') {
+        var S2 = ['오늘은 학원 자기주도 날! 자기주도 1시간만 하면 끝! 🏫', '학원 가서 자기주도 1시간만 끝내고 오자! 🏫'];
+        return S2[new Date().getMinutes() % S2.length];
+      }
+    }
+  } catch (e) {}
   var L = {
     scary: started ? ['아직 안 끝났어… 끝까지 해!! 🔥', '도망가면 안 돼… 이어서 끝내!! 🔥']
                    : ['자기주도 시간이야… 아직 시작 안 했지? 🔥', '원장님이 지켜보고 있어… 지금 당장 시작해!! 🔥'],
@@ -17278,6 +17469,21 @@ function ssHomeCardRefresh() {
     if (b && !b.disabled) b.onclick = ssEntry;   /* v152: 오늘 완주 잠금 버튼에는 시작 연결 안 함 */
   } catch (e) {}
 }
+/* v226: '🏫 오늘은 학원 자기주도 날' 카드 클릭 — 아래 ⏱️ 자기주도 1시간 카드로 부드럽게 이동하고 강조.
+   카드가 없으면 바로 자기주도 시작(ssEntry). */
+function ssJumpFromNote() {
+  try {
+    var card = document.getElementById('ss_home_card');
+    if (!card) { ssEntry(); return; }
+    try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { card.scrollIntoView(); } catch (e2) {} }
+    try {
+      var oldB = card.style.boxShadow;
+      card.style.transition = 'box-shadow .25s ease';
+      card.style.boxShadow = '0 0 0 4px #5eead4, 0 10px 26px rgba(20,184,166,.55)';
+      setTimeout(function () { try { card.style.boxShadow = oldB; } catch (e) {} }, 1600);
+    } catch (e) {}
+  } catch (e) { try { ssEntry(); } catch (e2) {} }
+}
 function ssEntry() {
   try { unlockAudio(); } catch (e) {}
   var me = S.cred || {};
@@ -19072,6 +19278,8 @@ function ssFinish() {
   try { playFanfareSound(); } catch (e) {}
   /* v153: 자기주도 완주도 시트에 확실히 남긴다(응답 확인·재전송) — 성실왕 집계 */
   try { dbSaveReliable(SS.ban, SS.name, '자기주도 1시간', '자기주도완주', 100); } catch (e) {}
+  /* v226: 5개 반 — 자기주도 완주는 오늘 목표 완료이므로 스트릭(연속일)에도 오늘 완료로 */
+  try { v220MarkSsGoal(SS.ban, SS.name); } catch (e) {}
   /* v169: 2단계(문장배열)·3단계(문법·독해OX) 결과도 시트에 남긴다 — 날짜별·알림톡에 단어만 보이던 문제 수리
      · SS.s2.ok는 2단계를 마친 뒤 재진입·이어하기에서 0으로 돌아갈 수 있어 SS.stats.s2ok와 큰 값을 쓴다
      · 3단계 SS.stats.s3tot는 마지막 문제를 틀리면 실제 문항 수보다 작아서 전체 문항 수와 비교해 큰 값을 쓴다 */
