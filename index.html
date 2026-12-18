@@ -12965,7 +12965,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v226.1';
+var TOPEDU_APP_VERSION = 'v226.2';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -14873,6 +14873,7 @@ function drawStreakHero(me){
   var vh = null;
   try { vh = v220HeroState(me); } catch (e) { vh = null; }
   var vDone = false, vSsDone = false;
+  var _sd = !!done;   /* 오늘의 학습(일일완료) 등으로 이미 오늘 학습을 끝낸 기록이 있는지 */
   if (vh) {
     if (vh.ssDay) {
       vSsDone = (vh.ss === 'done');
@@ -14881,6 +14882,10 @@ function drawStreakHero(me){
         if (owl !== 'scary') { cls = 's-done'; mood = '🥳'; tag = '오늘 완료'; msg = '오늘 <b>자기주도 1시간</b> 완주! 오늘 목표 끝! 🎉'; }
       } else if (vh.ss === 'ing') {
         if (owl !== 'scary') { cls = 's-calm'; tag = '⏱️ 진행 중'; msg = '<b>자기주도 1시간</b> 진행 중 — 아래 <b>② 자기주도 1시간 모드</b>에서 이어서 끝내면 오늘 완료!'; }
+      } else if (_sd) {
+        /* 오늘의 학습(2 Day)을 먼저 끝낸 날 — 이미 오늘 학습은 완료, 진행 바도 100% */
+        vDone = true;
+        if (owl !== 'scary') { cls = 's-done'; mood = '🥳'; tag = '오늘 완료'; msg = '오늘 학습 완료! 🎉 학원 가서 <b>⏱️ 자기주도 1시간</b>도 하면 오늘 완벽해!'; }
       } else {
         if (owl !== 'scary') { cls = 's-calm'; tag = '아직 시작 전'; msg = '오늘은 학원에서 <b>자기주도 1시간</b>만 하면 끝! 아래 <b>② 자기주도 1시간 모드</b>에서 시작해.'; }
       }
@@ -14889,6 +14894,9 @@ function drawStreakHero(me){
       if (_vt > 0 && _vd >= _vt) {
         vDone = true;
         if (owl !== 'scary') { cls = 's-done'; mood = '🥳'; tag = '오늘 완료'; msg = '오늘의 할 일 <b>' + _vt + '개 모두 끝!</b> 🎉 내일도 이 흐름 그대로 가자!'; }
+      } else if (_sd) {
+        vDone = true;
+        if (owl !== 'scary') { cls = 's-done'; mood = '🥳'; tag = '오늘 완료'; msg = '오늘 학습 완료! 🎉 오늘의 할 일 <b>' + _vd + ' / ' + _vt + '</b>도 마저 하면 더 좋아!'; }
       } else if (_vd > 0) {
         if (owl !== 'scary') { cls = 's-calm'; tag = '오늘의 할 일 ' + _vd + ' / ' + _vt; msg = '오늘의 할 일 <b>' + _vd + ' / ' + _vt + '</b> 끝! 남은 ' + (_vt - _vd) + '개만 마저 하면 오늘 완료!'; }
       } else {
