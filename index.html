@@ -12978,7 +12978,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v227';
+var TOPEDU_APP_VERSION = 'v228';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -18724,7 +18724,8 @@ function ssViewS1Learn() {
     }
   });
   h += '</div>';
-  /* v163: 원장님 요청 — 암기 화면을 충분히 본 뒤에만 시험 (단어당 4초, 최소 1분 · 최대 2분).
+  /* v163: 원장님 요청 — 암기 화면을 충분히 본 뒤에만 시험.
+     v228: 전 반 공통 30초로 통일(원장님 요청, 12/18 — 예전엔 단어당 4초·최소 1분·최대 2분).
      이미 통과한 Day 다시 보기·선생님 미리보기는 기다리지 않음. 남은 시간은 화면을 나갔다 와도 이어짐 */
   var left = ssLearnLeft(d);
   h += '<button type="button" class="ssx-btn pri" id="ssLearnGo" onclick="ssS1Quiz()"' + (left > 0 ? ' disabled style="opacity:.55"' : '') + '>'
@@ -18734,8 +18735,8 @@ function ssViewS1Learn() {
   return h;
 }
 function ssLearnNeed(d) {
-  var n = ((d && d.words) || []).length;
-  return Math.max(60, Math.min(120, n * 4));
+  /* v228: 전 반(초5·풍덕초6·수지중1·수지중2·예비고1·기타 고등반) 자기주도 1단계 단어 암기 대기 30초 통일 */
+  return 30;
 }
 function ssLearnLeft(d) {
   if (!d || SS.preview || d.learnOk || d.status === 'ok') return 0;
