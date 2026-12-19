@@ -12978,7 +12978,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v228';
+var TOPEDU_APP_VERSION = 'v229';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -20482,5 +20482,31 @@ setTimeout(function() {
   }
 }, 300);
 </script>
-</body>
+<script>/* Read the current learner's saved progress when a home-card snapshot is stale.
+   No migrations, score resets or remote writes. Preserve the existing pass rules. */
+(function(){
+  function mergeProgress(a,b){
+    a=a||{};b=b||{};var modes={};
+    [a.modes||{},b.modes||{}].forEach(function(src){Object.keys(src).forEach(function(k){var n=src[k];if(n===null||n===undefined||n===''||!Number.isFinite(Number(n)))return;modes[k]=Math.max(modes[k]===undefined?-Infinity:modes[k],Number(n));});});
+    var scores=[a.test,b.test,modes['테스트']].filter(function(n){return n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n));}).map(Number);
+    return {modes:modes,test:scores.length?Math.max.apply(null,scores):null};
+  }
+  var original=getWordSetCompletion;
+  getWordSetCompletion=function(set){
+    if(!set)return original(set);
+    var saved=null;
+    try{var me=S.cred;if(me&&me.ban&&me.name&&me.ban!=='선생님')saved=getStudentProgressDB(me.ban,me.name)[set.name];}catch(e){}
+    var copy=Object.assign({},set,{progress:mergeProgress(set.progress,saved)});
+    return original(copy);
+  };
+  var originalStored=isSetCompleteByName;
+  isSetCompleteByName=function(ban,name,setName){
+    try{
+      var data=ALL_WORD_SETS[setName],p=getStudentProgressDB(ban,name)[setName];
+      if(!data||!p)return originalStored(ban,name,setName);
+      return original({name:setName,words:Array.isArray(data)?data:(data.words||[]),progress:mergeProgress(p,null)}).isComplete;
+    }catch(e){return originalStored(ban,name,setName);}
+  };
+})();
+</script></body>
 </html>
