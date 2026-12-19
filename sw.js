@@ -46,7 +46,7 @@
    단어·영영풀이 16세트, 본문·대화문 문장 세트 8개(문장 대결·어순배열), 겨울특강(2027-01-06~) 자기주도
    1과씩(본문 어순배열+단어 / 대화문 어순배열+영영풀이+어법) 코스를 넣었다. 교과서 원문은 동아출판 공식
    e-book 기준. 12/15~1/5는 기존 정규 진도·자기주도 그대로. 캐시 이름을 올려 폰에 바로 뜨게 한다. (index.html) */
-const CACHE_NAME = 'topedu-pwa-v229';
+const CACHE_NAME = 'topedu-pwa-v229-start-today';
 const STATE_DB = 'topedu_sw_state';
 
 /* v83: 알림 아이콘은 실제 PNG 파일만 사용합니다.
