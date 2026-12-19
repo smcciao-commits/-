@@ -168,7 +168,7 @@
 
 <script>
 /* ================= 설정 ================= */
-var TOPEDU_APP_VERSION = 'v202';
+var TOPEDU_APP_VERSION = 'v230';
 var DB_URL = 'https://script.google.com/macros/s/AKfycbyg2I4a1-fyP7cj1lrM68sPK1B-Kma5SHCVNAJ9DPGmnOmaQHo4qp_6g6SFETiMTZn9/exec';
 var LS_BEST = 'topedu_listening_v1';     /* { examId: {best, at, tries, last} } */
 var LS_SESS = 'topedu_listening_user_v1';
@@ -187,16 +187,17 @@ function toast(msg){ var t=$('toast'); if(!t) return; t.textContent=msg; t.class
 function mmss(sec){ sec=Math.max(0,Math.floor(sec||0)); var m=Math.floor(sec/60), s=sec%60;
   return m+':'+(s<10?'0':'')+s; }
 function lsGet(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
-function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 
 /* ================= 사용자 ================= */
 function qs(k){ try{ return new URLSearchParams(location.search).get(k)||''; }catch(e){ return ''; } }
 function getMe(){
-  var ban = qs('ban'), name = qs('name');
-  var s = lsGet(LS_SESS, null);
-  if(!ban && s) { ban = s.ban; name = s.name; }
-  if(!ban) { var c = lsGet('cred', null); if(c){ ban = c.ban; name = c.name; } }
-  return { ban: ban||'', name: name||'' };
+  var ban=qs('ban'), name=qs('name');
+  if(ban && name) return {ban:ban,name:name};
+  var c=lsGet('cred',null);
+  if(c && c.ban && c.name) return {ban:c.ban,name:c.name};
+  var old=lsGet(LS_SESS,null);
+  return old && old.ban && old.name ? {ban:old.ban,name:old.name} : {ban:'',name:''};
 }
 function getPw(){
   try{ var c = lsGet('cred', null); if(c && c.pw) return String(c.pw); }catch(e){}
@@ -259,7 +260,9 @@ function loadIndex(){
     return r.json();
   }).then(function(j){ IDX = j; return j; });
 }
-function bestMap(){ return lsGet(LS_BEST, {}); }
+function bestKey(){return LS_BEST+'_student_'+encodeURIComponent(ME.ban||'guest')+'|'+encodeURIComponent(ME.name||'guest');}
+/* Old unowned shared scores stay untouched in LS_BEST; never assign them to a student. */
+function bestMap(){ return lsGet(bestKey(), {}); }
 
 function renderList(){
   var best = bestMap();
@@ -485,11 +488,11 @@ function scoreOf(){
 function renderResult(fresh){
   var s = scoreOf();
   var e = CUR;
-  var save = lsGet(LS_BEST, {});
-  var prev = save[e.id];
-  if(!prev || s.pct > prev.best) save[e.id] = { best: Math.max(s.pct, prev?prev.best:0), at: Date.now(), tries:(prev?prev.tries:0)+1, last:s.pct };
-  else { save[e.id] = { best: prev.best, at: Date.now(), tries:(prev?prev.tries:0)+1, last:s.pct }; }
-  lsSet(LS_BEST, save);
+  if(fresh){
+    var save=bestMap(), prev=save[e.id];
+    save[e.id]={best:Math.max(s.pct,prev?prev.best:0),at:Date.now(),tries:(prev?prev.tries:0)+1,last:s.pct};
+    if(!lsSet(bestKey(),save)) toast('점수는 채점했지만 이 기기에 저장하지 못했어요. 저장공간을 확인해 주세요.');
+  }
   var wrongN = e.questions.length - s.right, pass = wrongN <= PASS_WRONG;
   if(fresh && (!HWM || pass)) saveToSheet(s.pct, s.right);   /* v181: 숙제는 통과한 기록만 시트에 */
   if(fresh && SSM && pass){ try{ parent.postMessage({ type:'ss-listen', id:e.id, pct:s.pct, right:s.right, pass:true }, location.origin); }catch(x){} }
@@ -631,15 +634,16 @@ function saveToSheet(pct, right){
       .catch(function(){ queueSave(body); });
   }catch(e){ queueSave(body); }
 }
+var LSQ_BUSY=false, LSQ_AGAIN=false, LSQ_SEQ=0;
+function queueId(it){return it.id || JSON.stringify([it.body,it.on||'',it.at||0]);}
 function queueSave(body){
-  try{
-    if(!body) return;
-    var q = lsGet('topedu_listening_queue', []);
-    for(var i = 0; i < q.length; i++){ if(q[i] && q[i].body === body) return; }   /* v183: 같은 저장 두 번 쌓지 않기 */
-    q.push({ body: body, at: Date.now(), on: lsDay() });   /* v186: 완료한 날짜 */
-    lsSet('topedu_listening_queue', q.slice(-20));
-    try{ scheduleQueueFlush(); }catch(e){}
-  }catch(e){}
+  if(!body)return;
+  var q=lsGet('topedu_listening_queue',[]),on=lsDay();
+  if(q.some(function(it){return it && it.body===body && it.on===on;}))return;
+  q.push({id:'lsq_'+Date.now()+'_'+(++LSQ_SEQ)+'_'+Math.random().toString(36).slice(2),body:body,at:Date.now(),on:on});
+  if(!lsSet('topedu_listening_queue',q))toast('기록을 재전송할 공간이 부족해요. 이 화면을 닫지 말고 저장공간과 인터넷을 확인해 주세요.');
+  try{scheduleQueueFlush();}catch(e){}
+  if(LSQ_BUSY)LSQ_AGAIN=true;
 }
 function lsDay(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 /* v186: 저장 실패가 남아 있으면 30초마다 다시 보낸다(앱을 켜 둔 채로도) */
@@ -658,20 +662,30 @@ function queueBodyOf(it){
   }catch(e){ return it && it.body; }
 }
 function flushQueue(){
-  var q = lsGet('topedu_listening_queue', []);
-  if(!q.length) return;
-  var rest = [];
-  var i = 0;
-  (function next(){
-    if(i >= q.length){ lsSet('topedu_listening_queue', rest); return; }
-    var it = q[i];
-    if(!it || !it.body){ i++; next(); return; }
-    fetch(DB_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: queueBodyOf(it) })
-      .then(function(r){ return r.text(); })
-      /* v183: 응답 본문이 실제 성공(ok:true)일 때만 대기열에서 지운다 */
-      .then(function(t){ if(!saveRespOk(t)) rest.push(it); i++; next(); })
-      .catch(function(){ rest.push(it); i++; next(); });
-  })();
+  if(LSQ_BUSY){LSQ_AGAIN=true;return;}
+  var q=lsGet('topedu_listening_queue',[]);
+  if(!q.length)return;
+  LSQ_BUSY=true;LSQ_AGAIN=false;
+  var accepted={},i=0;
+  function finishFlush(){
+    var latest=lsGet('topedu_listening_queue',[]);
+    var remaining=latest.filter(function(it){return !it || !accepted[queueId(it)];});
+    if(!lsSet('topedu_listening_queue',remaining))toast('기록 저장공간을 확인해 주세요. 재전송 기록은 지우지 않았어요.');
+    LSQ_BUSY=false;
+    var again=LSQ_AGAIN;LSQ_AGAIN=false;
+    if(again && remaining.length)setTimeout(flushQueue,350);
+  }
+  function next(){
+    if(i>=q.length){finishFlush();return;}
+    var it=q[i++];if(!it || !it.body){next();return;}
+    var controller=typeof AbortController!=='undefined'?new AbortController():null,settled=false;
+    function endAttempt(ok){if(settled)return;settled=true;clearTimeout(timer);if(ok)accepted[queueId(it)]=true;next();}
+    var timer=setTimeout(function(){if(controller)controller.abort();endAttempt(false);},12000);
+    Promise.resolve().then(function(){return fetch(DB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:queueBodyOf(it),signal:controller?controller.signal:undefined});})
+      .then(function(r){return r.text();})
+      .then(function(t){endAttempt(saveRespOk(t));},function(){endAttempt(false);});
+  }
+  next();
 }
 
 /* ================= 시작 ================= */

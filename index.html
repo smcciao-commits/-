@@ -2622,7 +2622,8 @@ function getStudentProgressDB(ban, name){
 }
 
 function saveStudentProgressDB(ban, name, setName, mode, score){
-  if (!setName) return;
+  if (!setName) return false;
+  var primarySaved = false;
   try {
     var k = 'topedu_prog_' + (ban || '') + '_' + (name || '');
     var db = getStudentProgressDB(ban, name);
@@ -2633,11 +2634,14 @@ function saveStudentProgressDB(ban, name, setName, mode, score){
     db[setName].modes[mode] = Math.max(db[setName].modes[mode] || 0, score);
     if (mode === '테스트') {
       db[setName].test = Math.max(db[setName].test == null ? -1 : db[setName].test, score);
-      try { exwTestMark(ban, name, setName, score); } catch (e) {}   /* v160: 기말 범위 세트 '오늘 테스트함' */
-      try { rpTestMark(ban, name, setName, score); } catch (e) {}    /* v188: 예비고1 필수 구문 반복 — 오늘 테스트 통과 기록 */
     }
     db[setName].updatedAt = Date.now();
     localStorage.setItem(k, JSON.stringify(db));
+    primarySaved = true;
+    if (mode === '테스트') {
+      try { exwTestMark(ban, name, setName, score); } catch (e) {}   /* v160: 기말 범위 세트 '오늘 테스트함' */
+      try { rpTestMark(ban, name, setName, score); } catch (e) {}    /* v188: 예비고1 필수 구문 반복 — 오늘 테스트 통과 기록 */
+    }
 
     /* v102: 구글 시트 공용 DB에도 비동기 저장 (카톡 인앱·다른 폰에서도 기록 유지) */
     try { dbSaveAsync(ban, name, setName, mode, score); } catch(e){}
@@ -2666,6 +2670,7 @@ function saveStudentProgressDB(ban, name, setName, mode, score){
       }
     } catch(e){}
   } catch(e){}
+  return primarySaved;
 }
 
 /* ============ v102: 구글 시트 공용 진도 DB (Apps Script 웹앱) ============ */
@@ -3939,7 +3944,7 @@ function localCall(fn, args) {
     var mode = args[2] || '';
     var correct = args[3], total = args[4];
     var score = Math.round((correct / (total || 1)) * 100);
-    saveStudentProgressDB(cred.ban, cred.name, setName, mode, score);
+    if (saveStudentProgressDB(cred.ban, cred.name, setName, mode, score) === false) throw new Error('이 기기에 기록을 저장하지 못했어요. 저장공간을 확인해 주세요.');
     return { score: score };
   }
   if (fn === 'submitProblems') {
@@ -3965,7 +3970,7 @@ function localCall(fn, args) {
       });
     }
     var score = Math.round((correct / (list.length || 1)) * 100);
-    saveStudentProgressDB(cred.ban, cred.name, setName, '문제', score);
+    if (saveStudentProgressDB(cred.ban, cred.name, setName, '문제', score) === false) throw new Error('이 기기에 기록을 저장하지 못했어요. 저장공간을 확인해 주세요.');
     try {
       sendDirectorPushNotification('[문제풀이 완료] ' + (cred.name || '학생') + ' (' + (cred.ban || '') + ')', '[' + setName + '] ' + score + '점 완료! (' + correct + '/' + list.length + ')', 'study');
     } catch(e){}
@@ -7852,11 +7857,16 @@ function showWordMenu(){
     };
   });
 }
+function showProgressSaveFailure(mode,label,correct,total,wrong,extra){
+  app.innerHTML=topBar(W.set.name)+'<div class="card" role="alert" style="border:2px solid #f59e0b;background:#fffbeb"><h2>채점은 끝났지만 기록을 저장하지 못했어요</h2><p>'+esc(label)+' · '+Math.round(correct/(total||1)*100)+'점 ('+correct+'/'+total+')</p><p>이 기기의 저장공간을 확인한 뒤 다시 저장해 주세요. 결과를 잃지 않도록 이 화면을 닫거나 새로고침하지 마세요.</p><button class="btn" id="progressSaveRetry">기록 저장 다시 시도</button></div>';
+  $('#progressSaveRetry').onclick=function(){this.disabled=true;finish(mode,label,correct,total,wrong,extra);};
+  bindBack(function(){if(confirm('아직 저장하지 못한 결과가 있어요. 나가면 이 결과를 잃을 수 있어요. 나갈까요?'))showWordMenu();});
+}
 function finish(mode,label,correct,total,wrong,extra){
   var sec=secs();
   try { wnAdd(mode, wrong); } catch(e){} /* v117: 오답 노트에 모으기 */
   try { if(mode === '테스트') accWrongNote(wrong); } catch(e){} /* v213: 누적 단어 오답은 원래 세트 오답 노트에 */
-  saveStudentProgressDB(S.cred.ban, S.cred.name, W.set.name, mode, Math.round((correct/(total||1))*100));
+  if (saveStudentProgressDB(S.cred.ban, S.cred.name, W.set.name, mode, Math.round((correct/(total||1))*100)) === false) { showProgressSaveFailure(mode,label,correct,total,wrong,extra); return; }
   call('submitWord',S.cred,W.set.name,mode,correct,total,wrong,sec).then(function(r){
     W.set.progress=W.set.progress||{modes:{},test:null};
     W.set.progress.modes[mode]=Math.max(W.set.progress.modes[mode]||0,r.score);
@@ -12978,7 +12988,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v229';
+var TOPEDU_APP_VERSION = 'v230';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -17661,7 +17671,7 @@ function ssSaveSnap() {
     awaySec: Math.round(SS.awaySec || 0), awayOpen: SS.leaveT || 0, doneEl: Math.round(SS.doneEl || 0), doneAt: SS.doneAt || 0,
     days: SS.s1.days.map(function (d) {
       return { day: d.day, name: d.name, lbl: d.lbl, ex: d.ex, def: d.def, status: d.status, score: d.score, lastScore: (d.lastScore == null ? null : d.lastScore), attempts: d.attempts,
-        fixed: !!d.fixed, qwrong: d.qwrong || [], qok: d.qok || 0, quiz: d.quiz || null, learnAt: d.learnAt || 0, learnOk: !!d.learnOk };
+        pendingScore: d.pendingScore, fixed: !!d.fixed, qwrong: d.qwrong || [], qok: d.qok || 0, quiz: d.quiz || null, learnAt: d.learnAt || 0, learnOk: !!d.learnOk };
     }),
     s0: SS.s0 || null,
     s2i: SS.s2.i, s3i: SS.s3.i, s2wrong: SS.s2.wrongN || 0, s3wrong: SS.s3.wrong || [], scr: SS.scr, done: SS.done,
@@ -17676,10 +17686,12 @@ function ssSaveSnap() {
     var all = ssSnapAll(), now = Date.now(), k;
     for (k in all) { if (!all[k] || (now - (all[k].at || 0)) > 2 * 86400000) delete all[k]; }
     all[ssSnapKey(SS.ban, SS.name)] = s;
-    store(SS_SNAPS_KEY, all);
-  } catch (e) {}
+    localStorage.setItem(SS_SNAPS_KEY, JSON.stringify(all));
+    SS.saveError = false;
+  } catch (e) { SS.saveError = true; return false; }
   /* v167: 같은 기록을 서버(ntfy)에도 올려 두면 학원 태블릿·카톡 → 집 폰/다른 브라우저에서도 이어서 풀 수 있어요 */
   try { ssSnapRemoteSave(s, false); } catch (e) {}
+  return true;
 }
 var SS_SNAPS_KEY = 'topedu_ss159_snaps';
 function ssSnapKey(ban, name) { return String(ban || '') + '|' + String(name || ''); }
@@ -18459,9 +18471,12 @@ function ssRender() {
   else if (SS.scr === 's3') body = ssViewS3();
   else if (SS.scr === 'prevdone') body = ssViewPrevDone();
   else if (SS.scr === 'done') body = ssViewDone();
+  else if (SS.scr === 'savefail') body = ssViewSaveFailure();
   else if (SS.scr === 'bonus') body = ssViewBonus();
   else body = ssViewHub();
-  c.innerHTML = ssHead() + ssRetryBadge() + body;
+  var saveWarning=(SS.saveError||(SS.s1.days||[]).some(function(d){return d.pendingScore!=null;}))&&SS.scr!=='savefail'
+    ? '<div class="ssx-pane" role="alert">일부 기록을 아직 저장하지 못했어요. 이 화면을 닫지 말고 저장공간을 확인해 주세요.<button class="ssx-btn" onclick="ssRetrySave()">기록 저장 다시 시도</button></div>' : '';
+  c.innerHTML = ssHead() + ssRetryBadge() + saveWarning + body;
   ssListenBox(SS.scr === 's0' && !!SS.s0);
   ssTick();
 }
@@ -18767,7 +18782,15 @@ function ssSpeak(i) {
   } catch (e) {}
 }
 function ssS1MakeQ(c, words, d) {
-  var others = shuffle(words.filter(function (x) { return x.w !== c.w; })).slice(0, 3);
+  function key(v) { return String(v || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+  var answer = key(d.def ? c.w : c.m), seen = {}; seen[answer] = true;
+  var others = shuffle(words.filter(function (x) {
+    if (!x || key(x.w) === key(c.w) || (c.g && x.g === c.g)) return false;
+    if (d.def && key(x.engDef || x.ed || x.m) === key(c.engDef || c.ed || c.m)) return false;
+    var k = key(d.def ? x.w : x.m);
+    if (!k || seen[k]) return false;
+    seen[k] = true; return true;
+  })).slice(0, 3);
   var opts = shuffle(others.concat([c]));
   /* v135: 영영풀이 묶음은 풀이(뒤 괄호 한글 풀이는 숨김)를 보고 단어 고르기 */
   /* v153: 영영풀이 묶음은 진짜 '영영풀이'를 보여 주고 단어 고르기 (영영풀이가 없으면 뜻으로 대신) */
@@ -18998,8 +19021,11 @@ function ssS1Result() {
   d.pass = (d.fixed && (d.scorePass || wasOk));
   d.status = d.pass ? 'ok' : 'todo';
   if (d.pass) { try { playFanfareSound(); } catch (e) {} }
-  try { if (!SS.preview) saveStudentProgressDB(SS.ban, SS.name, d.name, '테스트', score); } catch (e) {}
-  try { if (!SS.preview) call('submitWord', S.cred, d.name, '테스트', ok, tot, d.qwrong || [], 0); } catch (e) {}
+  if (!SS.preview) {
+    var durableScore = Math.max(score, Number(d.pendingScore) || 0);
+    if (saveStudentProgressDB(SS.ban, SS.name, d.name, '테스트', durableScore) === false) d.pendingScore = durableScore;
+    else { delete d.pendingScore; try { call('submitWord', S.cred, d.name, '테스트', ok, tot, d.qwrong || [], 0).catch(function(){}); } catch(e){} }
+  }
   /* v170: 80점 미만이면 오답 재시험으로 바로 넘기지 않고 '80점 도전 재시험' 화면으로 — Day 는 todo 로 남는다 */
   if (!d.scorePass && !wasOk) { d.retry = null; SS.scr = 's1low'; ssSaveSnap(); ssStatusPub(); ssRender(); return; }
   if (!d.fixed) { ssS1RetryStart(d); return; }   /* 80점 이상인데 틀린 단어가 있으면 오답 재시험 라운드 */
@@ -19297,6 +19323,20 @@ function ssS3RoundEnd() {
 }
 
 /* ---------- 완료 ---------- */
+function ssFlushPendingScores(){
+  var ok=true;
+  (SS.s1.days||[]).forEach(function(d){
+    if(d.pendingScore==null)return;
+    if(saveStudentProgressDB(SS.ban,SS.name,d.name,'테스트',d.pendingScore)===false)ok=false;
+    else delete d.pendingScore;
+  });
+  return ok;
+}
+function ssRetrySave(){
+  if(SS.scr==='savefail'){ssFinish();return;}
+  ssFlushPendingScores();ssSaveSnap();ssRender();
+}
+function ssViewSaveFailure(){return '<div class="ssx-pane" role="alert"><div class="ssx-h1">학습은 끝났지만 완료 기록을 저장하지 못했어요</div><p>결과는 지금 화면에 남아 있어요. 저장공간을 확인한 뒤 다시 저장해 주세요. 저장하기 전에는 화면을 닫거나 새로고침하지 마세요.</p><button class="ssx-btn pri" id="ssSaveRetry" onclick="ssFinish()">완료 기록 저장 다시 시도</button></div>';}
 function ssFinish() {
   if (SS.preview) { SS.scr = 'prevdone'; ssRender(); return; }   /* v135: 미리보기는 완주 기록·알림 없이 안내 화면만 */
   if (SS.done) { SS.scr = 'done'; ssRender(); return; }
@@ -19305,7 +19345,9 @@ function ssFinish() {
     if (SS.s3.rt || (SS.s3.wrong || []).length) { ssS3RoundEnd(); return; }
     SS.stage = 1; SS.scr = 's1'; ssSaveSnap(); ssStatusPub(); ssRender(); return;
   }
+  if(!ssFlushPendingScores()){SS.scr='savefail';ssRender();return;}
   SS.done = true; SS.stage = 3; SS.scr = 'done'; SS.s2.built = [];
+  if(ssSaveSnap()===false){SS.done=false;SS.scr='savefail';ssRender();return;}
   var el = (Date.now() - SS.t0) / 1000;
   SS.doneEl = el; SS.doneAt = Date.now();
   var awayNow = ssAwayNow();
