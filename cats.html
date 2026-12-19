@@ -8451,10 +8451,10 @@ function renderHome(){
   var desc=task==='school'?(p.half==='front'?'공식 챈트·표현 듣기 → 문장 연습 → 확인 2문제':'교과서 읽기 본문 → 내용 확인 3문제'):kind==='starter'?'단어 → 본문과 공식 음원 → 내용 확인 3문제':'어려운 단어 6개 → 이야기 듣고 읽기 → 독후퀴즈 3문제';
   card.append(el('p',desc));
   var cycle=task==='school'?p.schoolCycle:p.primaryCycle;if(cycle>1)card.append(el('p',cycle+'회차 다시 읽기','dl-note'));
-  card.append(button(s.complete?'완료한 내용 다시 보기':'학습 '+(s.words||s.read?'이어서 하기':'시작하기'),function(){openTask(p,task);},'dl-primary'));
+  card.append(button(upcoming?'시작 전 미리 연습':s.complete?'완료한 내용 다시 보기':'학습 '+(s.words||s.read?'이어서 하기':'시작하기'),function(){if(upcoming)openPractice(kind,task==='school'?p.schoolIndex:p.primaryIndex,p.half);else openTask(p,task);},'dl-primary'));
   root.appendChild(card);
  });
- var end=button(p.completedAt?'오늘 할 일 완료 ✓':'두 학습 완료 확인',async function(){var finish=function(){engine.finish(today(),p.id,countsFor(p,'primary'),countsFor(p,'school'));};if(navigator.locks)await navigator.locks.request(storeKey,finish);else finish();renderHome();},'dl-primary');end.disabled=!!p.completedAt||upcoming;root.appendChild(end);
+ var end=button(upcoming?'첫 학습일부터 완료를 기록해요':p.completedAt?'오늘 할 일 완료 ✓':'두 학습 완료 확인',async function(){var finish=function(){engine.finish(today(),p.id,countsFor(p,'primary'),countsFor(p,'school'));};if(navigator.locks)await navigator.locks.request(storeKey,finish);else finish();renderHome();},'dl-primary');end.disabled=!!p.completedAt||upcoming;root.appendChild(end);
  root.append(el('p','완료 조건: 표시된 단어·읽기 활동을 마치고 확인 문제를 모두 맞히기. 교과서 단어는 기존 단어앱에서 공부해요.','dl-note'));
  if(p.completedAt)root.append(el('p','완료 기록을 저장했어요. 오늘은 복습하거나 쉬어도 좋아요.','dl-notice'));
 }
