@@ -1871,6 +1871,12 @@ body{background:#f6f7fb;color:#233047}
       </div>
     </div>
 
+    <!-- v231: 두 화면(단어앱 ↔ 캐츠·에듀키즈) 한 번에 오가기 -->
+    <div class="voca-jump-row" style="display:flex;gap:6px;margin-top:12px;">
+      <a href="index.html" id="btn_go_wordapp" aria-label="탑에듀 단어앱으로 이동" style="flex:1.5;display:flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;text-decoration:none;border-radius:12px;padding:12px 10px;font-size:14px;font-weight:800;box-shadow:0 3px 10px rgba(13,148,136,.25);white-space:nowrap;">📚 탑에듀 단어앱 가기 →</a>
+      <a href="cats.html" aria-label="🐱 캐츠 잉글리시" style="flex:1;display:flex;align-items:center;justify-content:center;gap:4px;background:#fff;color:#5d53a3;text-decoration:none;border-radius:12px;padding:12px 8px;font-size:12.5px;font-weight:800;border:1.5px solid #cfc9e8;white-space:nowrap;">🐱 캐츠 잉글리시</a>
+    </div>
+
     <!-- Stats & Speed Ribbon -->
     <div class="stats-ribbon">
       <div class="stat-pill">
@@ -9817,7 +9823,7 @@ function init(){
  addLibrary();
  var settings=$('courseSettings'),label=el('label','첫 학습 시작일'),input=el('input');input.type='date';input.value=state().start;settings.append(label,input,button('시작일 적용',function(){engine.setStart(today(),input.value);showToday();}));
  window.addEventListener('storage',function(e){if(e.key===storeKey){if(!view)renderHome();else updateReaderStatus();}});
- window.CATS_DAILY_APP={version:'v229',engine:engine,openTask:openTask,openPractice:openPractice,showToday:showToday,getView:function(){return view;},commit:commit,status:status,openStage:openStage};
+ window.CATS_DAILY_APP={version:'v231',engine:engine,openTask:openTask,openPractice:openPractice,showToday:showToday,getView:function(){return view;},commit:commit,status:status,openStage:openStage};
  courseShow('today');
 }
 window.addEventListener('DOMContentLoaded',function(){try{init();}catch(e){var n=el('p','진도 저장을 사용할 수 없어요. 브라우저 저장 공간을 확인해 주세요. '+e.message,'dl-notice');document.body.prepend(n);}});

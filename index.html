@@ -1808,6 +1808,37 @@ function forceAppRefresh(e) {
   });
 }
 </script>
+<style>
+/* ===== v231: 초5 이하린 — ① 단어 공부 → ② 캐츠 읽기 2단계 오늘의 할 일 ===== */
+.h231-prog{background:#f0fdfa;border:1px solid #ccfbf1;border-radius:12px;padding:9px 11px;margin:2px 0 8px}
+.h231-prog-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#0f766e}
+.h231-count{font-size:13px;color:#0f766e}
+.h231-count.all{color:#047857}
+.h231-prog .sh-bar{margin:7px 0 5px}
+.h231-order{font-size:11.5px;color:#64748b;line-height:1.45}
+.h231-step{border:1.5px solid #e2e8f0;border-radius:13px;padding:10px 11px;margin-top:8px;background:#fff}
+.h231-step.cur{border-color:#14b8a6;box-shadow:0 3px 10px rgba(13,148,136,.12)}
+.h231-step.done{border-color:#6ee7b7;background:linear-gradient(135deg,#f0fdf4,#fff)}
+.h231-step-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.h231-no{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:#0d9488;color:#fff;font-size:12px;font-weight:900;flex:0 0 auto}
+.h231-step.done .h231-no{background:#16a34a}
+.h231-step-t{font-family:Maplestory,Pretendard,sans-serif;font-size:14.5px;font-weight:700;color:#0f172a}
+.h231-state{margin-left:auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0}
+.h231-state.ok{background:#ecfdf5;color:#047857;border-color:#6ee7b7}
+.h231-sub{font-size:12px;color:#475569;line-height:1.5;margin:6px 0 6px;word-break:keep-all}
+.h231-sub b{color:#0f766e}
+.h231-part{display:flex;align-items:center;gap:7px;padding:5px 0;border-top:1px dashed #e2e8f0;font-size:12px;line-height:1.4}
+.h231-part:first-of-type{border-top:none}
+.h231-part .h231-pico{width:20px;text-align:center;flex:0 0 auto}
+.h231-part .h231-ptxt{flex:1 1 auto;min-width:0;color:#475569}
+.h231-part .h231-ptxt b{display:block;color:#0f172a;font-size:12.5px}
+.h231-part .h231-ptxt span{display:block;color:#64748b;font-size:11.5px}
+.h231-go{background:linear-gradient(135deg,#0d9488,#14b8a6)}
+.h231-go.cats{background:linear-gradient(135deg,#5d53a3,#7c4dff)}
+.h231-go.done{background:linear-gradient(135deg,#16a34a,#22c55e)}
+.h231-links{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.h231-link{flex:1 1 40%;text-align:center;text-decoration:none;padding:9px 8px;border-radius:11px;border:1.5px solid #99f6e4;background:#f0fdfa;color:#0f766e;font-size:12px;font-weight:800}
+</style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -3752,7 +3783,7 @@ function dailyPlan(me){
   if (ban === '초5') {
     var d = null;
     try { d = ch5DailyInfo(ban, name); } catch(e){}
-    if (d) { d.ch5 = true; return d; }
+    if (d) { try { if (h231IsHarin(ban, name)) d = h231OneDayPlan(ban, name, d); } catch(e){} d.ch5 = true; return d; }
   }
   /* v160: 수지중1·수지중2는 12/13까지 기말 시험범위 단어만 */
   try { var exw = examWordWin(ban); if (exw) return exwDailyPlan(ban, name, exw); } catch (e) {}
@@ -12988,7 +13019,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v230';
+var TOPEDU_APP_VERSION = 'v231';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -13673,6 +13704,8 @@ function recordDailyStudy(ban,name,setName,isComplete,justCompleted){
     var dp = dailyPlan({ ban: ban, name: name });
     if (dp) goalDone = !!dp.done;
   } catch(e){}
+  /* v231: 초5 이하린 — ① 단어 공부 + ② 캐츠 읽기 2단계를 모두 끝내야 오늘 완료(일일완료·스트릭) */
+  try { if (h231IsHarin(ban, name)) goalDone = v220GoalDone(ban, name); } catch(e){}
   if((setDone && markToday) || goalDone) { if(setName) d.doneSet = setName; }
   if(goalDone){
     d.done = 1; d.doneAt = Date.now();
@@ -14365,9 +14398,119 @@ function vqSubmit() {
   };
   try { window.scrollTo(0, box ? (box.offsetTop - 60) : 0); } catch (e) {}
 }
+/* ============ v231: 초5 이하린 전용 — ① 단어 공부 → ② 캐츠 읽기 2단계 오늘의 할 일 ============
+   수민 님 합의(12/19): 다른 학생(초5 손해솔 포함)·다른 반은 그대로 두고 이하린만 2단계로 묶는다.
+   · ① 단어 공부 = 초6 예습(천재 함 2022) 1과 단어 + 능률VOCA 초등필수 하루 1 Day
+   · ② 캐츠 읽기 = cats.html(에듀키즈) '오늘 할 일'(단어·듣고 읽기·내용퀴즈 + 학교 영어 반 과)을 실제로 마쳐야 완료
+       — cats.html 이 저장하는 cats_weekday_v1:반:이름 (localStorage)의 active.completedAt === 오늘 만 완료로 본다.
+       — cats.html 을 열기만 하고 돌아오면 완료가 아니다.
+   · 오늘 정한 분량 고정: 초6 예습은 오늘 끝낸 과, 능률VOCA는 오늘 끝낸 Day, 캐츠는 active(오늘 완료분) 그대로 유지.
+   · 중복 제거: 하린이의 오늘의 할 일에서 🎬 영상 & 독후퀴즈(ORT) 줄은 뺀다(캐츠와 겹침). */
+var H231_BAN = '초5', H231_NAME = '이하린';
+function h231IsHarin(ban, name) { return String(ban || '') === H231_BAN && String(name || '') === H231_NAME; }
+function h231CatsKey(ban, name) { return 'cats_weekday_v1:' + encodeURIComponent(ban || '') + ':' + encodeURIComponent(name || ''); }
+function h231CatsState(ban, name) {
+  try { var raw = localStorage.getItem(h231CatsKey(ban, name)); if (!raw) return null; var st = JSON.parse(raw); return (st && st.version === 1) ? st : null; } catch (e) { return null; }
+}
+function h231CatsDone(ban, name, day) {
+  var st = h231CatsState(ban, name); if (!st || !st.active) return false;
+  var t = day || tdKey();
+  return !!(st.active.completedAt && st.active.completedAt === t && st.lastCompletedDate === t);
+}
+function h231CatsTodayKind(ban, name) {
+  var st = h231CatsState(ban, name); if (!st || !st.active) return '';
+  return st.active.kind === 'starter' ? 'Insight Link Starter' : (st.active.kind === 'ort' ? 'ORT Stage 5·6' : '');
+}
+/* 오늘 이미 끝낸 초6 예습 과가 있으면 그 과로 고정 (끝내자마자 다음 과로 넘어가 오늘 완료가 풀리지 않게) */
+function h231G6Today(ban, name) {
+  var t = tdKey(), n, nm;
+  for (n = 1; n <= 12; n++) {
+    nm = '[초6] 천재(함) 2022 ' + n + '과';
+    if (typeof ALL_WORD_SETS === 'undefined' || !ALL_WORD_SETS[nm]) continue;
+    try { if (dayDoneAt(ban, name, nm) === t) return { name: nm, lbl: n + '과' }; } catch (e) {}
+  }
+  return v220G6Today(ban, name);
+}
+/* 하린의 능률VOCA 하루 분량 = 1 Day (2 Day → 1 Day). 오늘 끝낸 Day 는 그날 안에는 그 Day 로 고정 */
+function h231OneDayPlan(ban, name, d) {
+  if (!d || !d.days || !d.days.length) return d;
+  var t = tdKey(), pick = null, i;
+  for (i = 0; i < d.days.length; i++) { if (dayDoneAt(ban, name, d.days[i].name) === t) { pick = d.days[i]; break; } }
+  if (!pick) pick = d.days[0];
+  var complete = false; try { complete = isSetCompleteByName(ban, name, pick.name); } catch (e) {}
+  var doneNow = complete;
+  if (!doneNow) { try { var dt = (getStreakDB(ban, name).days || {})[t] || {}; if (dt.done) doneNow = true; } catch (e2) {} }
+  return { ch5: true, oneDay: true, done: doneNow, days: [pick], block: [pick], doneDays: complete ? 1 : 0, needDays: 1,
+    count: Number(pick.count) || 0, remainCount: complete ? 0 : (Number(pick.count) || 0),
+    label: dayShort(pick), todaySet: pick, openSet: pick, nextSet: pick };
+}
+function h231HarinTodo(me, today) {
+  var ban = H231_BAN, name = (me && me.name) || '';
+  var g6 = null; try { g6 = h231G6Today(ban, name); } catch (e) {}
+  var g6ok = false; try { g6ok = !!(g6 && isSetCompleteByName(ban, name, g6.name)); } catch (e) {}
+  var plan = null; try { plan = dailyPlan(me); } catch (e) {}
+  var planDone = !!(plan && plan.done);
+  var step1 = !!(g6ok && planDone);
+  var step2 = false; try { step2 = h231CatsDone(ban, name, today); } catch (e) {}
+  var doneN = (step1 ? 1 : 0) + (step2 ? 1 : 0);
+  return { g6: g6, g6ok: g6ok, plan: plan, planDone: planDone, step1: step1, step2: step2, done: doneN, total: 2 };
+}
+function h231OpenWordStart() {
+  try {
+    var t = h231HarinTodo(S.cred || {}, tdKey());
+    if (t.g6 && !t.g6ok) { hpOpenWord(t.g6.name); return; }
+    v220DailyQuest();
+  } catch (e) { try { v220DailyQuest(); } catch (e2) {} }
+}
+function h231HarinTodoHtml(me, today) {
+  var ban = H231_BAN, name = me.name || '';
+  var t = h231HarinTodo(me, today);
+  var dn = (t.plan && t.plan.days && t.plan.days.length) ? t.plan.days.map(dayShort).join(' + ') : 'Day 01';
+  var h = '<div class="sh-sec" id="sh_home_todo">' + v220TodoHead('매일');
+  h += '<div class="h231-prog"><div class="h231-prog-row"><span>오늘 진행</span><span class="h231-count' + (t.done >= 2 ? ' all' : '') + '">'
+    + t.done + ' / 2 완료' + (t.done >= 2 ? ' · 오늘 끝! 🎉' : '') + '</span></div>'
+    + '<div class="sh-bar"><i style="width:' + (t.done / 2 * 100) + '%"></i></div>'
+    + '<div class="h231-order">① 단어 공부 → ② 캐츠 읽기 순서로 하면 돼요.</div></div>';
+  /* ① 단어 공부 */
+  h += '<div class="h231-step' + (t.step1 ? ' done' : ' cur') + '">'
+    + '<div class="h231-step-h"><span class="h231-no">①</span><span class="h231-step-t">단어 공부</span>'
+    + '<span class="h231-state' + (t.step1 ? ' ok' : '') + '">' + (t.step1 ? '✓ 완료' : '해야 해요') + '</span></div>'
+    + '<div class="h231-sub"><b>초6 예습 · 1과 단어</b> + <b>능률VOCA 초등필수</b></div>';
+  if (t.g6) {
+    h += '<div class="h231-part"><span class="h231-pico">' + (t.g6ok ? '✅' : '🎒') + '</span>'
+      + '<div class="h231-ptxt"><b>초6 예습 · ' + esc(t.g6.lbl) + ' 단어</b><span>' + (t.g6ok ? '오늘 과 끝! 🎉' : '천재(함) 6학년 · 단어와 예문 미리 보기') + '</span></div>'
+      + '<button type="button" class="sh-mini" onclick="hpOpenWord(\'' + v220Jsq(t.g6.name) + '\')">' + (t.g6ok ? '🔁 복습' : '단어장 →') + '</button></div>';
+  }
+  h += '<div class="h231-part"><span class="h231-pico">' + (t.planDone ? '✅' : '📒') + '</span>'
+    + '<div class="h231-ptxt"><b>능률VOCA 초등필수 ' + esc(dn) + ' (1 Day)</b><span>'
+    + (t.planDone ? '오늘 몫 끝! 🎉' : ('남은 ' + ((t.plan && t.plan.remainCount) || 0) + '단어 · 카드→뜻고르기→짝맞추기→테스트'))
+    + '</span></div>'
+    + '<button type="button" class="sh-mini" onclick="v220DailyQuest()">' + (t.planDone ? '🔁 복습' : '시작 →') + '</button></div>';
+  h += '<button type="button" class="sh-go h231-go' + (t.step1 ? ' done' : '') + '" id="h231_btn_word" onclick="h231OpenWordStart()">'
+    + (t.step1 ? '① 단어 공부 완료 · 다시 보기 →' : '① 단어 공부 시작하기 →') + '</button></div>';
+  /* ② 캐츠 읽기 */
+  var ck = ''; try { ck = h231CatsTodayKind(ban, name); } catch (e) {}
+  h += '<div class="h231-step' + (t.step2 ? ' done' : (t.step1 ? ' cur' : '')) + '">'
+    + '<div class="h231-step-h"><span class="h231-no">②</span><span class="h231-step-t">캐츠 읽기</span>'
+    + '<span class="h231-state' + (t.step2 ? ' ok' : '') + '">' + (t.step2 ? '✓ 완료' : '해야 해요') + '</span></div>'
+    + '<div class="h231-sub">월·수·금 Starter / 화·목·토 ORT <b>듣고 읽기 · 내용퀴즈</b> (+ 학교 영어 반 과)</div>'
+    + '<div class="h231-part"><span class="h231-pico">' + (t.step2 ? '✅' : '🐱') + '</span>'
+    + '<div class="h231-ptxt"><b>캐츠 오늘 할 일' + (ck ? ' · ' + esc(ck) : '') + '</b><span>'
+    + (t.step2 ? '오늘 캐츠 학습·퀴즈 끝! 🎉' : '캐츠에서 단어·읽기·퀴즈를 마치고 [두 학습 완료 확인]을 누르면 완료!')
+    + '</span></div></div>'
+    + '<button type="button" class="sh-go h231-go cats' + (t.step2 ? ' done' : '') + '" id="h231_btn_cats" onclick="location.href=\'cats.html\'">'
+    + (t.step2 ? '② 캐츠 읽기 완료 · 복습하기 →' : '② 캐츠 읽기 시작하기 →') + '</button></div>';
+  /* 두 화면 오가기 버튼 */
+  h += '<div class="h231-links">'
+    + '<a class="h231-link" href="cats.html">🐱 캐츠 잉글리시 열기</a>'
+    + '<a class="h231-link" href="edukids.html">🎒 에듀키즈 열기</a></div>';
+  h += '<div class="sh-note2">캐츠에서 [두 학습 완료 확인]까지 누르면 ② 완료 · 캐츠·에듀키즈 맨 위 <b>📚 탑에듀 단어앱</b> 버튼으로 바로 돌아와요.</div></div>';
+  return h;
+}
 /* 초5(하린·해솔) — 학원 영어 수업 없음. 매일 집 할 일만: ① 초6 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈 + 에듀키즈 */
 function v220TodoElem5(me, today) {
   var ban = '초5', name = me.name || '';
+  if (h231IsHarin(ban, name)) return h231HarinTodoHtml(me, today);
   var plan = null; try { plan = dailyPlan(me); } catch (e) {}
   var h = '<div class="sh-sec" id="sh_home_todo">' + v220TodoHead('매일');
   /* v223: 3개 할 일 순서 = ① 초6 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈 */
@@ -14496,6 +14639,11 @@ function v220HomeTodoStatus(me) {
   function add(ok) { total++; if (ok) done++; }
   try {
     if (ban === '초5') {
+      if (h231IsHarin(ban, name)) {
+        /* v231: 하린 — ① 단어 공부(초6 예습 + 능률VOCA 1 Day) / ② 캐츠 읽기(캐츠 오늘 할 일 완료) 2단계 */
+        var ht = h231HarinTodo({ ban: ban, name: name }, hpToday());
+        total = 2; done = ht.done;
+      } else {
       var p = null; try { p = dailyPlan(me); } catch (e) {}
       add(!!(p && p.done));
       var ir = null; try { ir = irregToday(ban, name); } catch (e) {}
@@ -14504,6 +14652,7 @@ function v220HomeTodoStatus(me) {
       add(ird);
       var g6 = v220G6Today(ban, name), g6d = false; try { g6d = !!(g6 && isSetCompleteByName(ban, name, g6.name)); } catch (e) {}
       add(g6d);
+      }
     } else if (ban === '풍덕초6') {
       var ds = v220NextSsDays(ban), all = ds.length > 0;
       ds.forEach(function (d) { var o = false; try { o = isSetCompleteByName(ban, name, d.name); } catch (e) {} if (!o) all = false; });
@@ -14603,6 +14752,14 @@ function v220TouchedToday(ban, name) {
       return false;
     }
     if (ban === '초5') {
+      if (h231IsHarin(ban, name)) {
+        /* v231: 하린 — ① 단어 공부(초6 예습·능률VOCA 1 Day) 또는 ② 캐츠 읽기(오늘 완료) 중 오늘 실제로 끝낸 기록 */
+        var ht2 = h231HarinTodo({ ban: ban, name: name }, t);
+        if (ht2.step2) return true;
+        if (ht2.g6 && dayDoneAt(ban, name, ht2.g6.name) === t) return true;
+        if (ht2.planDone) return true;
+        return false;
+      }
       var p = null; try { p = dailyPlan({ ban: ban, name: name }); } catch (e) {}
       if (p && p.done) return true;
       try { if (vqDoneToday(ban, name)) return true; } catch (e) {}
