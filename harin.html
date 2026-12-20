@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>하린이의 1주일 공부 플래너 & 닥달 코치</title>
+  <title>하린이의 겨울방학 플래너 & 닥달 코치</title>
   <link rel="manifest" href="manifest-harin.json">
   <link rel="apple-touch-icon" href="harin-icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -346,6 +346,50 @@
       z-index: 9500; display: flex; align-items: center; gap: 8px;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ===== v232: 겨울방학 기간 전환 · 낮 자유시간 · 완주 도서관 ===== */
+    .period-tabs { display: flex; gap: 6px; margin-top: 12px; }
+    .period-tab {
+      flex: 1; border: 1.5px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.16);
+      color: #ffffff; border-radius: 12px; padding: 7px 6px; cursor: pointer;
+      font-family: 'Pretendard', sans-serif; font-size: 12px; font-weight: 700; line-height: 1.25;
+      white-space: nowrap;
+    }
+    .period-tab span { display: block; font-size: 10.5px; font-weight: 600; opacity: 0.92; margin-top: 1px; }
+    .period-tab.on { background: #ffffff; color: #5b21b6; border-color: #ffffff; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+    .period-note { margin-top: 6px; font-size: 11px; color: #f3e8ff; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 18px; }
+    .period-auto {
+      background: rgba(255,255,255,0.24); color: #fff; border: none; border-radius: 999px;
+      padding: 3px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: 'Pretendard', sans-serif;
+    }
+    .free-card {
+      margin: 0 16px 12px; padding: 13px 15px; border-radius: 18px; border: 2.5px dashed #a78bfa;
+      background: linear-gradient(135deg, #f5f3ff, #ffffff); text-align: center;
+    }
+    .free-card.unlocked {
+      border-style: solid; border-color: #10b981;
+      background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
+    }
+    .free-title { font-family: 'Maplestory', sans-serif; font-size: 14.5px; font-weight: 700; color: #5b21b6; line-height: 1.35; }
+    .free-card.unlocked .free-title { color: #047857; }
+    .free-sub { font-size: 12px; font-weight: 600; color: #6b7280; margin-top: 4px; line-height: 1.45; word-break: keep-all; }
+    .free-card.unlocked .free-sub { color: #065f46; }
+    .item-sub { font-size: 11.5px; font-weight: 600; color: #6b7280; margin-top: 2px; line-height: 1.45; word-break: keep-all; }
+    .item-card.done .item-sub { color: #7ba05b; }
+    .lib-box { margin: 0 16px; padding: 14px; border-radius: 18px; border: 2px solid #fcd34d; background: linear-gradient(135deg, #fffbeb, #ffffff); box-shadow: 0 3px 12px rgba(245, 158, 11, 0.12); }
+    .lib-form { display: flex; flex-direction: column; gap: 6px; }
+    .lib-form input { width: 100%; border: 1.5px solid #fde68a; border-radius: 11px; padding: 9px 11px; font-family: 'Pretendard', sans-serif; font-size: 13px; font-weight: 600; color: #334155; background: #fff; }
+    .lib-form input:focus { outline: none; border-color: #f59e0b; }
+    .lib-add { width: 100%; border: none; border-radius: 12px; padding: 10px; background: linear-gradient(135deg, #f59e0b, #f97316); color: #fff; font-family: 'Maplestory', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3); }
+    .lib-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    .lib-empty { font-size: 12px; font-weight: 600; color: #a16207; text-align: center; padding: 8px 0 2px; line-height: 1.5; word-break: keep-all; }
+    .lib-item { display: flex; align-items: flex-start; gap: 8px; background: #fff; border: 1.5px solid #fef3c7; border-radius: 13px; padding: 10px 11px; }
+    .lib-item-main { flex: 1; min-width: 0; }
+    .lib-item-title { font-size: 13.5px; font-weight: 800; color: #92400e; line-height: 1.35; word-break: keep-all; }
+    .lib-item-note { font-size: 12px; font-weight: 600; color: #475569; margin-top: 3px; line-height: 1.45; word-break: keep-all; }
+    .lib-item-date { font-size: 10.5px; font-weight: 700; color: #b45309; margin-top: 3px; }
+    .lib-del { border: none; background: #fef3c7; color: #b45309; border-radius: 8px; width: 26px; height: 26px; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -353,9 +397,15 @@
     <!-- Header -->
     <div class="header">
       <div class="top-bar">
-        <div class="title">⭐ 하린이 주간 공부 습관</div>
+        <div class="title">❄️ 하린이 겨울방학 플래너</div>
         <div style="display:flex;gap:6px;align-items:center;"><button id="btn_app_refresh" onclick="forceAppRefresh(event)" style="background:rgba(255,255,255,0.25);color:white;font-size:11.5px;padding:4px 9px;border:none;border-radius:999px;cursor:pointer;font-weight:700;white-space:nowrap;flex-shrink:0">🔄 새로고침</button><div class="badge-mode" id="btn_toggle_mode">👧 하린이 모드</div></div>
       </div>
+      <!-- v232: 겨울방학 기간 전환 (1기 12/21~1/6 · 2기 1/7~3/1) — 오늘 날짜 기준 자동 + 미리 보기 버튼 -->
+      <div class="period-tabs" id="period_tabs">
+        <button type="button" class="period-tab" data-p="1">1기 ~1/6<span>12/21~1/6 · 조이 화상영어</span></button>
+        <button type="button" class="period-tab" data-p="2">2기 1/7~<span>1/7~3/1 · 수학학원 오전</span></button>
+      </div>
+      <div class="period-note"><span id="period_note"></span><button type="button" class="period-auto" id="period_auto" style="display:none">오늘로 돌리기</button></div>
       <div class="coin-box">
         <div style="font-size:13px;font-weight:600">🏆 내 보너스 코인</div>
         <div class="coin-val" id="coin_display">🪙 350P</div>
@@ -375,7 +425,7 @@
       <div class="coach-avatar" id="coach_emoji">🦉</div>
       <div class="coach-content">
         <div class="coach-name">📢 닥달 부엉이 코치</div>
-        <div class="coach-msg" id="coach_text">하린아! 누워있을 시간 없다! 지금 안 하면 밤 11시 반에 못 자! ⏰</div>
+        <div class="coach-msg" id="coach_text">하린아! 겨울방학엔 10시에 일어나 10:30부터 스스로 공부 90분! 12시 전에 끝내면 낮 자유시간이 열려! ⏰</div>
         <button class="btn-nag" id="btn_speak_nag">🔊 잔소리 듣기</button>
       </div>
     </div>
@@ -416,6 +466,9 @@
       </div>
     </div>
 
+    <!-- v232: 🎮 낮 자유시간 달성 카드 (월·금 스스로 공부 완료 시 열림) -->
+    <div id="free_time_card" class="free-card" style="display:none"></div>
+
     <!-- Day Tabs -->
     <div class="day-tabs" id="day_tabs">
       <div class="day-tab" data-d="월">월</div>
@@ -431,20 +484,25 @@
       <span>⏰ 오늘 시간표 & 공부 미션</span>
       <span class="sec-sub" id="cur_day_label">수요일</span>
     </div>
-    <!-- v88: 조이 화상영어 새 시간표가 아직 적용되지 않는 날(11/23 이전 화·목)에만 뜨는 안내 -->
-    <div id="joy_note" style="display:none; margin:0 16px 10px; padding:10px 12px; background:#fffbeb; border:1.5px solid #fcd34d; border-radius:14px; font-size:12.5px; color:#92400e; font-weight:700; line-height:1.5; text-align:left;"></div>
-    <!-- v204: 확정된 공부·휴식 리듬 -->
+    <!-- v232: 겨울방학 기본 규칙 -->
     <div id="rule_hint" style="margin:0 16px 10px; padding:10px 12px; background:#f5f3ff; border:1.5px solid #ddd6fe; border-radius:14px; font-size:12.5px; color:#5b21b6; font-weight:700; line-height:1.55; text-align:left;">
-      ⏱ <b>25분 집중 → 10~15분 휴식</b> 리듬으로! · 🌙 <b>밤 10시 이후엔 새 숙제 X</b> (씻기·독서·자유시간)
+      ❄️ <b>겨울방학 시간표</b> · 🌞 10:00 기상 · 🌙 24:00 취침 · 📺 아라 방송 40분 + 숙제 5문제 10분 · 💬 엄마랑 영어는 저녁 8시대
     </div>
     <div class="card-list" id="schedule_list"></div>
 
-    <!-- Everyday Quests -->
+    <!-- v232: 📚 완주 도서관 — 다 푼 문제집·교재 한 줄 기록 (localStorage) -->
     <div class="sec-title" style="margin-top:14px">
-      <span>🔥 매일 고정 루틴 (총 35~40분)</span>
-      <span class="sec-sub">단어앱·리딩게이트 20분 + 엄마 영어·연산 15~20분</span>
+      <span>📚 완주 도서관</span>
+      <span class="sec-sub" id="library_count">완주 0권</span>
     </div>
-    <div class="card-list" id="everyday_list"></div>
+    <div class="lib-box" id="library_box">
+      <div class="lib-form">
+        <input id="lib_title" type="text" maxlength="40" placeholder="다 푼 교재 이름 (예: 오투 과학 6-1)">
+        <input id="lib_note" type="text" maxlength="90" placeholder="한 줄 기록 (어려웠던 점 · 발전한 점)">
+        <button type="button" class="lib-add" id="lib_add">📚 완주 등록</button>
+      </div>
+      <div class="lib-list" id="library_list"></div>
+    </div>
 
     <!-- Link to English Vocab App -->
     <a href="./" class="voca-link">
@@ -462,127 +520,150 @@
   <div class="toast" id="toast">🎉 +50 코인 획득! 훌륭해!</div>
 
   <script>
-// Weekly Master Data — 2026-12-06 원장님이 확정한 「요일별 공부·휴식 시간 배분」 반영 (v204)
-    /* ===== v204: 하린이 주간 계획표(사진) 전면 반영 =====
-       · 맨 위 = 학원·화상수업(조이 3:00 / 아라영어 4:40·9:30 / 수학학원 / 장원한자 2:20 /
-         국어학원 / 하늘교육 4:10 / 줄넘기 6:30 / 아라수학·아라사회 8:00 / Mom 영어 8:40)
-       · 맨 왼쪽 = 매일 조금씩(탑에듀 단어앱·리딩게이트·ORT·엄마 영어·간단 연산) + 수업 전날 숙제
-         (화 = 수요일 한자·국어 숙제, 수 = 목요일 수학 숙제, 목 = 금요일 하늘교육 숙제)
-       · 아래쪽 = 학원 안 가는 집 공부 시간 → 25분 집중 + 10~15분 휴식, 밤 10시 이후 새 숙제 금지
-       · 화·목 탭은 '다가오는 그 요일'을 보여주는 구조라서, 그 날짜가 11/23 이후일 때만 조이 새 시간(3:00)을 쓴다. */
-    const JOY_CHANGE_FROM = new Date(2026, 10, 23, 0, 0, 0); // 2026-11-23(월)부터 적용
-    const WEEKDAY_NO = { '월': 1, '화': 2, '수': 3, '목': 4, '금': 5 };
+    // v232: 2027 겨울방학 시간표 (2026-12-21 ~ 2027-03-01) — 1기 12/21~1/6 · 2기 1/7~3/1
+    /* ===== v232: 하린이 겨울방학 플래너 =====
+       · 기상 10:00 · 취침 24:00 · 아라온 방송 40분 + 숙제 5문제 10분 · 엄마랑 영어는 저녁 8시대
+       · 1기(12/21~1/6): 화·목 오후 조이 화상영어(15:00~15:25) + 수학학원 16:00~18:20
+       · 2기(1/7~3/1): 화·목 오전 수학학원(12:30~15:00), 조이 종료 → 16:00~18:20 자유시간
+       · 오늘 날짜(new Date())가 2027-01-07 0시를 넘으면 2기로 자동 전환. 상단 버튼으로 1기·2기를 미리 볼 수 있다. */
+    const WINTER_PERIOD_SWITCH = new Date(2027, 0, 7, 0, 0, 0); // 2027-01-07(목) 0시부터 2기
+    let periodOverride = null; // null = 오늘 날짜 기준 자동
+    function autoPeriod() { return new Date().getTime() >= WINTER_PERIOD_SWITCH.getTime() ? 2 : 1; }
+    function activePeriod() { return periodOverride || autoPeriod(); }
 
-    function upcomingDateOf(day) {
-      const no = WEEKDAY_NO[day];
-      if (!no) return null;
-      const d = new Date();
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() + ((no - d.getDay() + 7) % 7));
-      return d;
-    }
-    // 화·목 탭에 조이 화상영어 15:00~15:25 를 보여줄지 (2026-11-23 이후 수업분이면 true)
-    function joyNewTimeOn(day) {
-      if (day !== '화' && day !== '목') return false;
-      const d = upcomingDateOf(day);
-      return !!d && d.getTime() >= JOY_CHANGE_FROM.getTime();
-    }
-
-    /* 월요일 — 여유 있는 날: 낮에 숙제 끝내고 밤 8시 이후엔 자유 (아라영어 4:40 · 아라사회 5:30 · 아라수학 8:00 · Mom 영어 8:40) */
+    /* 월요일 — 낮 스스로 공부 90분을 끝내면 점심 & 자유시간 4시간 30분! */
     const MON_SCHEDULE = [
-      { time: '14:40~15:20', title: '간식 & 휴식 (2:40~3:20)', tag: '휴식' },
-      { time: '15:20~15:50', title: 'TOP 수학 숙제 30분 (25분 집중)', tag: '수학숙제' },
-      { time: '15:50~16:10', title: '탑에듀 단어앱 · ORT 20분', tag: '단어앱', link: './' },
-      { time: '16:10~16:40', title: '아라영어 준비 & 이동 (4:10~4:40)', tag: '이동' },
-      { time: '16:40~17:20', title: '🔴 아라영어 (4:40~5:20)', tag: '영어' },
-      { time: '17:30~18:10', title: '🔴 아라사회 (5:30~6:10)', tag: '사회' },
-      { time: '18:10~18:25', title: '간단 연산 15분 (6:10~6:25)', tag: '연산' },
-      { time: '18:25~19:10', title: '놀이 & 휴식 (6:25~7:10)', tag: '놀이' },
-      { time: '19:10~20:00', title: '저녁 식사 & 가족 시간 (7:10~8:00)', tag: '식사' },
-      { time: '20:00~20:40', title: '🔴 아라수학 (8:00~8:40)', tag: '수학' },
-      { time: '20:40~21:00', title: '💬 엄마랑 영어 Mom 영어 20분', tag: 'Mom영어' },
-      { time: '21:00~23:00', title: '완전 자유시간! 숙제 없음 (9:00~11:00) 🎮', tag: '자유' },
-      { time: '23:30', title: '샤워 후 11시 30분 취침 💤', tag: '취침' }
+      { time: '10:00~10:30', title: '기상 · 아침 식사', tag: '기상' },
+      { time: '10:30~12:00', title: '✏️ 스스로 공부 (엄마 없이 90분)', sub: '화요일 수학 숙제 35분 · 단어앱/캐츠 · 리딩게이트/인사이트 링크 30분 · 연산/오투과학 6-1 25분', tag: '스스로공부', self: true },
+      { time: '12:00~16:30', title: '🍚 점심 & 자유시간 (4시간 30분)', tag: '자유' },
+      { time: '16:40~17:30', title: '🔴 아라영어', sub: '방송 40분 + 숙제 5문제 10분', tag: '영어' },
+      { time: '17:30~18:20', title: '🔴 아라사회', sub: '방송 40분 + 숙제 5문제 10분', tag: '사회' },
+      { time: '18:20~20:00', title: '🍚 저녁 & 자유시간 (1시간 40분)', tag: '자유' },
+      { time: '20:00~20:50', title: '🔴 아라수학', sub: '방송 40분 + 숙제 5문제 10분', tag: '수학' },
+      { time: '20:50~21:10', title: '💬 엄마랑 영어 20분', tag: 'Mom영어' },
+      { time: '21:10~24:00', title: '🎮 자유시간 & 씻고 24:00 취침 💤', tag: '취침' }
     ];
 
-    /* 화요일 — 빡빡한 날: 틈새만 (조이 3:00 · 수학학원 4:00 · 줄넘기 6:30 · 아라영어 8:50) */
-    const TUE_SCHEDULE = [
-      { time: '14:40~15:00', title: '하교 & 준비 (2:40~3:00)', tag: '준비' },
-      { time: '15:00~15:25', title: '🟡 조이 화상영어 1:1 (3:00~3:25)', tag: '화상영어' },
-      { time: '15:30~16:00', title: '간식 & 숨 돌리기 (3:30~4:00) — 공부 X', tag: '휴식' },
-      { time: '16:00~18:20', title: '🔴 수학학원 (4:00~6:20)', tag: '학원' },
-      { time: '18:30~20:00', title: '🟡 신나는 줄넘기 운동 (6:30~8:00)', tag: '운동' },
-      { time: '20:00~20:10', title: '저녁 식사 (운동 끝나고 간단히)', tag: '식사' },
-      { time: '20:10~20:40', title: '수요일 한자 · 국어 숙제 30분', tag: '숙제' },
-      { time: '20:40~20:50', title: '10분 휴식 (눈 감고 쉬기)', tag: '휴식' },
-      { time: '20:50~21:30', title: '🔴 아라영어 (8:50~9:30)', tag: '영어' },
-      { time: '21:30~21:45', title: '탑에듀 단어앱 15분', tag: '단어앱', link: './' },
-      { time: '21:45~23:00', title: '씻고 휴식 — 새 숙제 X', tag: '휴식' },
-      { time: '23:30', title: '샤워 후 11시 30분 취침 💤', tag: '취침' }
+    /* 화요일 1기 (12/21~1/6) — 줄넘기 특강 → 조이 화상영어 → 수학학원 16:00 */
+    const TUE_P1_SCHEDULE = [
+      { time: '10:00~10:30', title: '기상 · 준비', sub: '🔔 10:00 줄넘기 특강 알람', tag: '기상' },
+      { time: '10:30~12:10', title: '🟡 줄넘기 특강', tag: '운동' },
+      { time: '12:10~15:00', title: '🍚 점심 & 자유시간', tag: '자유' },
+      { time: '15:00~15:25', title: '🟡 조이 화상영어 1:1', tag: '화상영어' },
+      { time: '15:25~16:00', title: '휴식', tag: '휴식' },
+      { time: '16:00~18:20', title: '🔴 수학학원', tag: '학원' },
+      { time: '18:30~20:00', title: '🟡 원래 줄넘기', tag: '운동' },
+      { time: '20:00~20:15', title: '🍚 저녁 식사', tag: '식사' },
+      { time: '20:15~20:35', title: '💬 엄마랑 영어 20분', tag: 'Mom영어' },
+      { time: '20:35~20:50', title: '휴식', tag: '휴식' },
+      { time: '20:50~21:40', title: '🔴 아라영어', sub: '방송 40분 + 숙제 5문제 10분', tag: '영어' },
+      { time: '21:40~22:00', title: '수요일 한자 · 국어 숙제 마무리 (1기)', tag: '숙제' },
+      { time: '22:00~24:00', title: '🎮 자유시간 & 씻고 24:00 취침 💤', tag: '취침' }
     ];
 
-    /* 수요일 — 여유 있는 날: 미리 해두기 (장원한자 2:20 · 국어학원 4:10 · 아라사회 5:30 · 아라수학 8:00) */
+    /* 화요일 2기 (1/7~3/1) — 수학학원이 오전 12:30~15:00, 오후 2시간 20분 자유 */
+    const TUE_P2_SCHEDULE = [
+      { time: '10:00~10:30', title: '기상 · 준비', sub: '🔔 10:00 줄넘기 특강 알람', tag: '기상' },
+      { time: '10:30~12:10', title: '🟡 줄넘기 특강', tag: '운동' },
+      { time: '12:10~12:30', title: '점심 · 이동', tag: '이동' },
+      { time: '12:30~15:00', title: '🔴 수학학원 (방학 시간)', tag: '학원' },
+      { time: '15:00~16:00', title: '📚 수요일 한자 · 국어 숙제 (40분) + 문해력 · 독서 (20분)', tag: '숙제' },
+      { time: '16:00~18:20', title: '🎮 자유시간 (2시간 20분)', tag: '자유' },
+      { time: '18:30~20:00', title: '🟡 원래 줄넘기', tag: '운동' },
+      { time: '20:00~20:15', title: '🍚 저녁 식사', tag: '식사' },
+      { time: '20:15~20:35', title: '💬 엄마랑 영어 20분', tag: 'Mom영어' },
+      { time: '20:35~20:50', title: '휴식', tag: '휴식' },
+      { time: '20:50~21:40', title: '🔴 아라영어', sub: '방송 40분 + 숙제 5문제 10분', tag: '영어' },
+      { time: '21:40~22:00', title: '📘 탑에듀 단어앱 · 캐츠 20분', tag: '단어앱', link: './' },
+      { time: '22:00~24:00', title: '🎮 자유시간 & 씻고 24:00 취침 💤', tag: '취침' }
+    ];
+
+    /* 수요일 — 국어학원이 11:00~13:00으로 바뀌면 10:30~11:00 수학 숙제 */
     const WED_SCHEDULE = [
-      { time: '13:50~14:20', title: '하교 & 휴식 (1:50~2:20)', tag: '휴식' },
-      { time: '14:20~15:00', title: '🔴 장원한자 (2:20~3:00)', tag: '한자' },
-      { time: '15:00~15:30', title: '목요일 수학 숙제 30분 (미리 해두기)', tag: '수학숙제' },
-      { time: '15:30~16:00', title: '놀이 30분 (푹 쉬기)', tag: '놀이' },
-      { time: '16:00~16:10', title: '국어학원 준비 (4:00~4:10)', tag: '이동' },
-      { time: '16:10~17:30', title: '🔴 국어학원 (4:10~5:30)', tag: '학원' },
-      { time: '17:30~18:10', title: '🔴 아라사회 (5:30~6:10)', tag: '사회' },
-      { time: '18:10~18:35', title: '탑에듀 단어앱 · 리딩게이트 25분', tag: '단어앱', link: './' },
-      { time: '18:35~19:10', title: '휴식 (6:35~7:10)', tag: '휴식' },
-      { time: '19:10~20:00', title: '저녁 식사 (7:10~8:00)', tag: '식사' },
-      { time: '20:00~20:40', title: '🔴 아라수학 (8:00~8:40)', tag: '수학' },
-      { time: '20:40~23:00', title: '독서 & 자유시간 (8:40~11:00) 📚', tag: '자유' },
-      { time: '23:30', title: '샤워 후 11시 30분 취침 💤', tag: '취침' }
+      { time: '10:00~11:00', title: '기상 · 아침', sub: '국어학원이 11:00로 바뀌면 10:30~11:00 수학 숙제', tag: '기상' },
+      { time: '11:00~14:10', title: '🍚 점심 & 자유시간', sub: '국어학원 11:00~13:00 변경 가능', tag: '자유' },
+      { time: '14:20~15:00', title: '🔴 장원한자', tag: '한자' },
+      { time: '15:00~16:00', title: '목요일 수학 숙제 (30분) + 연산 · 오투과학/한끝사회 (30분)', tag: '숙제' },
+      { time: '16:10~17:30', title: '🔴 국어학원 (현행 기준)', tag: '학원' },
+      { time: '17:30~18:20', title: '🔴 아라사회 (50분)', tag: '사회' },
+      { time: '18:20~20:00', title: '🍚 저녁 & 자유시간', tag: '자유' },
+      { time: '20:00~20:50', title: '🔴 아라수학 (50분)', tag: '수학' },
+      { time: '20:50~21:10', title: '💬 엄마랑 영어 20분', tag: 'Mom영어' },
+      { time: '21:10~21:30', title: '📘 단어앱 · 캐츠 20분', tag: '단어앱', link: './' },
+      { time: '21:30~24:00', title: '🎮 자유시간 & 씻고 24:00 취침 💤', tag: '취침' }
     ];
 
-    /* 목요일 — 빡빡한 날: 금요일 하늘교육 숙제 미리 (조이 3:00 · 수학학원 4:00 · 줄넘기 6:30 · 아라영어 8:50) */
-    const THU_SCHEDULE = [
-      { time: '14:40~15:00', title: '하교 & 준비 (2:40~3:00)', tag: '준비' },
-      { time: '15:00~15:25', title: '🟡 조이 화상영어 1:1 (3:00~3:25)', tag: '화상영어' },
-      { time: '15:30~16:00', title: '간식 & 숨 돌리기 (3:30~4:00) — 공부 X', tag: '휴식' },
-      { time: '16:00~18:20', title: '🔴 수학학원 (4:00~6:20)', tag: '학원' },
-      { time: '18:30~20:00', title: '🟡 신나는 줄넘기 운동 (6:30~8:00)', tag: '운동' },
-      { time: '20:00~20:10', title: '저녁 식사 (운동 끝나고 간단히)', tag: '식사' },
-      { time: '20:10~20:40', title: '금요일 하늘교육 숙제 마무리 30분', tag: '숙제' },
-      { time: '20:40~20:50', title: '10분 휴식 (눈 감고 쉬기)', tag: '휴식' },
-      { time: '20:50~21:30', title: '🔴 아라영어 (8:50~9:30)', tag: '영어' },
-      { time: '21:30~21:50', title: '탑에듀 단어앱 · 간단 연산 20분', tag: '단어앱', link: './' },
-      { time: '21:50~23:00', title: '씻고 휴식 — 새 숙제 X', tag: '휴식' },
-      { time: '23:30', title: '샤워 후 11시 30분 취침 💤', tag: '취침' }
+    /* 목요일 1기 (12/21~1/6) — 조이 화상영어 15:00 · 수학학원 16:00 (12/24·31은 웅진코칭샘 15:10 통화와 겹침) */
+    const THU_P1_SCHEDULE = [
+      { time: '10:00~10:30', title: '기상 · 준비', sub: '🔔 10:00 줄넘기 특강 알람', tag: '기상' },
+      { time: '10:30~12:10', title: '🟡 줄넘기 특강', tag: '운동' },
+      { time: '12:10~15:00', title: '🍚 점심 & 자유시간', tag: '자유' },
+      { time: '15:00~15:25', title: '🟡 조이 화상영어 1:1', sub: '12/24 · 31은 웅진코칭샘 15:10 통화와 겹쳐 시간 조율 필요', tag: '화상영어' },
+      { time: '15:25~16:00', title: '휴식', tag: '휴식' },
+      { time: '16:00~18:20', title: '🔴 수학학원', tag: '학원' },
+      { time: '18:30~20:00', title: '🟡 원래 줄넘기', tag: '운동' },
+      { time: '20:00~20:15', title: '🍚 저녁 식사', tag: '식사' },
+      { time: '20:15~20:35', title: '💬 엄마랑 영어 20분', tag: 'Mom영어' },
+      { time: '20:35~20:50', title: '휴식', tag: '휴식' },
+      { time: '20:50~21:40', title: '🔴 아라영어 (50분)', tag: '영어' },
+      { time: '21:40~22:00', title: '금요일 하늘교육 숙제 마무리 (1기)', tag: '숙제' },
+      { time: '22:00~24:00', title: '🎮 자유시간 & 씻고 24:00 취침 💤', tag: '취침' }
     ];
 
-    /* 금요일 — 주말 전 해방 (하늘교육 4:10 · 아라동화·웅진동화 · 줄넘기 6:30 · Mom 영어 8:40) */
+    /* 목요일 2기 (1/7~3/1) — 수학학원이 오전 12:30~15:00, 오후 2시간 20분 자유 */
+    const THU_P2_SCHEDULE = [
+      { time: '10:00~10:30', title: '기상 · 준비', sub: '🔔 10:00 줄넘기 특강 알람', tag: '기상' },
+      { time: '10:30~12:10', title: '🟡 줄넘기 특강', tag: '운동' },
+      { time: '12:10~12:30', title: '점심 · 이동', tag: '이동' },
+      { time: '12:30~15:00', title: '🔴 수학학원 (방학 시간)', tag: '학원' },
+      { time: '15:00~16:00', title: '📚 금요일 하늘교육 숙제 (40분) + 웅진Tap 중1 선행 (20분)', tag: '숙제' },
+      { time: '16:00~18:20', title: '🎮 자유시간 (2시간 20분)', tag: '자유' },
+      { time: '18:30~20:00', title: '🟡 원래 줄넘기', tag: '운동' },
+      { time: '20:00~20:15', title: '🍚 저녁 식사', tag: '식사' },
+      { time: '20:15~20:35', title: '💬 엄마랑 영어 20분', tag: 'Mom영어' },
+      { time: '20:35~20:50', title: '휴식', tag: '휴식' },
+      { time: '20:50~21:40', title: '🔴 아라영어 (50분)', tag: '영어' },
+      { time: '21:40~22:00', title: '📘 탑에듀 단어앱 · 캐츠 20분', tag: '단어앱', link: './' },
+      { time: '22:00~24:00', title: '🎮 자유시간 & 씻고 24:00 취침 💤', tag: '취침' }
+    ];
+
+    /* 금요일 — 낮 스스로 공부 90분을 끝내면 점심 & 자유시간 4시간! */
     const FRI_SCHEDULE = [
-      { time: '14:40~15:00', title: '간식 & 휴식 (2:40~3:00)', tag: '휴식' },
-      { time: '15:00~15:35', title: '탑에듀 단어앱 · 리딩게이트 · 웅진영어 35분', tag: '단어앱', link: './' },
-      { time: '15:35~16:10', title: '푹 놀기 (3:35~4:10) 🎮', tag: '놀이' },
-      { time: '16:10~17:00', title: '🔴 하늘교육 (4:10~5:00)', tag: '학원' },
-      { time: '17:00~17:25', title: '웅진 TAP · 밀린 숙제 25분', tag: '숙제' },
-      { time: '17:25~18:30', title: '아라동화 · 웅진동화 & 놀이 (5:25~6:30)', tag: '놀이' },
-      { time: '18:30~20:00', title: '🟡 신나는 줄넘기 운동 (6:30~8:00)', tag: '운동' },
-      { time: '20:00~20:40', title: '저녁 식사 & 휴식 (8:00~8:40)', tag: '식사' },
-      { time: '20:40~21:00', title: '💬 엄마랑 영어 Mom 영어 (8:40~9:00)', tag: 'Mom영어' },
-      { time: '21:00~23:00', title: '주말 시작! 자유시간 (9:00~11:00) 🎉', tag: '자유' },
-      { time: '23:30', title: '샤워 후 11시 30분 취침 💤', tag: '취침' }
+      { time: '10:00~10:30', title: '기상 · 아침 식사', tag: '기상' },
+      { time: '10:30~12:00', title: '✏️ 스스로 공부 (엄마 없이 90분)', sub: '단어앱/캐츠 · 리딩게이트 30분 · 웅진Tap 30분 · 한끝사회/오투과학 30분', tag: '스스로공부', self: true },
+      { time: '12:00~16:00', title: '🍚 점심 & 자유시간 (4시간)', tag: '자유' },
+      { time: '16:10~17:00', title: '🔴 하늘교육', tag: '학원' },
+      { time: '17:00~17:30', title: '아라동화 · 자유시간', tag: '자유' },
+      { time: '17:30~17:40', title: '📞 웅진코칭샘 통화', sub: '1/8(금)부터 정상 진행', tag: '통화' },
+      { time: '17:40~18:30', title: '🎮 자유시간', tag: '자유' },
+      { time: '18:30~20:00', title: '🟡 원래 줄넘기', tag: '운동' },
+      { time: '20:00~20:15', title: '🍚 저녁 식사', tag: '식사' },
+      { time: '20:15~20:35', title: '💬 엄마랑 영어 20분', tag: 'Mom영어' },
+      { time: '20:35~21:00', title: '휴식', tag: '휴식' },
+      { time: '21:00~21:50', title: '🔴 한국사능력검정시험 방송 + 숙제 (50분)', tag: '한국사' },
+      { time: '21:50~24:00', title: '🎮 자유시간 & 씻고 24:00 취침 💤', tag: '취침' }
     ];
 
-    /* 토·일 — 밀린 독서·자유시간 위주 (가벼운 복습·단어앱만 선택) */
+    /* 토·일 — 밀린 독서 · 단어앱/캐츠 · 웅진 단평 · 엄마랑 영어 · 자유시간 */
     const WEEKEND_SCHEDULE = [
-      { time: '오전~낮', title: '밀린 독서 하기 (재미있는 책 골라서)', tag: '독서' },
-      { time: '가볍게', title: '복습 & 탑에듀 단어앱 10분 (하고 싶을 때만, 선택)', tag: '단어앱', link: './' },
-      { time: '오후', title: '웅진 1 week · 밀린 숙제 30분만', tag: '숙제' },
-      { time: '자유시간', title: '🎮 온전히 놀기 (아이패드 하루 2~3시간)', tag: '아이패드' }
+      { time: '토요일', title: '📖 밀린 독서 하기 (재미있는 책 골라서)', tag: '독서' },
+      { time: '토요일', title: '📘 탑에듀 단어앱 · 캐츠 20분', tag: '단어앱', link: './' },
+      { time: '일요일', title: '📝 웅진 단평 (국어 2개 · 사회 2개)', tag: '단평' },
+      { time: '일요일', title: '📖 독서 · 자유시간', tag: '독서' },
+      { time: '토·일', title: '💬 엄마랑 영어 20분', tag: 'Mom영어' },
+      { time: '토·일', title: '🎮 자유시간 (아이패드 포함)', tag: '자유' }
     ];
+
+    /* 낮 스스로 공부를 끝내면 열리는 자유시간 (월·금) */
+    const SELF_STUDY_FREE = { '월': '4시간 30분', '금': '4시간' };
 
     function buildSchedule() {
+      const p = activePeriod();
       return {
         '월': MON_SCHEDULE.slice(),
-        '화': TUE_SCHEDULE.slice(),
+        '화': (p === 2 ? TUE_P2_SCHEDULE : TUE_P1_SCHEDULE).slice(),
         '수': WED_SCHEDULE.slice(),
-        '목': THU_SCHEDULE.slice(),
+        '목': (p === 2 ? THU_P2_SCHEDULE : THU_P1_SCHEDULE).slice(),
         '금': FRI_SCHEDULE.slice(),
         '주말': WEEKEND_SCHEDULE.slice()
       };
@@ -591,21 +672,15 @@
     // 오늘 날짜 기준으로 만들어 두고, 자정이 지나면 buildSchedule() 로 다시 계산한다
     let SCHEDULE = buildSchedule();
 
-    /* v204: 매일 고정 루틴 — 총 35~40분 (① 단어앱·리딩게이트/ORT 20분 ② 엄마 영어·간단 연산 15~20분) */
-    const EVERYDAY_HABITS = [
-      { id: 'ev_voca', title: '📘 탑에듀 단어앱 10분', tag: '단어앱', link: './' },
-      { id: 'ev_readinggate', title: '📖 리딩게이트 또는 ORT 10분', tag: '리딩게이트', link: 'edukids.html' },
-      { id: 'ev_mom_eng', title: '💬 엄마랑 영어 (Mom 영어) 10분', tag: 'Mom영어' },
-      { id: 'ev_calc', title: '✏️ 간단 연산 10분', tag: '연산' },
-      { id: 'ev_sleep', title: '샤워 후 밤 11시 30분 취침 지키기 💤', tag: '취침' }
-    ];
+    /* v232: 겨울방학에는 매일 고정 루틴을 따로 두지 않고 요일 시간표 안에 넣어요 (단어앱·캐츠·엄마랑 영어가 시간표에 포함) */
+    const EVERYDAY_HABITS = [];
 
     const NAG_MESSAGES = [
-      "하린아! 누워있을 시간 없다! 지금 안 하면 밤 11시 반에 못 자! ⏰",
-      "탑에듀 단어앱 10분이면 끝난다! 얼른 켜자! 📘",
-      "리딩게이트(또는 ORT) 10분, 엄마랑 영어 10분 — 오늘 40분만 하면 자유시간! 📖",
-      "간단 연산 10분 풀고 코인 받아가! 오늘 아이패드 시간 지켜야지! 🎮",
-      "밤 10시 넘으면 새 숙제 없어! 지금 끝내면 8시부터 쭉 놀 수 있어 🔥"
+      "하린아! 10시에 일어났으면 10:30부터 스스로 공부 90분! 12시 전에 끝내면 낮 자유시간 4시간이 열려! ⏰",
+      "📘 단어앱 · 캐츠 20분이면 끝난다! 얼른 켜자!",
+      "낮에 스스로 공부를 끝내면 오후는 온전히 네 거야! 지금 시작하자! 🎮",
+      "💬 엄마랑 영어는 저녁 8시대! 그 전에 오늘 미션을 다 끝내 두면 밤이 편해져!",
+      "🌙 24:00 취침! 자기 전에 안 한 것 하나만 마저 체크하고 자자!"
     ];
 
     // State
@@ -722,50 +797,138 @@
     }
 
     // Render Lists
-    function renderAll() {
-      renderTabs();
-      document.getElementById('cur_day_label').textContent = curDay === '주말' ? '토·일 주말' : curDay + '요일 스케줄';
-
-      // v88: 이번 주 화·목(11/23 이전)에는 "다음 주부터 3:00~3:25" 안내를 띄워 헷갈리지 않게
-      const joyNoteEl = document.getElementById('joy_note');
-      if (joyNoteEl) {
-        if ((curDay === '화' || curDay === '목') && !joyNewTimeOn(curDay)) {
-          const d = upcomingDateOf(curDay);
-          const n = new Date(d.getTime()); n.setDate(n.getDate() + 7);
-          joyNoteEl.style.display = 'block';
-          joyNoteEl.textContent = '🕒 이번 주 ' + (d.getMonth() + 1) + '/' + d.getDate() + '(' + curDay + ')은 조이 화상영어 수업이 없어요. 다음 주 ' + (n.getMonth() + 1) + '/' + n.getDate() + '(' + curDay + ')부터 3:00~3:25로 바뀝니다.';
-        } else {
-          joyNoteEl.style.display = 'none';
-        }
+    /* v232: 상단 기간 전환 버튼 — [1기 ~1/6] [2기 1/7~]. 오늘 날짜 기준 자동이고, 누르면 그 기간을 미리 본다. */
+    function renderPeriodTabs() {
+      const tabsEl = document.getElementById('period_tabs');
+      if (!tabsEl) return;
+      const auto = autoPeriod();
+      const cur = activePeriod();
+      tabsEl.querySelectorAll('.period-tab').forEach(btn => {
+        btn.className = 'period-tab' + (+btn.dataset.p === cur ? ' on' : '');
+        btn.onclick = () => {
+          if (+btn.dataset.p === cur) return;
+          periodOverride = (+btn.dataset.p === auto) ? null : +btn.dataset.p;
+          SCHEDULE = buildSchedule();
+          renderAll();
+          showToast(+btn.dataset.p === 2 ? '2기 시간표 (1/7~3/1)' : '1기 시간표 (12/21~1/6)');
+        };
+      });
+      const noteEl = document.getElementById('period_note');
+      const autoBtn = document.getElementById('period_auto');
+      if (noteEl) {
+        noteEl.textContent = (cur === auto) ? '🕒 오늘 날짜에 맞춰 자동 적용 중' : '👀 미리 보기 중 — 오늘은 ' + auto + '기 시간표예요';
       }
-      
+      if (autoBtn) {
+        autoBtn.style.display = (periodOverride && periodOverride !== auto) ? 'inline-block' : 'none';
+        autoBtn.onclick = () => { periodOverride = null; SCHEDULE = buildSchedule(); renderAll(); };
+      }
+    }
+
+    /* v232: 🎮 낮 자유시간 달성 카드 — 월·금 스스로 공부(10:30~12:00)를 체크하면 열림 */
+    function selfStudyIndexOf(day) {
+      const items = SCHEDULE[day] || [];
+      for (let i = 0; i < items.length; i++) if (items[i].self) return i;
+      return -1;
+    }
+    function renderFreeTimeCard() {
+      const el = document.getElementById('free_time_card');
+      if (!el) return;
+      const free = SELF_STUDY_FREE[curDay];
+      const idx = selfStudyIndexOf(curDay);
+      if (!free || idx < 0) { el.style.display = 'none'; el.innerHTML = ''; return; }
+      const done = !!state.checks[keyOf(curDay, 'sch', idx)];
+      el.style.display = 'block';
+      el.className = 'free-card' + (done ? ' unlocked' : '');
+      if (done) {
+        el.innerHTML = '<div class="free-title">🎉 낮 스스로 공부 완료! 낮 자유시간 ' + free + ' 달성!</div>' +
+          '<div class="free-sub">10:30~12:00 스스로 공부를 끝냈어요. 이제 오늘 낮은 온전히 하린이 자유시간! 🎮</div>';
+      } else {
+        el.innerHTML = '<div class="free-title">🎮 오늘 낮 자유시간 ' + free + '</div>' +
+          '<div class="free-sub">10:30~12:00 <b>스스로 공부</b>를 끝내고 체크하면 낮 자유시간이 열려요!</div>';
+      }
+    }
+
+    /* ===== v232: 📚 완주 도서관 — 다 푼 문제집·교재를 한 줄 기록으로 남기기 (localStorage) ===== */
+    const LIBRARY_KEY = 'harin_finish_library_v1';
+    function loadLibrary() {
+      try {
+        const raw = localStorage.getItem(LIBRARY_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveLibrary(arr) { try { localStorage.setItem(LIBRARY_KEY, JSON.stringify(arr || [])); } catch (e) {} }
+    function libEsc(s) {
+      return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function renderLibrary() {
+      const listEl = document.getElementById('library_list');
+      const countEl = document.getElementById('library_count');
+      if (!listEl) return;
+      const arr = loadLibrary();
+      if (countEl) countEl.textContent = '완주 ' + arr.length + '권';
+      if (!arr.length) {
+        listEl.innerHTML = '<div class="lib-empty">아직 완주 기록이 없어요.<br>문제집 한 권을 다 풀면 여기에 한 줄로 남겨 보세요! 📖</div>';
+        return;
+      }
+      listEl.innerHTML = arr.map((r, i) => `
+        <div class="lib-item">
+          <div class="lib-item-main">
+            <div class="lib-item-title">📕 ${libEsc(r.t)}</div>
+            ${r.n ? `<div class="lib-item-note">💬 ${libEsc(r.n)}</div>` : ''}
+            <div class="lib-item-date">${libEsc(r.d || '')} 완주</div>
+          </div>
+          <button type="button" class="lib-del" data-i="${i}" aria-label="기록 지우기">✕</button>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('.lib-del').forEach(btn => {
+        btn.onclick = () => {
+          const arr2 = loadLibrary();
+          const idx = +btn.dataset.i;
+          if (!arr2[idx]) return;
+          if (!confirm('이 완주 기록을 지울까요?\n' + arr2[idx].t)) return;
+          arr2.splice(idx, 1);
+          saveLibrary(arr2);
+          renderLibrary();
+          showToast('완주 기록을 지웠어요');
+        };
+      });
+    }
+    function addLibraryEntry() {
+      const tEl = document.getElementById('lib_title');
+      const nEl = document.getElementById('lib_note');
+      const title = tEl ? String(tEl.value || '').trim() : '';
+      const note = nEl ? String(nEl.value || '').trim() : '';
+      if (!title) { showToast('다 푼 교재 이름을 먼저 적어 주세요'); if (tEl) { try { tEl.focus(); } catch (e) {} } return; }
+      const arr = loadLibrary();
+      const now = new Date();
+      arr.unshift({ t: title, n: note, d: (now.getMonth() + 1) + '/' + now.getDate() });
+      saveLibrary(arr);
+      if (tEl) tEl.value = '';
+      if (nEl) nEl.value = '';
+      renderLibrary();
+      try { playCorrectSound(); } catch (e) {}
+      showToast('📚 완주 도서관에 기록했어요!');
+    }
+
+    function renderAll() {
+      renderPeriodTabs();
+      renderTabs();
+      const pName = activePeriod() === 2 ? '2기 (1/7~3/1)' : '1기 (12/21~1/6)';
+      document.getElementById('cur_day_label').textContent = (curDay === '주말' ? '토·일 주말' : curDay + '요일') + ' · ' + pName;
+
       const schEl = document.getElementById('schedule_list');
       const items = SCHEDULE[curDay] || [];
       schEl.innerHTML = items.map((it, idx) => {
         const key = keyOf(curDay, 'sch', idx);
         const done = !!state.checks[key];
         return `
-          <div class="item-card ${done ? 'done' : ''}" data-k="${key}">
+          <div class="item-card ${done ? 'done' : ''}" data-k="${key}"${it.self ? ' data-self="1"' : ''}>
             <div class="check-btn">${done ? '✔' : ''}</div>
             <div class="item-info">
-              <div class="item-time">${it.time} <span class="item-tag">${it.tag}</span></div>
+              <div class="item-time">${it.time} <span class="item-tag">${it.tag}</span>${it.self ? ' <span class="item-tag" style="background:#e0e7ff;color:#4338ca">⭐ 낮 자유시간</span>' : ''}</div>
               <div class="item-text">${it.title} ${it.link ? `<a href="${it.link}" onclick="event.stopPropagation()" style="display:inline-block;margin-left:6px;padding:2px 7px;background:#6366f1;color:white;border-radius:6px;font-size:11px;text-decoration:none;font-weight:700">학습하기 →</a>` : "" }</div>
-            </div>
-            <div class="item-reward">+50P</div>
-          </div>
-        `;
-      }).join('');
-
-      const evEl = document.getElementById('everyday_list');
-      evEl.innerHTML = EVERYDAY_HABITS.map(ev => {
-        const key = keyOf(curDay, 'ev', ev.id);
-        const done = !!state.checks[key];
-        return `
-          <div class="item-card ${done ? 'done' : ''}" data-k="${key}">
-            <div class="check-btn">${done ? '✔' : ''}</div>
-            <div class="item-info">
-              <div class="item-time">매일 루틴 <span class="item-tag">${ev.tag}</span></div>
-              <div class="item-text">${ev.title} ${ev.link ? `<a href="${ev.link}" onclick="event.stopPropagation()" style="display:inline-block;margin-left:6px;padding:2px 7px;background:#ec4899;color:white;border-radius:6px;font-size:11px;text-decoration:none;font-weight:700">학습하기 →</a>` : "" }</div>
+              ${it.sub ? `<div class="item-sub">${it.sub}</div>` : ''}
             </div>
             <div class="item-reward">+50P</div>
           </div>
@@ -781,7 +944,11 @@
           if (!wasDone) {
             playCorrectSound();
             state.coins = (state.coins || 0) + 50;
-            showToast('🎉 +50 코인 획득! 참 잘했어요!');
+            if (card.dataset.self === '1' && SELF_STUDY_FREE[curDay]) {
+              showToast('🎉 스스로 공부 완료! 낮 자유시간 ' + SELF_STUDY_FREE[curDay] + ' 달성!');
+            } else {
+              showToast('🎉 +50 코인 획득! 참 잘했어요!');
+            }
           } else {
             state.coins = Math.max(0, (state.coins || 0) - 50);
           }
@@ -790,6 +957,7 @@
         };
       });
 
+      renderFreeTimeCard();
       renderProgress();
       updateCoach();
       renderStreakBanner();
@@ -854,7 +1022,7 @@
     function todayKey() { return dateKeyOf(new Date()); }
     function prevDayKey() { var d = new Date(); d.setDate(d.getDate() - 1); return dateKeyOf(d); }
     /* 체크 키 = 날짜|요일|종류|항목 — 매주 같은 요일 체크가 그대로 남아 저절로 100%가 되던 문제 수정 */
-    function keyOf(day, kind, id) { return todayKey() + '|' + day + '|' + kind + '|' + id; }
+    function keyOf(day, kind, id) { return todayKey() + '|p' + activePeriod() + '|' + day + '|' + kind + '|' + id; }
 
     function loadStreak() {
       try {
@@ -956,7 +1124,7 @@
       var now = new Date();
       var hh = now.getHours();
       var nowMin = hh * 60 + now.getMinutes();
-      var remainBed = (23 * 60 + 30) - nowMin;
+      var remainBed = (hh >= 18) ? (24 * 60) - nowMin : -1; // v232: 겨울방학 취침 24:00
       var cls, mood, msg, tag, btn;
 
       if (info.all) {
@@ -969,20 +1137,20 @@
         btn = '오늘 1일차 시작 →';
       } else if (hh >= 5 && hh < 12) {
         cls = 's-calm'; mood = '😊'; tag = (n > 0 ? '오늘 미완료' : '아직 시작 전');
-        msg = (n > 0 ? ('아침에 10분만 하면 <b>' + n + '일 연속</b> 지켜져! 저녁이 훨씬 편해져~') : '아침에 10분이면 끝나. <b>오늘부터 1일차</b> 시작해볼까?');
+        msg = (n > 0 ? ('10시에 일어났지? 10:30부터 <b>스스로 공부 90분</b>만 하면 <b>' + n + '일 연속</b> 지켜져! 낮 자유시간도 열려~') : '10:30부터 90분만 하면 <b>낮 자유시간 4시간</b>이 열려. <b>오늘부터 1일차</b> 시작해볼까?');
         btn = '지금 10분만 하기 →';
       } else if (hh >= 12 && hh < 18) {
         cls = 's-nudge'; mood = '😯'; tag = (n > 0 ? '오늘 미완료' : '아직 시작 전');
-        msg = (n > 0 ? ('어? 하교했는데 오늘 아직 안 했네. <b>' + n + '일 연속</b> 지금 지키자!') : '하교했으면 지금부터 하나씩! <b>오늘 1일차</b> 시작!');
+        msg = (n > 0 ? ('점심 먹었으면 오늘 아직 안 했네. <b>' + n + '일 연속</b> 지금 지키자!') : '점심 먹었으면 지금부터 하나씩! <b>오늘 1일차</b> 시작!');
         btn = '지금부터 하나씩 →';
       } else if (hh >= 18 && hh < 22) {
         cls = 's-warn'; mood = '😰'; tag = '오늘 미완료';
-        msg = (n > 0 ? ('<b>오늘 안 하면 ' + n + '일 스트릭 끊겨!</b> 자기 전까지 얼른 끝내자!') : '오늘 안 하면 <b>0일</b>이야! 자기 전 30분이면 끝나.');
+        msg = (n > 0 ? ('💬 엄마랑 영어 8시대! <b>오늘 안 하면 ' + n + '일 스트릭 끊겨!</b> 자기 전까지 얼른 끝내자!') : '💬 엄마랑 영어 8시대! 오늘 안 하면 <b>0일</b>이야! 자기 전 30분이면 끝나.');
         btn = '지금 바로 시작 →';
       } else {
         cls = 's-rage'; mood = '😡'; tag = '마감 임박';
         if (hh >= 22) {
-          msg = (remainBed > 0 ? ('<b>23시 30분 취침까지 ' + remainBed + '분!</b> 지금 안 하면 스트릭 리셋!') : '<b>취침 시간 넘었어!</b> 그래도 10분만 하면 스트릭 살아나!');
+          msg = (remainBed > 0 ? ('<b>24:00 취침까지 ' + remainBed + '분!</b> 지금 안 하면 스트릭 리셋!') : '<b>취침 시간 넘었어!</b> 그래도 10분만 하면 스트릭 살아나!');
         } else {
           msg = (n > 0 ? ('<b>새벽이야!</b> 지금 시작하면 <b>' + (n + 1) + '일차</b>로 이어져. 얼른 하고 자자!') : '<b>이 시간까지 안 했어?</b> 지금 10분만 하고 얼른 자자!');
         }
@@ -1200,7 +1368,7 @@
       var on = !!st.enabled && perm === 'granted';
       var permTxt = perm === 'granted' ? '허용됨 ✓' : (perm === 'denied' ? '차단됨 (설정에서 허용 필요)' : (perm === 'unsupported' ? '이 브라우저는 웹 알림 미지원' : '아직 허용 안 됨'));
       var permCls = perm === 'granted' ? 'ok' : 'no';
-      var presets = [['16:00', '하교 직후'], ['20:00', '저녁'], ['21:30', '자기 전']];
+      var presets = [['16:00', '오후'], ['20:00', '저녁'], ['21:30', '자기 전']];
       var cur = st.time || '20:00';
       var h = '';
       h += '<div class="nc-head"><div class="nc-title">🔔 매일 플래너 알림</div><button type="button" class="nc-x" id="ncClose" aria-label="닫기">✕</button></div>';
@@ -1381,6 +1549,13 @@
     migrateChecks();
     renderCoins();
     renderAll();
+    renderLibrary();
+    var libAddBtn = document.getElementById('lib_add');
+    if (libAddBtn) libAddBtn.onclick = addLibraryEntry;
+    ['lib_title', 'lib_note'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('keydown', function (e) { if (e && e.key === 'Enter') { e.preventDefault(); addLibraryEntry(); } });
+    });
     startReminderLoop();
     setInterval(tickDayRollover, 60000);
     document.addEventListener('visibilitychange', function () {
