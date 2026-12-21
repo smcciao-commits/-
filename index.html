@@ -3783,7 +3783,8 @@ function dailyPlan(me){
   if (ban === '초5') {
     var d = null;
     try { d = ch5DailyInfo(ban, name); } catch(e){}
-    if (d) { try { if (h233HasSchoolPlan(ban, name)) d = h231OneDayPlan(ban, name, d); } catch(e){} d.ch5 = true; return d; }
+    /* v234: 초5 이하린·손해솔도 다른 초5 처럼 기본 일일학습(능률VOCA 2 Day)을 쓴다 */
+    if (d) { d.ch5 = true; return d; }
   }
   /* v160: 수지중1·수지중2는 12/13까지 기말 시험범위 단어만 */
   try { var exw = examWordWin(ban); if (exw) return exwDailyPlan(ban, name, exw); } catch (e) {}
@@ -13023,7 +13024,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v233';
+var TOPEDU_APP_VERSION = 'v234';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -13708,8 +13709,6 @@ function recordDailyStudy(ban,name,setName,isComplete,justCompleted){
     var dp = dailyPlan({ ban: ban, name: name });
     if (dp) goalDone = !!dp.done;
   } catch(e){}
-  /* v231: 초5 이하린 — ① 단어 공부 + ② 캐츠 읽기 2단계를 모두 끝내야 오늘 완료(일일완료·스트릭) */
-  try { if (h233HasSchoolPlan(ban, name)) goalDone = v220GoalDone(ban, name); } catch(e){}
   if((setDone && markToday) || goalDone) { if(setName) d.doneSet = setName; }
   if(goalDone){
     d.done = 1; d.doneAt = Date.now();
@@ -14103,15 +14102,18 @@ function v220NextListenDay(ds) {
   for (var i = 1; i <= 8; i++) { var x = hpAdd(d, i); if (HW_LISTEN_DAYS.indexOf(x.getDay()) >= 0) return hpMMDD(hpFmt(x)) + '(' + HP_WD[x.getDay()] + ')'; }
   return '';
 }
-/* 초5 초6 예습 — [초6] 천재(함) 2022 1~12과 중 아직 안 끝낸 첫 과 (다 끝냈으면 1과 복습) */
+/* 초5 초6 예습 — 자기 교과서(손해솔 [초6] 아이스크림(박유미) 2022 / 그 밖의 초5 [초6] 천재(함) 2022) 1~12과 중
+   오늘 이미 끝낸 과가 있으면 그 과로 고정, 없으면 아직 안 끝낸 첫 과 (다 끝냈으면 1과 복습) — v234 */
 function v220G6Today(ban, name) {
-  if(h233IsHaesol(ban,name))return h231G6Today(ban,name);
-  var list = [], n, nm;
+  var prefix = h233SchoolPrefix(ban, name), list = [], n, nm, t = tdKey();
   for (n = 1; n <= 12; n++) {
-    nm = '[초6] 천재(함) 2022 ' + n + '과';
+    nm = prefix + n + '과';
     if (typeof ALL_WORD_SETS !== 'undefined' && ALL_WORD_SETS[nm]) list.push({ name: nm, lbl: n + '과' });
   }
   if (!list.length) return null;
+  for (n = 0; n < list.length; n++) {
+    try { if (dayDoneAt(ban, name, list[n].name) === t) return list[n]; } catch (e) {}
+  }
   for (n = 0; n < list.length; n++) {
     var ok = false; try { ok = isSetCompleteByName(ban, name, list[n].name); } catch (e) {}
     if (!ok) return list[n];
@@ -14404,6 +14406,8 @@ function vqSubmit() {
   try { window.scrollTo(0, box ? (box.offsetTop - 60) : 0); } catch (e) {}
 }
 /* ============ v231: 초5 이하린 전용 — ① 단어 공부 → ② 캐츠 읽기 2단계 오늘의 할 일 ============
+   ※ v234(12/21 수민 님 지시): 이하린도 손해솔과 똑같이 '자기 교과서 예습 + 능률VOCA 2 Day + ORT 영상독후퀴즈' 3줄 오늘의 할 일을 쓴다.
+      아래 v231 2단계 함수·CSS 는 더 이상 홈에서 쓰지 않는다(교과서별 h233* 도우미만 계속 사용).
    수민 님 합의(12/19): 다른 학생(초5 손해솔 포함)·다른 반은 그대로 두고 이하린만 2단계로 묶는다.
    · ① 단어 공부 = 초6 예습(천재 함 2022) 1과 단어 + 능률VOCA 초등필수 하루 1 Day
    · ② 캐츠 읽기 = cats.html(에듀키즈) '오늘 할 일'(단어·듣고 읽기·내용퀴즈 + 학교 영어 반 과)을 실제로 마쳐야 완료
@@ -14519,7 +14523,7 @@ function h231HarinTodoHtml(me, today) {
 /* 초5(하린·해솔) — 학원 영어 수업 없음. 매일 집 할 일만: ① 초6 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈 + 에듀키즈 */
 function v220TodoElem5(me, today) {
   var ban = '초5', name = me.name || '';
-  if (h233HasSchoolPlan(ban, name)) return h231HarinTodoHtml(me, today);
+  /* v234: 초5 이하린·손해솔도 ① 자기 교과서 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈(ORT) 로 똑같이 (교과서 출판사만 다름) */
   var plan = null; try { plan = dailyPlan(me); } catch (e) {}
   var h = '<div class="sh-sec" id="sh_home_todo">' + v220TodoHead('매일');
   /* v223: 3개 할 일 순서 = ① 초6 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈 */
@@ -14539,7 +14543,7 @@ function v220TodoElem5(me, today) {
   if (g6) {
     var g6ok = false; try { g6ok = isSetCompleteByName(ban, name, g6.name); } catch (e) {}
     _g6Row += _shRow(g6ok ? '✅' : '🎒',
-      '<b>초6 예습 · ' + esc(g6.lbl) + ' 단어</b><span>2022 개정 천재(함) 6학년 — '
+      '<b>초6 예습 · ' + esc(g6.lbl) + ' 단어</b><span>2022 개정 ' + (h233IsHaesol(ban, name) ? '아이스크림(박유미)' : '천재(함)') + ' 6학년 — '
         + (g6ok ? '오늘 과 끝! 🎉' : '단어와 예문 미리 보기 (내년 6학년 예습)') + '</span>',
       g6ok ? '🔁 복습' : '단어장 →', "hpOpenWord('" + v220Jsq(g6.name) + "')", '', 0);
   }
@@ -14648,11 +14652,6 @@ function v220HomeTodoStatus(me) {
   function add(ok) { total++; if (ok) done++; }
   try {
     if (ban === '초5') {
-      if (h233HasSchoolPlan(ban, name)) {
-        /* v231: 하린 — ① 단어 공부(초6 예습 + 능률VOCA 1 Day) / ② 캐츠 읽기(캐츠 오늘 할 일 완료) 2단계 */
-        var ht = h231HarinTodo({ ban: ban, name: name }, hpToday());
-        total = 2; done = ht.done;
-      } else {
       var p = null; try { p = dailyPlan(me); } catch (e) {}
       add(!!(p && p.done));
       var ir = null; try { ir = irregToday(ban, name); } catch (e) {}
@@ -14661,7 +14660,6 @@ function v220HomeTodoStatus(me) {
       add(ird);
       var g6 = v220G6Today(ban, name), g6d = false; try { g6d = !!(g6 && isSetCompleteByName(ban, name, g6.name)); } catch (e) {}
       add(g6d);
-      }
     } else if (ban === '풍덕초6') {
       var ds = v220NextSsDays(ban), all = ds.length > 0;
       ds.forEach(function (d) { var o = false; try { o = isSetCompleteByName(ban, name, d.name); } catch (e) {} if (!o) all = false; });
@@ -14761,14 +14759,6 @@ function v220TouchedToday(ban, name) {
       return false;
     }
     if (ban === '초5') {
-      if (h233HasSchoolPlan(ban, name)) {
-        /* v231: 하린 — ① 단어 공부(초6 예습·능률VOCA 1 Day) 또는 ② 캐츠 읽기(오늘 완료) 중 오늘 실제로 끝낸 기록 */
-        var ht2 = h231HarinTodo({ ban: ban, name: name }, t);
-        if (ht2.step2) return true;
-        if (ht2.g6 && dayDoneAt(ban, name, ht2.g6.name) === t) return true;
-        if (ht2.planDone) return true;
-        return false;
-      }
       var p = null; try { p = dailyPlan({ ban: ban, name: name }); } catch (e) {}
       if (p && p.done) return true;
       try { if (vqDoneToday(ban, name)) return true; } catch (e) {}
