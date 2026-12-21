@@ -2037,7 +2037,7 @@ function wsApply(d, at, skipped) {
     var s = d[k] || {}, list = Array.isArray(s.words) ? s.words : [];
     if (!k || !list.length) continue;
     list = wsScopeFilter(k, list);   /* v206: 8과 대화문 전용 어휘 제외 */
-    for (var wi = 0; wi < list.length; wi++) wsSplitEtym(list[wi]);
+    for (var wi = 0; wi < list.length; wi++) { wsSplitEtym(list[wi]); h233NormalizeSchoolWord(k,list[wi]); }
     ALL_WORD_SETS[k] = { target: s.target || '전체', words: list };
     names[k] = 1; n++; w += list.length;
   }
@@ -3783,7 +3783,7 @@ function dailyPlan(me){
   if (ban === '초5') {
     var d = null;
     try { d = ch5DailyInfo(ban, name); } catch(e){}
-    if (d) { try { if (h231IsHarin(ban, name)) d = h231OneDayPlan(ban, name, d); } catch(e){} d.ch5 = true; return d; }
+    if (d) { try { if (h233HasSchoolPlan(ban, name)) d = h231OneDayPlan(ban, name, d); } catch(e){} d.ch5 = true; return d; }
   }
   /* v160: 수지중1·수지중2는 12/13까지 기말 시험범위 단어만 */
   try { var exw = examWordWin(ban); if (exw) return exwDailyPlan(ban, name, exw); } catch (e) {}
@@ -3881,6 +3881,8 @@ function openDailyQuest(me){
   alert('아직 올라온 학습이 없어요. 선생님께 세트를 올려달라고 해요!');
 }
 
+Object.keys(ALL_WORD_SETS).forEach(function(n){var d=ALL_WORD_SETS[n];(d.words||[]).forEach(function(w){h233NormalizeSchoolWord(n,w);});});
+Object.assign(ALL_WORD_SETS,{"[초6] 아이스크림(박유미) 2022 1과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "first", "m": "첫 번째의", "e": "My classroom is on the first floor.", "k": "내 교실은 1층에 있어요."}, {"w": "second", "m": "두 번째의", "e": "It is on the second floor.", "k": "그것은 2층에 있어요."}, {"w": "third", "m": "세 번째의", "e": "The music room is on the third floor.", "k": "음악실은 3층에 있어요."}, {"w": "fourth", "m": "네 번째의", "e": "I am in the fourth grade.", "k": "나는 4학년이에요."}, {"w": "fifth", "m": "다섯 번째의", "e": "I am in the fifth grade.", "k": "나는 5학년이에요."}, {"w": "sixth", "m": "여섯 번째의", "e": "I am in the sixth grade.", "k": "나는 6학년이에요."}, {"w": "floor", "m": "층", "e": "My classroom is on the third floor.", "k": "내 교실은 3층에 있어요."}, {"w": "grade", "m": "학년", "e": "What grade are you in?", "k": "너는 몇 학년이니?"}, {"w": "classroom", "m": "교실", "e": "Where is your classroom?", "k": "너의 교실은 어디에 있니?"}, {"w": "all", "m": "모두", "e": "We are all friends.", "k": "우리는 모두 친구예요."}, {"w": "Vietnam", "m": "베트남", "e": "I am from Vietnam.", "k": "나는 베트남에서 왔어요."}, {"w": "friend", "m": "친구", "e": "She is my friend.", "k": "그녀는 내 친구예요."}, {"w": "school", "m": "학교", "e": "We go to Nara School.", "k": "우리는 나라 학교에 다녀요."}, {"w": "music room", "m": "음악실", "e": "Where is the music room?", "k": "음악실은 어디에 있니?"}], "sourcePages": [7, 14, 15]}, "[초6] 아이스크림(박유미) 2022 2과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "actor", "m": "배우", "e": "I want to be an actor.", "k": "나는 배우가 되고 싶어요."}, {"w": "car designer", "m": "자동차 디자이너", "e": "I want to be a car designer.", "k": "나는 자동차 디자이너가 되고 싶어요."}, {"w": "soccer player", "m": "축구 선수", "e": "I want to be a soccer player.", "k": "나는 축구 선수가 되고 싶어요."}, {"w": "baker", "m": "제빵사", "e": "I want to be a baker.", "k": "나는 제빵사가 되고 싶어요."}, {"w": "painter", "m": "화가", "e": "I want to be a painter.", "k": "나는 화가가 되고 싶어요."}, {"w": "writer", "m": "작가", "e": "I want to be a writer.", "k": "나는 작가가 되고 싶어요."}, {"w": "dream", "m": "꿈", "e": "What is your dream?", "k": "너의 꿈은 무엇이니?"}, {"w": "job", "m": "직업", "e": "What is your dream job?", "k": "네가 꿈꾸는 직업은 무엇이니?"}, {"w": "help", "m": "돕다", "e": "I like to help animals.", "k": "나는 동물을 돕는 것을 좋아해요."}, {"w": "care for", "m": "돌보다", "e": "I care for rabbits.", "k": "나는 토끼들을 돌봐요."}, {"w": "subject", "m": "과목", "e": "My favorite subject is Korean.", "k": "내가 가장 좋아하는 과목은 국어예요."}, {"w": "delicious", "m": "맛있는", "e": "The bread is delicious.", "k": "빵이 맛있어요."}, {"w": "be good at", "m": "~을 잘하다", "e": "I am good at writing.", "k": "나는 글쓰기를 잘해요."}, {"w": "bake", "m": "빵을 굽다", "e": "I like to bake bread.", "k": "나는 빵 굽는 것을 좋아해요."}], "sourcePages": [21, 28, 29]}, "[초6] 아이스크림(박유미) 2022 3과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "January", "m": "1월", "e": "My birthday is in January.", "k": "내 생일은 1월이에요."}, {"w": "February", "m": "2월", "e": "My birthday is in February.", "k": "내 생일은 2월이에요."}, {"w": "March", "m": "3월", "e": "School starts in March.", "k": "학교는 3월에 시작해요."}, {"w": "April", "m": "4월", "e": "The trip is in April.", "k": "그 여행은 4월에 있어요."}, {"w": "May", "m": "5월", "e": "My birthday is in May.", "k": "내 생일은 5월이에요."}, {"w": "June", "m": "6월", "e": "The contest is in June.", "k": "그 대회는 6월에 있어요."}, {"w": "July", "m": "7월", "e": "I swim in July.", "k": "나는 7월에 수영해요."}, {"w": "August", "m": "8월", "e": "It is on August 8th.", "k": "그것은 8월 8일이에요."}, {"w": "September", "m": "9월", "e": "My birthday is in September.", "k": "내 생일은 9월이에요."}, {"w": "October", "m": "10월", "e": "The trip is in October.", "k": "그 여행은 10월에 있어요."}, {"w": "November", "m": "11월", "e": "The contest is in November.", "k": "그 대회는 11월에 있어요."}, {"w": "December", "m": "12월", "e": "My birthday is in December.", "k": "내 생일은 12월이에요."}, {"w": "farmer", "m": "농부", "e": "The farmer has a pig.", "k": "그 농부에게 돼지 한 마리가 있어요."}, {"w": "daughter", "m": "딸", "e": "The farmer has a daughter.", "k": "그 농부에게 딸이 있어요."}, {"w": "sell", "m": "팔다", "e": "I will sell the pig.", "k": "나는 그 돼지를 팔 거예요."}, {"w": "contest", "m": "대회", "e": "When is the pig contest?", "k": "돼지 대회는 언제니?"}, {"w": "field trip", "m": "현장 체험 학습", "e": "When is the field trip?", "k": "현장 체험 학습은 언제니?"}, {"w": "win", "m": "이기다; 우승하다", "e": "We can win the contest.", "k": "우리는 그 대회에서 우승할 수 있어요."}], "sourcePages": [35, 42, 43]}, "[초6] 아이스크림(박유미) 2022 4과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "big", "m": "큰", "e": "He has big eyes.", "k": "그는 큰 눈을 가지고 있어요."}, {"w": "small", "m": "작은", "e": "She has small eyes.", "k": "그녀는 작은 눈을 가지고 있어요."}, {"w": "curly", "m": "곱슬곱슬한", "e": "She has curly hair.", "k": "그녀는 곱슬머리예요."}, {"w": "straight", "m": "곧은", "e": "He has straight hair.", "k": "그는 생머리예요."}, {"w": "long", "m": "긴", "e": "She has long hair.", "k": "그녀는 긴 머리를 가지고 있어요."}, {"w": "short", "m": "짧은", "e": "He has short hair.", "k": "그는 짧은 머리를 가지고 있어요."}, {"w": "people", "m": "사람들", "e": "There are many people.", "k": "사람들이 많이 있어요."}, {"w": "painting", "m": "그림", "e": "Look at the painting.", "k": "그 그림을 보세요."}, {"w": "piano", "m": "피아노", "e": "A girl is playing the piano.", "k": "소녀가 피아노를 치고 있어요."}, {"w": "ribbon", "m": "리본", "e": "She is wearing a blue ribbon.", "k": "그녀는 파란 리본을 하고 있어요."}, {"w": "dress", "m": "드레스; 원피스", "e": "She is wearing a white dress.", "k": "그녀는 흰 원피스를 입고 있어요."}, {"w": "party", "m": "파티", "e": "They are having a party.", "k": "그들은 파티를 하고 있어요."}, {"w": "wear", "m": "입다; 착용하다", "e": "I wear a hat.", "k": "나는 모자를 써요."}, {"w": "jacket", "m": "재킷", "e": "He is wearing a red jacket.", "k": "그는 빨간 재킷을 입고 있어요."}], "sourcePages": [51, 58, 59]}, "[초6] 아이스크림(박유미) 2022 5과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "brush your teeth", "m": "이를 닦다", "e": "Brush your teeth three times a day.", "k": "하루에 세 번 이를 닦으세요."}, {"w": "eat fast food", "m": "패스트푸드를 먹다", "e": "I eat fast food once a week.", "k": "나는 일주일에 한 번 패스트푸드를 먹어요."}, {"w": "exercise", "m": "운동하다", "e": "Exercise every day.", "k": "매일 운동하세요."}, {"w": "eat vegetables", "m": "채소를 먹다", "e": "Eat vegetables every day.", "k": "매일 채소를 먹으세요."}, {"w": "once", "m": "한 번", "e": "I exercise once a day.", "k": "나는 하루에 한 번 운동해요."}, {"w": "twice", "m": "두 번", "e": "I drink juice twice a week.", "k": "나는 일주일에 두 번 주스를 마셔요."}, {"w": "time", "m": "번; 회", "e": "I brush my teeth three times a day.", "k": "나는 하루에 세 번 이를 닦아요."}, {"w": "week", "m": "주; 일주일", "e": "I exercise four times a week.", "k": "나는 일주일에 네 번 운동해요."}, {"w": "month", "m": "달; 한 달", "e": "I visit my aunt once a month.", "k": "나는 한 달에 한 번 이모를 방문해요."}, {"w": "habit", "m": "습관", "e": "Exercise is a good habit.", "k": "운동은 좋은 습관이에요."}, {"w": "drink", "m": "마시다", "e": "Drink water every day.", "k": "매일 물을 마시세요."}, {"w": "juice", "m": "주스", "e": "I like orange juice.", "k": "나는 오렌지 주스를 좋아해요."}, {"w": "water", "m": "물", "e": "I drink water.", "k": "나는 물을 마셔요."}, {"w": "how often", "m": "얼마나 자주", "e": "How often do you exercise?", "k": "너는 얼마나 자주 운동하니?"}], "sourcePages": [65, 72, 73]}, "[초6] 아이스크림(박유미) 2022 6과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "go fishing", "m": "낚시하러 가다", "e": "I am going to go fishing.", "k": "나는 낚시하러 갈 거예요."}, {"w": "go on a trip", "m": "여행을 가다", "e": "I am going to go on a trip.", "k": "나는 여행을 갈 거예요."}, {"w": "go hiking", "m": "등산하러 가다", "e": "I am going to go hiking.", "k": "나는 등산하러 갈 거예요."}, {"w": "go shopping", "m": "쇼핑하러 가다", "e": "I am going to go shopping.", "k": "나는 쇼핑하러 갈 거예요."}, {"w": "go swimming", "m": "수영하러 가다", "e": "I am going to go swimming.", "k": "나는 수영하러 갈 거예요."}, {"w": "during", "m": "~동안", "e": "What are you going to do during the summer?", "k": "여름 동안 무엇을 할 거니?"}, {"w": "swim", "m": "수영하다", "e": "I like to swim.", "k": "나는 수영하는 것을 좋아해요."}, {"w": "phone", "m": "전화기", "e": "I am going to buy a phone.", "k": "나는 전화기를 살 거예요."}, {"w": "subject", "m": "과목", "e": "My favorite subject is English.", "k": "내가 가장 좋아하는 과목은 영어예요."}, {"w": "film", "m": "영화", "e": "I am going to make a film.", "k": "나는 영화를 만들 거예요."}, {"w": "star", "m": "별", "e": "I am going to see the stars.", "k": "나는 별들을 볼 거예요."}, {"w": "summer", "m": "여름", "e": "What are your plans for the summer?", "k": "여름 계획은 무엇이니?"}, {"w": "family", "m": "가족", "e": "I am going on a trip with my family.", "k": "나는 가족과 여행을 갈 거예요."}, {"w": "holiday", "m": "휴일; 방학", "e": "What are you going to do this holiday?", "k": "이번 휴일에 무엇을 할 거니?"}], "sourcePages": [79, 86, 87]}, "[초6] 아이스크림(박유미) 2022 7과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "season", "m": "계절", "e": "What season do you like?", "k": "너는 어떤 계절을 좋아하니?"}, {"w": "spring", "m": "봄", "e": "I like spring.", "k": "나는 봄을 좋아해요."}, {"w": "summer", "m": "여름", "e": "I like summer.", "k": "나는 여름을 좋아해요."}, {"w": "fall", "m": "가을", "e": "I like fall.", "k": "나는 가을을 좋아해요."}, {"w": "winter", "m": "겨울", "e": "I like winter.", "k": "나는 겨울을 좋아해요."}, {"w": "bright", "m": "밝은", "e": "The sun is bright.", "k": "해가 밝아요."}, {"w": "hot chocolate", "m": "핫초콜릿", "e": "I like hot chocolate.", "k": "나는 핫초콜릿을 좋아해요."}, {"w": "warm", "m": "따뜻한", "e": "It is warm.", "k": "그것은 따뜻해요."}, {"w": "delicious", "m": "맛있는", "e": "It is delicious.", "k": "그것은 맛있어요."}, {"w": "because", "m": "~이기 때문에", "e": "I like summer because I can swim.", "k": "나는 수영할 수 있어서 여름을 좋아해요."}, {"w": "beach", "m": "해변", "e": "Let us go to the beach.", "k": "해변으로 가요."}, {"w": "snowman", "m": "눈사람", "e": "Let us build a snowman.", "k": "눈사람을 만들어요."}, {"w": "outside", "m": "밖에; 밖으로", "e": "Let us go outside.", "k": "밖으로 나가요."}, {"w": "world", "m": "세상; 세계", "e": "What a beautiful world!", "k": "정말 아름다운 세상이구나!"}], "sourcePages": [97, 104, 105]}, "[초6] 아이스크림(박유미) 2022 8과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "bigger", "m": "더 큰", "e": "London is bigger than Seoul.", "k": "런던은 서울보다 더 커요."}, {"w": "heavier", "m": "더 무거운", "e": "The orange is heavier than the kiwi.", "k": "그 오렌지는 그 키위보다 더 무거워요."}, {"w": "stronger", "m": "더 강한", "e": "I am stronger than you.", "k": "나는 너보다 더 힘이 세요."}, {"w": "faster", "m": "더 빠른", "e": "Jiwon is faster than Arthur.", "k": "지원이는 아서보다 더 빨라요."}, {"w": "longer", "m": "더 긴", "e": "The Hangang River is longer than the River Thames.", "k": "한강은 템스강보다 더 길어요."}, {"w": "taller", "m": "키가 더 큰; 더 높은", "e": "The Eiffel Tower is taller.", "k": "에펠탑이 더 높아요."}, {"w": "than", "m": "~보다", "e": "I am faster than you.", "k": "나는 너보다 더 빨라요."}, {"w": "parents", "m": "부모님", "e": "I went to Europe with my parents.", "k": "나는 부모님과 유럽에 갔어요."}, {"w": "visit", "m": "방문하다", "e": "We visited London.", "k": "우리는 런던을 방문했어요."}, {"w": "river", "m": "강", "e": "The river was beautiful.", "k": "그 강은 아름다웠어요."}, {"w": "take a picture", "m": "사진을 찍다", "e": "Let us take a picture.", "k": "사진을 찍어요."}, {"w": "palace", "m": "궁전", "e": "We visited the palace.", "k": "우리는 그 궁전을 방문했어요."}, {"w": "tower", "m": "탑", "e": "Look at the tower.", "k": "그 탑을 보세요."}, {"w": "older", "m": "더 오래된; 나이가 더 많은", "e": "This palace is older.", "k": "이 궁전이 더 오래되었어요."}], "sourcePages": [111, 118, 119]}, "[초6] 아이스크림(박유미) 2022 9과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "bus", "m": "버스", "e": "Take Bus Number 8.", "k": "8번 버스를 타세요."}, {"w": "taxi", "m": "택시", "e": "Take a taxi.", "k": "택시를 타세요."}, {"w": "subway", "m": "지하철", "e": "Take Subway Line 5.", "k": "지하철 5호선을 타세요."}, {"w": "train", "m": "기차", "e": "Take this train.", "k": "이 기차를 타세요."}, {"w": "behind", "m": "~뒤에", "e": "It is behind the flower shop.", "k": "그것은 꽃집 뒤에 있어요."}, {"w": "in front of", "m": "~앞에", "e": "It is in front of the park.", "k": "그것은 공원 앞에 있어요."}, {"w": "between", "m": "~사이에", "e": "It is between the store and the restaurant.", "k": "그것은 가게와 식당 사이에 있어요."}, {"w": "next to", "m": "~옆에", "e": "It is next to the park.", "k": "그것은 공원 옆에 있어요."}, {"w": "travel", "m": "여행하다", "e": "I like to travel.", "k": "나는 여행하는 것을 좋아해요."}, {"w": "cheap", "m": "값이 싼", "e": "It is cheap and fast.", "k": "그것은 값이 싸고 빨라요."}, {"w": "palace", "m": "궁전", "e": "How can I get to the palace?", "k": "궁전에 어떻게 갈 수 있니?"}, {"w": "land", "m": "땅; 육지", "e": "It runs on land.", "k": "그것은 땅 위를 달려요."}, {"w": "top", "m": "맨 위의", "e": "You can sit on the top floor.", "k": "맨 위층에 앉을 수 있어요."}, {"w": "get off", "m": "내리다", "e": "Get off at the museum.", "k": "박물관에서 내리세요."}, {"w": "museum", "m": "박물관", "e": "How can I get to the museum?", "k": "박물관에 어떻게 갈 수 있니?"}], "sourcePages": [125, 132, 133]}, "[초6] 아이스크림(박유미) 2022 10과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "fruit salad", "m": "과일 샐러드", "e": "I would like to have the fruit salad.", "k": "과일 샐러드를 먹고 싶어요."}, {"w": "spaghetti", "m": "스파게티", "e": "I would like to have the spaghetti.", "k": "스파게티를 먹고 싶어요."}, {"w": "juice", "m": "주스", "e": "How is the juice?", "k": "주스 맛이 어떠니?"}, {"w": "steak", "m": "스테이크", "e": "I would like to have the steak.", "k": "스테이크를 먹고 싶어요."}, {"w": "hot", "m": "매운; 뜨거운", "e": "The food is hot.", "k": "그 음식은 매워요."}, {"w": "salty", "m": "짠", "e": "It is salty.", "k": "그것은 짜요."}, {"w": "sour", "m": "신", "e": "The lemon juice is sour.", "k": "레몬주스는 셔요."}, {"w": "sweet", "m": "단", "e": "It is sweet.", "k": "그것은 달아요."}, {"w": "restaurant", "m": "식당", "e": "They went to a restaurant.", "k": "그들은 식당에 갔어요."}, {"w": "vegetable", "m": "채소", "e": "There are vegetables in it.", "k": "그 안에 채소가 들어 있어요."}, {"w": "egg", "m": "달걀", "e": "There is an egg in it.", "k": "그 안에 달걀이 들어 있어요."}, {"w": "delicious", "m": "맛있는", "e": "It is delicious.", "k": "그것은 맛있어요."}, {"w": "try", "m": "먹어 보다; 시도하다", "e": "Try this.", "k": "이것을 먹어 보세요."}, {"w": "food", "m": "음식", "e": "How is the food?", "k": "음식 맛이 어떠니?"}], "sourcePages": [141, 148, 149]}, "[초6] 아이스크림(박유미) 2022 11과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "traditional", "m": "전통적인", "e": "It is a traditional Korean game.", "k": "그것은 한국의 전통 놀이예요."}, {"w": "clothing", "m": "옷; 의복", "e": "Hanbok is traditional Korean clothing.", "k": "한복은 한국의 전통 의복이에요."}, {"w": "game", "m": "놀이; 경기", "e": "Tuho is a traditional Korean game.", "k": "투호는 한국의 전통 놀이예요."}, {"w": "throw", "m": "던지다", "e": "You throw five small stones.", "k": "작은 돌 다섯 개를 던져요."}, {"w": "catch", "m": "잡다", "e": "You catch the stones.", "k": "그 돌들을 잡아요."}, {"w": "stone", "m": "돌", "e": "There are five small stones.", "k": "작은 돌 다섯 개가 있어요."}, {"w": "hot", "m": "매운", "e": "Kimchi is hot.", "k": "김치는 매워요."}, {"w": "sour", "m": "신", "e": "Kimchi is sour.", "k": "김치는 셔요."}, {"w": "wear", "m": "입다", "e": "Let us wear hanbok.", "k": "한복을 입어요."}, {"w": "cold", "m": "추운", "e": "Ondol is for cold days.", "k": "온돌은 추운 날을 위한 것이에요."}, {"w": "stay", "m": "머무르다", "e": "Let us stay in a hanok.", "k": "한옥에 머물러요."}, {"w": "know about", "m": "~에 대해 알다", "e": "Do you know about songpyeon?", "k": "너는 송편에 대해 아니?"}, {"w": "holiday", "m": "명절; 휴일", "e": "Let us stay here during the holiday.", "k": "명절 동안 여기에 머물러요."}, {"w": "house", "m": "집", "e": "It is a traditional Korean house.", "k": "그것은 한국의 전통 집이에요."}], "sourcePages": [155, 162, 163]}, "[초6] 아이스크림(박유미) 2022 12과": {"target": "초5", "schoolProfile": "iscream-park-2022", "words": [{"w": "recycle", "m": "재활용하다", "e": "Recycle cans and bottles.", "k": "캔과 병을 재활용하세요."}, {"w": "can", "m": "캔", "e": "Recycle the cans.", "k": "캔들을 재활용하세요."}, {"w": "bottle", "m": "병", "e": "Recycle the bottles.", "k": "병들을 재활용하세요."}, {"w": "reuse", "m": "다시 사용하다", "e": "Reuse paper.", "k": "종이를 다시 사용하세요."}, {"w": "paper", "m": "종이", "e": "Do not use paper cups.", "k": "종이컵을 사용하지 마세요."}, {"w": "turn off", "m": "끄다; 잠그다", "e": "Turn off the water.", "k": "수도를 잠그세요."}, {"w": "light", "m": "불; 조명", "e": "Turn off the light.", "k": "불을 끄세요."}, {"w": "water", "m": "물", "e": "We should save water.", "k": "우리는 물을 아껴야 해요."}, {"w": "cup", "m": "컵", "e": "Use a cup.", "k": "컵을 사용하세요."}, {"w": "stairs", "m": "계단", "e": "Use the stairs.", "k": "계단을 이용하세요."}, {"w": "Earth", "m": "지구", "e": "We should save the Earth.", "k": "우리는 지구를 지켜야 해요."}, {"w": "voice", "m": "목소리", "e": "Let us listen to children’s voices.", "k": "아이들의 목소리를 들어 봐요."}, {"w": "plastic bag", "m": "비닐봉지", "e": "Do not use plastic bags.", "k": "비닐봉지를 사용하지 마세요."}, {"w": "forest", "m": "숲", "e": "Save the forest.", "k": "숲을 지키세요."}, {"w": "quickly", "m": "빨리", "e": "Wash quickly.", "k": "빨리 씻으세요."}, {"w": "energy", "m": "에너지", "e": "We should save energy.", "k": "우리는 에너지를 아껴야 해요."}, {"w": "forget", "m": "잊다", "e": "Do not forget to turn off the light.", "k": "불 끄는 것을 잊지 마세요."}], "sourcePages": [169, 176, 177]}});
 function buildStudentHome(me){
 
     var ban = me.ban, name = me.name;
@@ -3890,6 +3892,8 @@ function buildStudentHome(me){
       var sName = allKeys[k];
       var sData = ALL_WORD_SETS[sName];
       if (!sData) continue;
+      if (sData.schoolProfile==='iscream-park-2022' && ban!=='선생님' && !h233IsHaesol(ban,name)) continue;
+      if (h233IsHaesol(ban,name) && sName.indexOf('[초6] 천재(함) 2022 ')===0) continue;
       var wList = Array.isArray(sData) ? sData : (sData.words || []);
       var target = (!Array.isArray(sData) && sData.target) ? sData.target : (sName.indexOf('하린') >= 0 || sName.indexOf('ORT') >= 0 || sName.indexOf('Hand') >= 0 || sName.indexOf('Insight') >= 0 ? '초5' : '전체');
       var targets = target.split(/[,，\/]/).map(function(x) { return x.trim(); });
@@ -13019,7 +13023,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v231';
+var TOPEDU_APP_VERSION = 'v233';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -13705,7 +13709,7 @@ function recordDailyStudy(ban,name,setName,isComplete,justCompleted){
     if (dp) goalDone = !!dp.done;
   } catch(e){}
   /* v231: 초5 이하린 — ① 단어 공부 + ② 캐츠 읽기 2단계를 모두 끝내야 오늘 완료(일일완료·스트릭) */
-  try { if (h231IsHarin(ban, name)) goalDone = v220GoalDone(ban, name); } catch(e){}
+  try { if (h233HasSchoolPlan(ban, name)) goalDone = v220GoalDone(ban, name); } catch(e){}
   if((setDone && markToday) || goalDone) { if(setName) d.doneSet = setName; }
   if(goalDone){
     d.done = 1; d.doneAt = Date.now();
@@ -14101,6 +14105,7 @@ function v220NextListenDay(ds) {
 }
 /* 초5 초6 예습 — [초6] 천재(함) 2022 1~12과 중 아직 안 끝낸 첫 과 (다 끝냈으면 1과 복습) */
 function v220G6Today(ban, name) {
+  if(h233IsHaesol(ban,name))return h231G6Today(ban,name);
   var list = [], n, nm;
   for (n = 1; n <= 12; n++) {
     nm = '[초6] 천재(함) 2022 ' + n + '과';
@@ -14407,8 +14412,14 @@ function vqSubmit() {
    · 오늘 정한 분량 고정: 초6 예습은 오늘 끝낸 과, 능률VOCA는 오늘 끝낸 Day, 캐츠는 active(오늘 완료분) 그대로 유지.
    · 중복 제거: 하린이의 오늘의 할 일에서 🎬 영상 & 독후퀴즈(ORT) 줄은 뺀다(캐츠와 겹침). */
 var H231_BAN = '초5', H231_NAME = '이하린';
-function h231IsHarin(ban, name) { return String(ban || '') === H231_BAN && String(name || '') === H231_NAME; }
-function h231CatsKey(ban, name) { return 'cats_weekday_v1:' + encodeURIComponent(ban || '') + ':' + encodeURIComponent(name || ''); }
+function h233HasSchoolPlan(ban, name) { return String(ban || '') === '초5' && ['이하린','손해솔'].indexOf(String(name || '')) >= 0; }
+function h233IsHaesol(ban,name){return String(ban||'')==='초5'&&String(name||'')==='손해솔';}
+function h233NormalizeSchoolWord(setName,w){
+ if(setName==='[초6] 천재(함) 2022 4과'&&w&&/^congratulations?$/i.test(String(w.w||''))){w.w='congratulations';w.m='[감] 축하합니다!';w.e='Congratulations on your black belt!';w.k='검정 띠를 딴 것을 축하해요!';}
+}
+function h233SchoolPrefix(ban,name){return h233IsHaesol(ban,name)?'[초6] 아이스크림(박유미) 2022 ':'[초6] 천재(함) 2022 ';}
+function h233SchoolLabel(ban,name){return h233IsHaesol(ban,name)?'아이스크림미디어 박유미 초6 (2022 개정)':'천재교육 함순애 초6 (2022 개정)';}
+function h231CatsKey(ban, name) { return 'cats_weekday_v1:' + encodeURIComponent(ban || '') + ':' + encodeURIComponent(name || '') + (h233IsHaesol(ban,name)?':school:iscream-park-2022':''); }
 function h231CatsState(ban, name) {
   try { var raw = localStorage.getItem(h231CatsKey(ban, name)); if (!raw) return null; var st = JSON.parse(raw); return (st && st.version === 1) ? st : null; } catch (e) { return null; }
 }
@@ -14423,13 +14434,11 @@ function h231CatsTodayKind(ban, name) {
 }
 /* 오늘 이미 끝낸 초6 예습 과가 있으면 그 과로 고정 (끝내자마자 다음 과로 넘어가 오늘 완료가 풀리지 않게) */
 function h231G6Today(ban, name) {
-  var t = tdKey(), n, nm;
-  for (n = 1; n <= 12; n++) {
-    nm = '[초6] 천재(함) 2022 ' + n + '과';
-    if (typeof ALL_WORD_SETS === 'undefined' || !ALL_WORD_SETS[nm]) continue;
-    try { if (dayDoneAt(ban, name, nm) === t) return { name: nm, lbl: n + '과' }; } catch (e) {}
-  }
-  return v220G6Today(ban, name);
+  var t=tdKey(), prefix=h233SchoolPrefix(ban,name), list=[],n,nm;
+  for(n=1;n<=12;n++){nm=prefix+n+'과';if(ALL_WORD_SETS[nm])list.push({name:nm,lbl:n+'과'});}
+  for(n=0;n<list.length;n++){try{if(dayDoneAt(ban,name,list[n].name)===t)return list[n];}catch(e){}}
+  for(n=0;n<list.length;n++){try{if(!isSetCompleteByName(ban,name,list[n].name))return list[n];}catch(e){return list[n];}}
+  return list[0]||null;
 }
 /* 하린의 능률VOCA 하루 분량 = 1 Day (2 Day → 1 Day). 오늘 끝낸 Day 는 그날 안에는 그 Day 로 고정 */
 function h231OneDayPlan(ban, name, d) {
@@ -14475,10 +14484,10 @@ function h231HarinTodoHtml(me, today) {
   h += '<div class="h231-step' + (t.step1 ? ' done' : ' cur') + '">'
     + '<div class="h231-step-h"><span class="h231-no">①</span><span class="h231-step-t">단어 공부</span>'
     + '<span class="h231-state' + (t.step1 ? ' ok' : '') + '">' + (t.step1 ? '✓ 완료' : '해야 해요') + '</span></div>'
-    + '<div class="h231-sub"><b>초6 예습 · 1과 단어</b> + <b>능률VOCA 초등필수</b></div>';
+    + '<div class="h231-sub"><b>초6 예습 · '+esc(t.g6?t.g6.lbl:'1과')+' 단어</b> + <b>능률VOCA 초등필수</b></div>';
   if (t.g6) {
     h += '<div class="h231-part"><span class="h231-pico">' + (t.g6ok ? '✅' : '🎒') + '</span>'
-      + '<div class="h231-ptxt"><b>초6 예습 · ' + esc(t.g6.lbl) + ' 단어</b><span>' + (t.g6ok ? '오늘 과 끝! 🎉' : '천재(함) 6학년 · 단어와 예문 미리 보기') + '</span></div>'
+      + '<div class="h231-ptxt"><b>초6 예습 · ' + esc(t.g6.lbl) + ' 단어</b><span>' + (t.g6ok ? '오늘 과 끝! 🎉' : (h233SchoolLabel(ban,name)+' · 단어와 예문 미리 보기')) + '</span></div>'
       + '<button type="button" class="sh-mini" onclick="hpOpenWord(\'' + v220Jsq(t.g6.name) + '\')">' + (t.g6ok ? '🔁 복습' : '단어장 →') + '</button></div>';
   }
   h += '<div class="h231-part"><span class="h231-pico">' + (t.planDone ? '✅' : '📒') + '</span>'
@@ -14510,7 +14519,7 @@ function h231HarinTodoHtml(me, today) {
 /* 초5(하린·해솔) — 학원 영어 수업 없음. 매일 집 할 일만: ① 초6 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈 + 에듀키즈 */
 function v220TodoElem5(me, today) {
   var ban = '초5', name = me.name || '';
-  if (h231IsHarin(ban, name)) return h231HarinTodoHtml(me, today);
+  if (h233HasSchoolPlan(ban, name)) return h231HarinTodoHtml(me, today);
   var plan = null; try { plan = dailyPlan(me); } catch (e) {}
   var h = '<div class="sh-sec" id="sh_home_todo">' + v220TodoHead('매일');
   /* v223: 3개 할 일 순서 = ① 초6 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈 */
@@ -14639,7 +14648,7 @@ function v220HomeTodoStatus(me) {
   function add(ok) { total++; if (ok) done++; }
   try {
     if (ban === '초5') {
-      if (h231IsHarin(ban, name)) {
+      if (h233HasSchoolPlan(ban, name)) {
         /* v231: 하린 — ① 단어 공부(초6 예습 + 능률VOCA 1 Day) / ② 캐츠 읽기(캐츠 오늘 할 일 완료) 2단계 */
         var ht = h231HarinTodo({ ban: ban, name: name }, hpToday());
         total = 2; done = ht.done;
@@ -14752,7 +14761,7 @@ function v220TouchedToday(ban, name) {
       return false;
     }
     if (ban === '초5') {
-      if (h231IsHarin(ban, name)) {
+      if (h233HasSchoolPlan(ban, name)) {
         /* v231: 하린 — ① 단어 공부(초6 예습·능률VOCA 1 Day) 또는 ② 캐츠 읽기(오늘 완료) 중 오늘 실제로 끝낸 기록 */
         var ht2 = h231HarinTodo({ ban: ban, name: name }, t);
         if (ht2.step2) return true;
