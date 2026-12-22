@@ -1,3 +1,4 @@
+/* v235 (2026-12-22): 🔔 원장님 폰 푸시 알림 여러 명 쌓임 — FCM 알림마다 고유 tag를 써서 학생 여러 명의 알림(자기주도 이탈 등)이 공용 tag 'topedu-note'로 서로 덮어쓰지 않고 알림 목록에 각각 쌓이게 수리. 알림 페이로드는 Firebase SDK가 자동 표시하므로 여기서 두 번 띄우지 않고, 옛 서버의 공용 tag 원장님 알림만 고유 tag로 다시 띄운다 — sw.js + Apps Script push_v122.gs */
 /* v234 (2026-12-21): 초5 일일학습(오늘의 할 일) 통일 — 이하린·손해솔 모두 ① 자기 교과서 예습(해솔 아이스크림(박유미) / 하린 천재(함)) ② 능률VOCA 초등필수 2 Day ③ 🎬 영상 & 독후퀴즈(ORT) 3줄로 같게 하고, 하린이 화면에서 빠졌던 ORT 줄을 되살렸다(캐츠 읽기 2단계는 홈에서 뺌) — index.html */
 /* v233: 손해솔 아이스크림미디어 박유미 초6 2022 개정 1~12과. 학생별 교과서·진도 분리. */
 /* v232 (2026-12-21): harin.html — 2027 겨울방학 플래너 개편: 1기(12/21~1/6)·2기(1/7~3/1) 시간표 자동 전환 + 상단 전환 버튼, 월·금 낮 스스로 공부 완료 시 자유시간 달성 카드, 완주 도서관(다 푼 교재 한 줄 기록 localStorage) */
@@ -51,7 +52,7 @@
    단어·영영풀이 16세트, 본문·대화문 문장 세트 8개(문장 대결·어순배열), 겨울특강(2027-01-06~) 자기주도
    1과씩(본문 어순배열+단어 / 대화문 어순배열+영영풀이+어법) 코스를 넣었다. 교과서 원문은 동아출판 공식
    e-book 기준. 12/15~1/5는 기존 정규 진도·자기주도 그대로. 캐시 이름을 올려 폰에 바로 뜨게 한다. (index.html) */
-const CACHE_NAME = 'topedu-pwa-v234';
+const CACHE_NAME = 'topedu-pwa-v235';
 const STATE_DB = 'topedu_sw_state';
 
 /* v83: 알림 아이콘은 실제 PNG 파일만 사용합니다.
@@ -124,16 +125,46 @@ try {
   if (self.firebase && firebase.messaging) {
     if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(TOPEDU_FCM_CONFIG);
     var topeduMessaging = firebase.messaging();
-    /* notification 페이로드가 있으면 브라우저가 자동 표시하므로 여기서 또 띄우지 않습니다.
-       data-only 메시지가 오면 여기서 직접 띄웁니다. */
+    /* v235: 알림마다 고유 tag — 학생 여러 명 알림이 서로 덮어쓰지 않고 알림 목록에 쌓입니다.
+       · notification 페이로드는 Firebase SDK(firebase-messaging)가 webpush.notification 그대로
+         이미 자동 표시합니다(아이콘·진동·서버가 보낸 tag 포함) → 여기서 또 띄우면 같은 알림이 두 번 뜹니다.
+       · 서버(v235)는 알림마다 고유 tag를 보내므로 SDK가 띄운 알림이 그대로 쌓입니다.
+       · 아직 공용 tag 'topedu-note'를 보내는 서버라면, 원장님 알림(d.type 'director')만
+         SDK가 띄운 공용 tag 알림을 닫고 고유 tag로 다시 띄워 쌓이게 합니다.
+         (학생 쪽지 d.type 'note'는 예전처럼 SDK 알림 하나만 남김)
+       · data-only 메시지는 여기서 고유 tag로 직접 띄웁니다.
+       · d.dedupe === '1' 또는 d.replaceTag 가 있으면 공용 tag 그대로(이전 알림 덮어쓰기). */
     topeduMessaging.onBackgroundMessage(function(payload) {
       payload = payload || {};
       var n = payload.notification || {};
       var d = payload.data || {};
-      if (!n.title && !d.body) return;
-      return self.registration.showNotification(n.title || '📢 수지탑에듀 알림', notifOptions({
-        body: n.body || d.body || '',
-        tag: 'topedu-note',
+      var hasNotif = !!(n.title || n.body);
+      if (!hasNotif && !d.body) return;
+      var baseTag = d.tag || 'topedu-note';
+      var keepTag = (d.dedupe === '1' || d.replaceTag);
+      var uniqTag = keepTag ? baseTag : (baseTag + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+
+      if (hasNotif) {
+        if (keepTag || d.type !== 'director') return;
+        return self.registration.getNotifications().then(function(list) {
+          var oldShared = (list || []).filter(function(x) { return x.tag === 'topedu-note'; })[0];
+          if (!oldShared) return;   /* 새 서버: SDK가 이미 고유 tag로 띄움 → 그대로 둠 */
+          return self.registration.showNotification(n.title || '📢 수지탑에듀 알림', notifOptions({
+            body: n.body || d.body || '',
+            tag: uniqTag,
+            url: d.url || './index.html'
+          })).then(function() {
+            return self.registration.getNotifications();
+          }).then(function(all) {
+            (all || []).forEach(function(x) { try { if (x.tag === 'topedu-note') x.close(); } catch (e) {} });
+          });
+        });
+      }
+
+      /* data-only 메시지 — 고유 tag로 직접 표시 */
+      return self.registration.showNotification(d.title || n.title || '📢 수지탑에듀 알림', notifOptions({
+        body: d.body || '',
+        tag: uniqTag,
         url: d.url || './index.html'
       }));
     });
