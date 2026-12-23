@@ -993,6 +993,27 @@ body.board .wrap { max-width: 1280px; padding: 20px 28px; }
 .hwc-cell.on-s { border-color: #2563eb; background: #dbeafe; box-shadow: 0 2px 8px rgba(37,99,235,0.16); }
 .hwc-cell.on-s .hwc-cl, .hwc-cell.on-s .hwc-cs { color: #1d4ed8; }
 .hwc-cell[data-kind="score"] .hwc-cs { font-size: 15px; }
+/* v239: 수지중1·수지중2 단어시험 '틀린 개수' 입력칸 · 입력 다이얼로그 (숫자만 적으면 -N/총문제) */
+.hwc-cell[data-kind="wrong"] .hwc-cs { font-size: 15.5px; letter-spacing: -0.2px; }
+.hwc-cell[data-kind="wrong"] .hwc-cs-e { font-size: 14px; }
+.hwc-cs-t { font-style: normal; font-size: 9.5px; font-weight: 800; opacity: .82; margin-left: 1px; }
+.hwc-wov { position: fixed; inset: 0; z-index: 9750; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15,23,42,.48); }
+.hwc-wov.on { display: flex; }
+.hwc-wd { width: 100%; max-width: 330px; background: #fff; border-radius: 18px; padding: 16px 16px 14px; box-shadow: 0 18px 45px rgba(15,23,42,.38); font-family: inherit; }
+.hwc-wd-h { font-size: 15px; font-weight: 800; color: #1e293b; font-family: Maplestory, sans-serif; line-height: 1.3; }
+.hwc-wd-s { margin-top: 4px; font-size: 11.5px; font-weight: 700; color: #64748b; line-height: 1.45; }
+.hwc-wd-in { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.hwc-wd-in input { flex: 1 1 auto; min-width: 0; padding: 10px 12px; border: 2px solid #93c5fd; border-radius: 12px; font-family: inherit; font-size: 25px; font-weight: 800; text-align: center; color: #1d4ed8; background: #eff6ff; letter-spacing: 1px; -webkit-appearance: none; }
+.hwc-wd-in input:focus { outline: none; border-color: #2563eb; background: #fff; }
+.hwc-wd-in input::placeholder { color: #bfdbfe; font-size: 18px; }
+.hwc-wd-in span { flex: 0 0 auto; font-size: 14px; font-weight: 800; color: #475569; }
+.hwc-wd-p { margin-top: 8px; min-height: 19px; font-size: 12.5px; font-weight: 800; color: #1d4ed8; text-align: center; line-height: 1.4; }
+.hwc-wd-p.off { color: #94a3b8; font-weight: 700; }
+.hwc-wd-b { display: flex; gap: 6px; margin-top: 10px; }
+.hwc-wd-b button { flex: 1 1 0; min-width: 0; padding: 11px 4px; border-radius: 11px; border: none; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.hwc-wd-b .clr { flex: 0.8 1 0; background: #fff1f2; color: #b91c1c; border: 1.5px solid #fecaca; }
+.hwc-wd-b .can { background: #f1f5f9; color: #475569; }
+.hwc-wd-b .ok { background: linear-gradient(135deg,#2563eb,#3b82f6); color: #fff; }
 .hwc-prev.rep { max-height: 46vh; font-size: 11.5px; line-height: 1.6; color: #134e4a; }
 .hwc-prev.rep .hwc-prev-txt { font-size: 11px; white-space: pre-wrap; color: #134e4a; }
 .hwc-rep-warn { margin: 6px 0 0; padding: 6px 8px; border-radius: 8px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 11px; font-weight: 700; white-space: normal; }
@@ -1863,6 +1884,20 @@ function forceAppRefresh(e) {
   <button type="button" class="ssx-btn" style="max-width:280px;background:#fff;color:#b91c1c;font-weight:900" onclick="ssWarnClose()">계속 학습하기 →</button>
 </div>
 <div id="hwOverlay" class="hwc-overlay" aria-hidden="true"><div class="hwc-card" id="hwModal"></div></div>
+<!-- v239: 단어시험 틀린 개수 입력 다이얼로그 (숫자만 → -N/총문제) -->
+<div id="hwWrongOv" class="hwc-wov" aria-hidden="true">
+  <div class="hwc-wd" id="hwWrongDlg" role="dialog" aria-modal="true" aria-labelledby="hwWrongH">
+    <div class="hwc-wd-h" id="hwWrongH">단어시험 틀린 개수</div>
+    <div class="hwc-wd-s" id="hwWrongS">숫자만 적어 주세요 (마이너스 없이)</div>
+    <div class="hwc-wd-in"><input type="text" id="hwWrongInput" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="0"><span>개</span></div>
+    <div class="hwc-wd-p" id="hwWrongP"></div>
+    <div class="hwc-wd-b">
+      <button type="button" class="clr" id="hwWrongClr">🗑 지우기</button>
+      <button type="button" class="can" id="hwWrongCancel">취소</button>
+      <button type="button" class="ok" id="hwWrongOk">저장</button>
+    </div>
+  </div>
+</div>
 <!-- v91: 📺 빠바 기초세우기 인강관 (예비고1 전용 · 앱 안에서만 재생) -->
 <div id="bbOverlay" class="bb-overlay" aria-hidden="true">
   <div class="bb-card">
@@ -5178,7 +5213,7 @@ var HWC_CLASS_ITEMS = {
     items: [
       { name: '리딩튜터 독해/워크북', short: '리딩튜터' },
       { name: '쓰작 영작', short: '쓰작' },
-      { name: '단어시험', short: '단어시험' },
+      { name: '단어시험', short: '틀린개수', label: '단어시험', wrong: true, total: 60 },   /* v239: 숫자만 적으면 틀린 개수 (-N/총문제) */
       { name: '탑에듀 단어앱', short: '단어앱', app: true },
       { name: '문법/내신대비 숙제', short: '문법·내신' }
     ]
@@ -5188,7 +5223,7 @@ var HWC_CLASS_ITEMS = {
     items: [
       { name: '수능딥독 독해/워크북', short: '수능딥독' },
       { name: '쓰작 영작', short: '쓰작' },
-      { name: '단어시험', short: '단어시험' },
+      { name: '단어시험', short: '틀린개수', label: '단어시험', wrong: true, total: 60 },   /* v239: 숫자만 적으면 틀린 개수 (-N/총문제) */
       { name: '탑에듀 단어앱', short: '단어앱', app: true },
       { name: '문법/내신대비 숙제', short: '문법·내신' }
     ]
@@ -5222,7 +5257,7 @@ function hwcItemDef(ban, name){
 }
 function hwcIsScore(ban, name){ return !!hwcItemDef(ban, name).max; }
 /* ⭕ 체크 항목만 (점수 항목은 빼고) */
-function hwcCheckItemsFor(ban){ return hwcItemDefs(ban).filter(function(d){ return !d.max; }).map(function(d){ return d.name; }); }
+function hwcCheckItemsFor(ban){ return hwcItemDefs(ban).filter(function(d){ return !d.max && !d.wrong; }).map(function(d){ return d.name; }); }
 function hwcAppItemFor(ban){
   var a = hwcItemDefs(ban);
   for(var i = 0; i < a.length; i++){ if(a[i].app) return a[i].name; }
@@ -5249,6 +5284,74 @@ function hwcRecAny(ban, rec){
   return false;
 }
 function hwcScoreText(v, max){ return (v === '' || v == null) ? '' : (String(v) + '/' + max + '점'); }
+/* ================= v239: 단어시험 '틀린 개수' 입력칸 (수지중1·수지중2) =================
+   · 수민 님 확정: "마이너스 표시 이런거 없이 내가 적는게 틀린개수야"
+   · 항목 이름(name)은 기존 '단어시험' 그대로 둬서 시트 '숙제체크'에 이미 있는 12/23 'o'(체크) 기록도
+     같은 칸에 그대로 남는다(그 값은 ⭕로 표시하고, 숫자를 넣으면 그 값으로 바뀐다).
+   · 값은 숫자 문자열('15') → 화면·리포트에 -15/60 (총 문제수가 비면 -15개).
+   · 총 문제수는 반별 기본 60(HWC_CLASS_ITEMS 의 total), 항목 설정에서 바꿀 수 있고 이 기기에 저장된다. */
+var HWC_WTOTAL_KEY = 'topedu_hw_wrongtotal_v1';
+function hwcWTotalAll(){ var a = store(HWC_WTOTAL_KEY); return (a && typeof a === 'object') ? a : {}; }
+function hwcWrongNum(v){ v = String(v == null ? '' : v).trim(); return /^[0-9]+$/.test(v) ? String(parseInt(v, 10)) : ''; }
+function hwcWrongDef(ban){
+  var a = hwcItemDefs(ban);
+  for(var i = 0; i < a.length; i++){ if(a[i] && a[i].wrong) return a[i]; }
+  return null;
+}
+function hwcWrongTotal(ban, d){
+  var all = hwcWTotalAll();
+  if(Object.prototype.hasOwnProperty.call(all, ban)) return String(all[ban] == null ? '' : all[ban]).replace(/[^0-9]/g, '');
+  d = d || hwcWrongDef(ban);
+  return (d && d.total != null) ? String(d.total).replace(/[^0-9]/g, '') : '';
+}
+function hwcWrongTotalSet(ban, v){
+  var all = hwcWTotalAll();
+  v = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+  if(v !== '') v = String(Math.min(999, parseInt(v, 10)));
+  all[ban] = v;
+  store(HWC_WTOTAL_KEY, all);
+}
+/* 짧은 표기: -15/60 · 0/60 · -15개 · 0개 (총 문제수가 없으면 개수만) */
+function hwcWrongText(v, total){
+  var n = hwcWrongNum(v);
+  if(n === '') return '';
+  var num = parseInt(n, 10), t = Number(total) || 0;
+  var head = num > 0 ? ('-' + n) : '0';
+  if(t > 0) return head + '/' + t;
+  return head + '개';
+}
+/* 학부모 문구용: -15/60 (틀린 개수 15개) */
+function hwcWrongLong(v, total){
+  var n = hwcWrongNum(v);
+  if(n === '') return '';
+  return hwcWrongText(v, total) + ' (틀린 개수 ' + n + '개)';
+}
+/* 셀 안쪽 HTML — 빈칸이면 '/60'(회색) · 숫자면 '-15/60' · 옛 체크 기록('o')이면 ⭕ */
+function hwcWrongInner(d, v, total){
+  d = d || {}; v = String(v == null ? '' : v); var t = Number(total) || 0;
+  var lab = '<span class="hwc-cl">' + esc(d.short || '틀린개수') + '</span>';
+  if(v === 'o') return lab + '<span class="hwc-cs">⭕</span>';
+  if(v === '') return lab + '<span class="hwc-cs hwc-cs-e">' + (t > 0 ? '/' + t : '–') + '</span>';
+  var w = hwcWrongText(v, t), p = w.split('/');
+  return lab + '<span class="hwc-cs">' + esc(p[0]) + (p[1] ? '<i class="hwc-cs-t">/' + esc(p[1]) + '</i>' : '') + '</span>';
+}
+function hwcWrongTitle(d, v, total){
+  var base = ((d && d.name) || '단어시험') + ' 틀린 개수';
+  if(v === 'o') return base + ' ⭕ (예전 체크 기록 — 눌러서 틀린 개수 입력)';
+  if(v === '' || v == null) return base + ' 입력' + (Number(total) > 0 ? ' (총 ' + total + '문제)' : '');
+  return base + ' ' + hwcWrongText(v, total) + ' (틀린 개수 ' + hwcWrongNum(v) + '개)';
+}
+/* 지금 필터(반)에 틀린개수 항목이 있는 반들 — 항목 설정의 총 문제수 입력칸에 쓴다 */
+function hwcWrongClassList(){
+  var out = [], seen = {};
+  hwcStudents().forEach(function(s){
+    if(HWC_FILTER !== '전체' && hwcGroup(s.ban) !== HWC_FILTER) return;
+    if(seen[s.ban]) return;
+    var d = hwcWrongDef(s.ban);
+    if(d){ seen[s.ban] = 1; out.push({ ban: s.ban, def: d }); }
+  });
+  return out;
+}
 function hwcRenameItem(oldName, newName){
   oldName = String(oldName || '').trim(); newName = String(newName || '').trim();
   if(!oldName || !newName || oldName === newName) return false;
@@ -5546,6 +5649,20 @@ function hwcCountsHTML(list, day){
       h += '<span class="hwc-cnt"><b>' + esc(d.short) + '</b> 입력 ' + n + '/' + who.length + (n ? ' · 평균 ' + Math.round(sum / n) + '/' + d.max : '') + '</span>';
       return;
     }
+    if(d.wrong){
+      var wsum = 0, wn = 0, wleg = 0, wtot = 0;
+      who.forEach(function(s){
+        var v = (day[s.ban + '|' + s.name] || {})[it];
+        v = (v === undefined || v === null) ? '' : String(v);
+        if(v === 'o'){ wleg++; return; }
+        if(hwcWrongNum(v) !== ''){ wsum += Number(v); wn++; var t0 = Number(hwcWrongTotal(s.ban, hwcItemDef(s.ban, it))) || 0; if(t0) wtot = t0; }
+      });
+      var wavg = wn ? Math.round(wsum / wn) : 0;
+      h += '<span class="hwc-cnt"><b>' + esc(d.short || '틀린개수') + '</b> 입력 ' + wn + '/' + who.length
+        + (wleg ? ' · 옛⭕' + wleg : '')
+        + (wn ? ' · 평균 ' + hwcWrongText(String(wavg), (wtot && wavg <= wtot) ? wtot : '') : '') + '</span>';
+      return;
+    }
     var c = { o: 0, t: 0, x: 0, u: 0 };
     who.forEach(function(s){
       var v = (day[s.ban + '|' + s.name] || {})[it];
@@ -5582,7 +5699,7 @@ function hwcRefreshBulk(){
     var it = b.dataset.bit, allO = rows.length > 0;
     [].forEach.call(rows, function(row){
       [].forEach.call(row.querySelectorAll('.hwc-cell'), function(c){
-        if(c.dataset.kind !== 'score' && c.dataset.item === it && (c.dataset.v || '') !== 'o') allO = false;
+        if(c.dataset.kind !== 'score' && c.dataset.kind !== 'wrong' && c.dataset.item === it && (c.dataset.v || '') !== 'o') allO = false;
       });
     });
     var bl2 = b.querySelector('.hwc-bl2');
@@ -5594,7 +5711,7 @@ function hwcRefreshBulk(){
   var full = rows.length > 0;
   [].forEach.call(rows, function(row){
     [].forEach.call(row.querySelectorAll('.hwc-cell'), function(c){
-      if(c.dataset.kind !== 'score' && (c.dataset.v || '') !== 'o') full = false;
+      if(c.dataset.kind !== 'score' && c.dataset.kind !== 'wrong' && (c.dataset.v || '') !== 'o') full = false;
     });
   });
   var ba = document.getElementById('hwAllO');
@@ -5618,6 +5735,12 @@ function hwcPanelHTML(date, items){
     h += '<div class="hwc-pbody">';
     h += '<div class="hwc-plab">' + esc(label) + ' · 내신숙제 오늘 내용</div>';
     h += '<div class="hwc-prow"><input type="text" class="hwc-pin" id="hwMemo" value="' + esc(memo) + '" maxlength="90" placeholder="예) 프린트 3장 / 교재 p.42~45"><button type="button" class="hwc-psave" id="hwMemoSave">저장</button></div>';
+    /* v239: 단어시험 틀린개수 항목이 있는 반 — 총 문제수(기본 60)를 여기서 바꾼다 */
+    hwcWrongClassList().forEach(function(w){
+      var wt = hwcWrongTotal(w.ban, w.def);
+      h += '<div class="hwc-plab" style="margin-top:10px">🔢 ' + esc(w.ban) + ' 단어시험 총 문제수 <span style="font-weight:700">(비우면 총 문제수 없이 -15개로 표시)</span></div>';
+      h += '<div class="hwc-prow"><input type="tel" inputmode="numeric" class="hwc-pin hwc-wtin" data-ban="' + esc(w.ban) + '" value="' + esc(wt) + '" maxlength="3" placeholder="예) 60 / 100" autocomplete="off"><button type="button" class="hwc-psave hwc-wtsave" data-ban="' + esc(w.ban) + '">저장</button></div>';
+    });
     h += '<div class="hwc-plab" style="margin-top:11px">공통 숙제 항목 (이름을 바꾸면 저장된 기록도 함께 옮겨져요 · 수지중1·수지중2·예비고1은 반별 고정 항목이라 여기서 안 바뀌어요)</div>';
     h += '<div class="hwc-items">';
     items.forEach(function(it){
@@ -5645,7 +5768,7 @@ function renderHwCheck(){
   var chips = ['전체', '초등', '중1', '중2', '예비고1', '고등'];
   HWC_APP = hwcAppBuild();
   /* v119: 반마다 항목이 달라서, 보이는 학생들의 ⭕ 항목을 합쳐 일괄 버튼을 만들어요(점수 항목 제외) */
-  var bulkDefs = hwcUnionDefs(list).filter(function(d){ return !d.max; });
+  var bulkDefs = hwcUnionDefs(list).filter(function(d){ return !d.max && !d.wrong; });   /* v239: 틀린개수 칸도 일괄 ○/해제에서 빼요 */
   var items = bulkDefs.map(function(d){ return d.name; });
   /* v100: 일괄 버튼 상태 — 보이는 학생이 그 항목을 전부 ○ 로 채워져 있나 */
   var itAllO = {}, allFull = list.length > 0;
@@ -5708,6 +5831,11 @@ function renderHwCheck(){
             return '<button type="button" class="hwc-cell' + (v !== '' ? ' on-s' : '') + '" data-kind="score" data-max="' + d.max + '" data-item="' + esc(it) + '" data-v="' + esc(v) + '" aria-pressed="' + (v !== '' ? 'true' : 'false') + '" title="' + esc(it + ' ' + (v !== '' ? hwcScoreText(v, d.max) : '점수 입력')) + '">'
               + '<span class="hwc-cl">' + esc(d.short) + '</span><span class="hwc-cs">' + (v !== '' ? esc(v) : '/' + d.max) + '</span></button>';
           }
+          if(d.wrong){
+            var wtot = hwcWrongTotal(s.ban, d);
+            return '<button type="button" class="hwc-cell' + (v === 'o' ? ' on-o' : (v !== '' ? ' on-s' : '')) + '" data-kind="wrong" data-total="' + esc(wtot) + '" data-short="' + esc(d.short || '틀린개수') + '" data-item="' + esc(it) + '" data-v="' + esc(v) + '" aria-pressed="' + (v !== '' ? 'true' : 'false') + '" title="' + esc(hwcWrongTitle(d, v, wtot)) + '">'
+              + hwcWrongInner(d, v, wtot) + '</button>';
+          }
           return '<button type="button" class="hwc-cell' + (v ? ' on-' + v : '') + '" data-item="' + esc(it) + '" data-v="' + v + '" aria-pressed="' + (v ? 'true' : 'false') + '" title="' + esc(it + ' ' + hwcLabel(v)) + '">'
             + '<span class="hwc-cl">' + esc(d.short) + '</span><span class="hwc-cs">' + hwcGlyph(v) + '</span></button>';
         }).join('')
@@ -5739,6 +5867,7 @@ function renderHwCheck(){
     [].forEach.call(row.querySelectorAll('.hwc-cell'), function(btn){
       btn.onclick = function(){
         if(btn.dataset.kind === 'score'){ hwcAskScore(row, btn); return; }
+        if(btn.dataset.kind === 'wrong'){ hwcWrongOpen(row, btn); return; }
         var next = hwcNextVal(btn.dataset.v || '');
         hwcPaintCell(btn, next);
         hwcSaveCell(HWC_DATE || hwcToday(), row.dataset.ban, row.dataset.name, btn.dataset.item, next);
@@ -5759,12 +5888,12 @@ function renderHwCheck(){
       var allO = true;
       [].forEach.call(rows, function(row){
         [].forEach.call(row.querySelectorAll('.hwc-cell'), function(c){
-          if(c.dataset.kind !== 'score' && c.dataset.item === it && (c.dataset.v || '') !== 'o') allO = false;
+          if(c.dataset.kind !== 'score' && c.dataset.kind !== 'wrong' && c.dataset.item === it && (c.dataset.v || '') !== 'o') allO = false;
         });
       });
       [].forEach.call(rows, function(row){
         [].forEach.call(row.querySelectorAll('.hwc-cell'), function(c){
-          if(c.dataset.item !== it || c.dataset.kind === 'score') return;
+          if(c.dataset.item !== it || c.dataset.kind === 'score' || c.dataset.kind === 'wrong') return;
           if(allO){
             if(!c.dataset.v) return;
             hwcPaintCell(c, '');
@@ -5794,6 +5923,29 @@ function renderHwCheck(){
     HWC_PANEL_OPEN = false; renderHwCheck();   /* 저장하면 접어서 명단을 넓게 */
   };
   if(bmi) bmi.onchange = function(){ hwcMemoSet(HWC_DATE || hwcToday(), HWC_FILTER, bmi.value); };
+  /* v239: 반별 단어시험 총 문제수 저장 */
+  function hwcWtSave(ban, val){
+    hwcWrongTotalSet(ban, val);
+    var sv = hwcWrongTotal(ban);
+    hwcToast('🔢 ' + ban + ' 단어시험 총 문제수 ' + (sv ? sv + '문제' : '없음 (-15개 표시)') + ' 저장했어요');
+    renderHwCheck();
+  }
+  [].forEach.call(el.querySelectorAll('.hwc-wtsave'), function(b){
+    b.onclick = function(){
+      var ban = b.dataset.ban, inpW = null;
+      [].forEach.call(el.querySelectorAll('.hwc-wtin'), function(x){ if(x.dataset.ban === ban) inpW = x; });
+      hwcWtSave(ban, inpW ? inpW.value : '');
+    };
+  });
+  [].forEach.call(el.querySelectorAll('.hwc-wtin'), function(i){
+    i.onkeydown = function(e){
+      if(e.key !== 'Enter') return;
+      e.preventDefault();
+      var bW = null;
+      [].forEach.call(el.querySelectorAll('.hwc-wtsave'), function(x){ if(x.dataset.ban === i.dataset.ban) bW = x; });
+      if(bW) bW.click();
+    };
+  });
   [].forEach.call(el.querySelectorAll('.hwc-item-in'), function(inp){
     inp.onchange = function(){
       var old = inp.dataset.old || '', nv = inp.value.trim();
@@ -5835,11 +5987,11 @@ function renderHwCheck(){
     var date0 = HWC_DATE || hwcToday(), n = 0;
     var full = true;
     [].forEach.call(rows, function(row){
-      [].forEach.call(row.querySelectorAll('.hwc-cell'), function(c){ if(c.dataset.kind !== 'score' && (c.dataset.v || '') !== 'o') full = false; });
+      [].forEach.call(row.querySelectorAll('.hwc-cell'), function(c){ if(c.dataset.kind !== 'score' && c.dataset.kind !== 'wrong' && (c.dataset.v || '') !== 'o') full = false; });
     });
     [].forEach.call(rows, function(row){
       [].forEach.call(row.querySelectorAll('.hwc-cell'), function(c){
-        if(c.dataset.kind === 'score') return;   /* v119: 단어시험 점수는 일괄 처리에서 빼요 */
+        if(c.dataset.kind === 'score' || c.dataset.kind === 'wrong') return;   /* v119: 단어시험 점수 · v239: 틀린개수는 일괄 처리에서 빼요 */
         if(full){
           if(!c.dataset.v) return;
           hwcPaintCell(c, '');
@@ -5895,6 +6047,16 @@ function renderHwCheck(){
 }
 function hwcPaintCell(btn, v){
   v = (v === undefined || v === null) ? '' : String(v);
+  if(btn.dataset.kind === 'wrong'){
+    var wt = btn.dataset.total || '';
+    var wd = { name: btn.dataset.item || '단어시험', short: btn.dataset.short || '틀린개수' };
+    btn.dataset.v = v;
+    btn.className = 'hwc-cell' + (v === 'o' ? ' on-o' : (v !== '' ? ' on-s' : ''));
+    btn.setAttribute('aria-pressed', v !== '' ? 'true' : 'false');
+    btn.setAttribute('title', hwcWrongTitle(wd, v, wt));
+    btn.innerHTML = hwcWrongInner(wd, v, wt);
+    return;
+  }
   if(btn.dataset.kind === 'score'){
     var mx = Number(btn.dataset.max) || 100;
     btn.dataset.v = v;
@@ -5931,6 +6093,77 @@ function hwcAskScore(row, btn){
   var pv = document.getElementById('hwPrev'); if(pv) pv.classList.remove('on'); try { hwcPvOpen(false); } catch(e){}
 }
 
+/* ================= v239: 단어시험 틀린 개수 입력 다이얼로그 =================
+   숫자만 적으면(마이너스 없이) 그 숫자가 틀린 개수. inputmode=numeric 숫자 키패드.
+   비우고 저장하면 칸을 지운다. 예전 'o'(체크) 기록이 있는 칸은 ⭕로 보이고, 숫자를 넣으면 바뀐다. */
+var HWC_WASK = null;
+function hwcWrongPrevPaint(){
+  var inp = document.getElementById('hwWrongInput'), pv = document.getElementById('hwWrongP');
+  if(!inp || !pv) return;
+  var raw = String(inp.value || '').replace(/[^0-9]/g, '');
+  if(raw !== inp.value) inp.value = raw;
+  if(raw === ''){ pv.className = 'hwc-wd-p off'; pv.textContent = '비우고 저장하면 이 칸을 지워요'; return; }
+  var n = String(Math.min(999, parseInt(raw, 10)));
+  var tg = (HWC_WASK && HWC_WASK.total) ? HWC_WASK.total : '';
+  pv.className = 'hwc-wd-p';
+  pv.textContent = '→ ' + hwcWrongText(n, tg) + ' · 틀린 개수 ' + n + '개';
+}
+function hwcWrongClose(){
+  var ov = document.getElementById('hwWrongOv'); if(!ov) return;
+  ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true');
+  HWC_WASK = null;
+}
+function hwcWrongSave(val){
+  var a = HWC_WASK; if(!a) return;
+  val = (val === undefined || val === null) ? '' : String(val);
+  if(val === String(a.btn.dataset.v || '')){ hwcWrongClose(); return; }
+  var date = a.date || HWC_DATE || hwcToday();
+  hwcPaintCell(a.btn, val);
+  hwcSaveCell(date, a.ban, a.name, a.item, val);
+  hwcRefreshCounts();
+  hwcRefreshBulk();
+  var pv = document.getElementById('hwPrev'); if(pv) pv.classList.remove('on'); try { hwcPvOpen(false); } catch(e){}
+  try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
+  hwcToast(val === '' ? (a.name + ' 단어시험 틀린 개수 지웠어요') : (a.name + ' 틀린 개수 ' + hwcWrongText(val, a.btn.dataset.total || '') + ' 저장'));
+  hwcWrongClose();
+}
+function hwcWrongOpen(row, btn){
+  var ov = document.getElementById('hwWrongOv'); if(!ov) return;
+  var ban = row.dataset.ban, name = row.dataset.name, item = btn.dataset.item;
+  var cur = btn.dataset.v || '', total = btn.dataset.total || '';
+  var num = hwcWrongNum(cur);
+  HWC_WASK = { date: HWC_DATE || hwcToday(), ban: ban, name: name, item: item, btn: btn, total: total };
+  var h = document.getElementById('hwWrongH'), s0 = document.getElementById('hwWrongS');
+  var inp = document.getElementById('hwWrongInput');
+  if(h) h.textContent = name + ' · ' + item + ' 틀린 개수';
+  if(s0) s0.textContent = (Number(total) > 0 ? '총 ' + total + '문제 · ' : '') + '숫자만 적어 주세요 (마이너스 없이)'
+    + (cur === 'o' ? ' · 지금은 예전 체크(⭕) 기록' : '');
+  if(inp) inp.value = num;
+  hwcWrongPrevPaint();
+  ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
+  try { if(inp){ inp.focus(); try { inp.select(); } catch(e){} } } catch(e){}
+}
+(function(){
+  var ov = document.getElementById('hwWrongOv');
+  if(!ov) return;
+  var inp = document.getElementById('hwWrongInput');
+  if(inp){
+    inp.oninput = hwcWrongPrevPaint;
+    inp.onkeydown = function(e){ if(e.key === 'Enter'){ e.preventDefault(); var ok = document.getElementById('hwWrongOk'); if(ok) ok.click(); } };
+  }
+  var bcl = document.getElementById('hwWrongClr');
+  if(bcl) bcl.onclick = function(){ hwcWrongSave(''); };
+  var bca = document.getElementById('hwWrongCancel');
+  if(bca) bca.onclick = hwcWrongClose;
+  var bok = document.getElementById('hwWrongOk');
+  if(bok) bok.onclick = function(){
+    var raw = String((inp && inp.value) || '').replace(/[^0-9]/g, '');
+    var val = raw === '' ? '' : String(Math.min(999, parseInt(raw, 10)));
+    hwcWrongSave(val);
+  };
+  ov.onclick = function(e){ if(e.target === ov) hwcWrongClose(); };
+})();
+
 /* ---------- 요약 문자 만들기 ---------- */
 function hwcBuildText(){
   var listEl = document.getElementById('hwList');
@@ -5946,6 +6179,11 @@ function hwcBuildText(){
     hwcItemDefs(r.dataset.ban).forEach(function(d){
       var v = rec[d.name] || ''; if(v) any = true;
       if(d.max){ parts.push(d.short + ' ' + (v ? v + '/' + d.max : '–')); return; }
+      if(d.wrong){
+        var wt0 = hwcWrongTotal(r.dataset.ban, d), wn0 = hwcWrongNum(v);
+        parts.push((d.short || '틀린개수') + ' ' + (v === 'o' ? '⭕' : (wn0 !== '' ? hwcWrongText(wn0, wt0) : '–')));
+        return;
+      }
       parts.push(d.short + (v === 'o' ? '⭕' : (v === 't' ? '△' : (v === 'x' ? '✕' : '–'))));
     });
     if(!any){ un++; return; }
@@ -6034,6 +6272,7 @@ function hwcReportLines(ban, name, date){
     var v = rec[d.name];
     v = (v === undefined || v === null) ? '' : String(v);
     if(v === ''){ missing.push(d.label || d.name); return; }
+    if(d.wrong){ lines.push('• ' + (d.label || d.name) + ': ' + (v === 'o' ? 'O' : hwcWrongText(v, hwcWrongTotal(ban, d)))); return; }
     lines.push('• ' + (d.label || d.name) + ': ' + (d.max ? hwcScoreText(v, d.max) : hwcMark(v)));
   });
   return { lines: lines, missing: missing };
@@ -11450,7 +11689,7 @@ function v175HwRec(ban, name, day){
 }
 /* 그날 숙제체크 기록 → 알림톡에 넣을 줄. 체크를 안 한 칸(빈칸)은 넣지 않는다. */
 function v175HwLines(ban, name, day){
-  var rec = v175HwRec(ban, name, day), done = [], part = [], miss = [], score = [];
+  var rec = v175HwRec(ban, name, day), done = [], part = [], miss = [], score = [], wrong = [];
   try {
     hwcItemDefs(ban).forEach(function(d){
       var v = rec[d.name];
@@ -11458,6 +11697,15 @@ function v175HwLines(ban, name, day){
       v = String(v).trim();
       var nm = d.short || d.label || d.name;
       if(d.max){ score.push(nm + ' ' + v + '/' + d.max + '점'); return; }
+      /* v239: 단어시험 틀린 개수(숫자) → [단어시험] -15/60 (틀린 개수 15개). 예전 체크 'o'는 숙제 완료로 */
+      if(d.wrong){
+        var wn = hwcWrongNum(v), wl = d.label || d.name;
+        if(v === 'o'){ done.push(wl); return; }
+        if(wn !== ''){ wrong.push(hwcWrongLong(wn, hwcWrongTotal(ban, d))); return; }
+        if(v === 't') part.push(wl);
+        else if(v === 'x') miss.push(wl);
+        return;
+      }
       if(v === 'o') done.push(nm);
       else if(v === 't') part.push(nm);
       else if(v === 'x') miss.push(nm);
@@ -11468,6 +11716,7 @@ function v175HwLines(ban, name, day){
   if(part.length) out.push('· [숙제 일부] ' + part.join(', '));
   if(miss.length) out.push('· [숙제 미완료] ' + miss.join(', '));
   if(score.length) out.push('· [숙제 점수] ' + score.join(', '));
+  if(wrong.length) out.push('· [단어시험] ' + wrong.join(', '));
   return out;
 }
 function v175Md(day){ var d = String(day || ''); return Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)); }
@@ -13105,7 +13354,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v238';
+var TOPEDU_APP_VERSION = 'v239';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
