@@ -5289,9 +5289,47 @@ function hwcScoreText(v, max){ return (v === '' || v == null) ? '' : (String(v) 
    · 항목 이름(name)은 기존 '단어시험' 그대로 둬서 시트 '숙제체크'에 이미 있는 12/23 'o'(체크) 기록도
      같은 칸에 그대로 남는다(그 값은 ⭕로 표시하고, 숫자를 넣으면 그 값으로 바뀐다).
    · 값은 숫자 문자열('15') → 화면·리포트에 -15/60 (총 문제수가 비면 -15개).
+   · 서버 hwSave 는 숙제체크 항목 값을 o/t/x 만 받아 숫자를 거절한다(실서버 확인 12/23: 숫자 값 saved:0).
+     그래서 틀린 개수는 이미 자유 텍스트를 받는 숙제메모(op 'm')의 그룹 '틀린개수:반|이름' 으로 저장한다
+     — Apps Script 재배포 없이 기존 동기화(hwsAdd → hwLoad memo → hwsMerge)·기기 간 동기화 그대로.
    · 총 문제수는 반별 기본 60(HWC_CLASS_ITEMS 의 total), 항목 설정에서 바꿀 수 있고 이 기기에 저장된다. */
 var HWC_WTOTAL_KEY = 'topedu_hw_wrongtotal_v1';
 function hwcWTotalAll(){ var a = store(HWC_WTOTAL_KEY); return (a && typeof a === 'object') ? a : {}; }
+/* 그 날짜·학생의 틀린 개수 저장 키(숙제메모 그룹). 예) '틀린개수:수지중1|박도윤' */
+function hwcWrongGroup(ban, name){ return '틀린개수:' + String(ban || '') + '|' + String(name || ''); }
+function hwcWrongGet(date, ban, name){
+  var d = hwcMemoAll()[String(date || '')] || {};
+  return hwcWrongNum(d[hwcWrongGroup(ban, name)]);
+}
+function hwcWrongSet(date, ban, name, val){
+  date = String(date || '');
+  val = hwcWrongNum(val);
+  var all = hwcMemoAll(), d = all[date] || {}, g = hwcWrongGroup(ban, name);
+  if(val !== '') d[g] = val; else delete d[g];
+  if(Object.keys(d).length) all[date] = d; else delete all[date];
+  store(HWC_MEMO_KEY, all);
+  try { if(typeof hwsAdd === 'function') hwsAdd({ op:'m', date:date, group:g, memo:val, ts:hwsStamp(), keep:false }); } catch(e){}
+}
+/* 셀에 보여 줄 값 — 저장된 틀린 개수(메모) → 없으면 시트에 남은 예전 체크(o/t/x) */
+function hwcWrongShow(date, ban, name, rec, it){
+  var wv = hwcWrongGet(date, ban, name);
+  if(wv !== '') return wv;
+  var cv = (rec || {})[it];
+  return (cv === 'o' || cv === 't' || cv === 'x') ? cv : '';
+}
+/* 카운트 칩용 — 그 날 목록 기록에 틀린 개수(메모)를 덮어쓴 보기용 사본 */
+function hwcDayView(date, day, list){
+  var out = {};
+  Object.keys(day || {}).forEach(function(k){ out[k] = day[k]; });
+  (list || []).forEach(function(s){
+    var wd = hwcWrongDef(s.ban); if(!wd) return;
+    var wv = hwcWrongGet(date, s.ban, s.name); if(wv === '') return;
+    var k = s.ban + '|' + s.name, r = {}, src = (day || {})[k] || {};
+    Object.keys(src).forEach(function(x){ r[x] = src[x]; });
+    r[wd.name] = wv; out[k] = r;
+  });
+  return out;
+}
 function hwcWrongNum(v){ v = String(v == null ? '' : v).trim(); return /^[0-9]+$/.test(v) ? String(parseInt(v, 10)) : ''; }
 function hwcWrongDef(ban){
   var a = hwcItemDefs(ban);
@@ -5789,7 +5827,7 @@ function renderHwCheck(){
   h += '<div class="hwc-top">';
   h += '<div class="hwc-daterow"><input type="date" class="hwc-date" id="hwDate" value="' + esc(date) + '"><button type="button" class="hwc-today" id="hwToday">오늘</button></div>';
   h += '<div class="hwc-chips">' + chips.map(function(x){ return '<button type="button" class="hwc-chip' + (x === HWC_FILTER ? ' on' : '') + '" data-f="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
-  h += '<div class="hwc-counts" id="hwCounts">' + hwcCountsHTML(list, day) + '</div>';
+  h += '<div class="hwc-counts" id="hwCounts">' + hwcCountsHTML(list, hwcDayView(date, day, list)) + '</div>';
   h += '<div class="hwc-bulk">' + bulkDefs.map(function(d){
     var it = d.name;
     return '<button type="button" class="hwc-bulkb' + (itAllO[it] ? ' off' : '') + '" data-bit="' + esc(it) + '" aria-pressed="' + (itAllO[it] ? 'true' : 'false') + '" title="' + (itAllO[it] ? esc(it + ' 기록 전체 해제') : esc(it + ' 보이는 학생 전원 ○')) + '"><span class="hwc-bl1">' + esc(d.short) + ' 전체</span><span class="hwc-bl2">' + (itAllO[it] ? '해제' : '○') + '</span></button>';
@@ -5832,9 +5870,9 @@ function renderHwCheck(){
               + '<span class="hwc-cl">' + esc(d.short) + '</span><span class="hwc-cs">' + (v !== '' ? esc(v) : '/' + d.max) + '</span></button>';
           }
           if(d.wrong){
-            var wtot = hwcWrongTotal(s.ban, d);
-            return '<button type="button" class="hwc-cell' + (v === 'o' ? ' on-o' : (v !== '' ? ' on-s' : '')) + '" data-kind="wrong" data-total="' + esc(wtot) + '" data-short="' + esc(d.short || '틀린개수') + '" data-item="' + esc(it) + '" data-v="' + esc(v) + '" aria-pressed="' + (v !== '' ? 'true' : 'false') + '" title="' + esc(hwcWrongTitle(d, v, wtot)) + '">'
-              + hwcWrongInner(d, v, wtot) + '</button>';
+            var wtot = hwcWrongTotal(s.ban, d), wv = hwcWrongShow(date, s.ban, s.name, rec, it);
+            return '<button type="button" class="hwc-cell' + (wv === 'o' ? ' on-o' : (wv !== '' ? ' on-s' : '')) + '" data-kind="wrong" data-total="' + esc(wtot) + '" data-short="' + esc(d.short || '틀린개수') + '" data-item="' + esc(it) + '" data-v="' + esc(wv) + '" aria-pressed="' + (wv !== '' ? 'true' : 'false') + '" title="' + esc(hwcWrongTitle(d, wv, wtot)) + '">'
+              + hwcWrongInner(d, wv, wtot) + '</button>';
           }
           return '<button type="button" class="hwc-cell' + (v ? ' on-' + v : '') + '" data-item="' + esc(it) + '" data-v="' + v + '" aria-pressed="' + (v ? 'true' : 'false') + '" title="' + esc(it + ' ' + hwcLabel(v)) + '">'
             + '<span class="hwc-cl">' + esc(d.short) + '</span><span class="hwc-cs">' + hwcGlyph(v) + '</span></button>';
@@ -6115,11 +6153,17 @@ function hwcWrongClose(){
 }
 function hwcWrongSave(val){
   var a = HWC_WASK; if(!a) return;
-  val = (val === undefined || val === null) ? '' : String(val);
-  if(val === String(a.btn.dataset.v || '')){ hwcWrongClose(); return; }
+  val = hwcWrongNum(val);
+  var curV = String(a.btn.dataset.v || '');
+  if(val === curV || (val === '' && (curV === 'o' || curV === 't' || curV === 'x'))){ hwcWrongClose(); return; }
   var date = a.date || HWC_DATE || hwcToday();
-  hwcPaintCell(a.btn, val);
-  hwcSaveCell(date, a.ban, a.name, a.item, val);
+  hwcWrongSet(date, a.ban, a.name, val);   /* 숙제메모 그룹 '틀린개수:반|이름' → 시트 저장·기기 간 동기화 */
+  /* 숫자를 지웠을 때 시트에 남아 있는 예전 체크(o/t/x)가 있으면 그 표시로 돌아간다 */
+  var showV = val;
+  if(showV === ''){
+    try { var r0 = (hwcDayRaw(date) || {})[a.ban + '|' + a.name] || {}, cv = String(r0[a.item] || ''); if(cv === 'o' || cv === 't' || cv === 'x') showV = cv; } catch(e){}
+  }
+  hwcPaintCell(a.btn, showV);
   hwcRefreshCounts();
   hwcRefreshBulk();
   var pv = document.getElementById('hwPrev'); if(pv) pv.classList.remove('on'); try { hwcPvOpen(false); } catch(e){}
@@ -6268,11 +6312,17 @@ function hwcMark(v){ return v === 'o' ? 'O' : (v === 'x' ? 'X' : (v === 't' ? '�
 function hwcReportLines(ban, name, date){
   var rec = (hwcDayRaw(date || HWC_DATE || hwcToday()) || {})[ban + '|' + name] || {};
   var lines = [], missing = [];
+  var wday = date || HWC_DATE || hwcToday();
   hwcItemDefs(ban).forEach(function(d){
     var v = rec[d.name];
     v = (v === undefined || v === null) ? '' : String(v);
+    if(d.wrong){
+      var wv = hwcWrongGet(wday, ban, name);
+      if(wv === '' && v === ''){ missing.push(d.label || d.name); return; }
+      lines.push('• ' + (d.label || d.name) + ': ' + (wv !== '' ? hwcWrongText(wv, hwcWrongTotal(ban, d)) : (v === 'o' ? 'O' : hwcMark(v))));
+      return;
+    }
     if(v === ''){ missing.push(d.label || d.name); return; }
-    if(d.wrong){ lines.push('• ' + (d.label || d.name) + ': ' + (v === 'o' ? 'O' : hwcWrongText(v, hwcWrongTotal(ban, d)))); return; }
     lines.push('• ' + (d.label || d.name) + ': ' + (d.max ? hwcScoreText(v, d.max) : hwcMark(v)));
   });
   return { lines: lines, missing: missing };
@@ -11693,16 +11743,19 @@ function v175HwLines(ban, name, day){
   try {
     hwcItemDefs(ban).forEach(function(d){
       var v = rec[d.name];
+      /* v239: 단어시험 틀린 개수(숙제메모 '틀린개수:반|이름') → [단어시험] -15/60 (틀린 개수 15개).
+         체크 기록이 없어도 메모에 숫자가 있으면 줄을 만든다. 메모에 없으면 시트의 예전 체크(o/t/x)를 그대로 읽는다('o'는 숙제 완료로). */
+      if(d.wrong){
+        var wl = d.label || d.name, wv = hwcWrongGet(day, ban, name);
+        if(wv !== ''){ wrong.push(hwcWrongLong(wv, hwcWrongTotal(ban, d))); return; }
+      }
       if(v === undefined || v === null || String(v).trim() === '') return;
       v = String(v).trim();
       var nm = d.short || d.label || d.name;
       if(d.max){ score.push(nm + ' ' + v + '/' + d.max + '점'); return; }
-      /* v239: 단어시험 틀린 개수(숫자) → [단어시험] -15/60 (틀린 개수 15개). 예전 체크 'o'는 숙제 완료로 */
       if(d.wrong){
-        var wn = hwcWrongNum(v), wl = d.label || d.name;
-        if(v === 'o'){ done.push(wl); return; }
-        if(wn !== ''){ wrong.push(hwcWrongLong(wn, hwcWrongTotal(ban, d))); return; }
-        if(v === 't') part.push(wl);
+        if(v === 'o') done.push(wl);
+        else if(v === 't') part.push(wl);
         else if(v === 'x') miss.push(wl);
         return;
       }
