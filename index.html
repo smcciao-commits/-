@@ -8404,29 +8404,42 @@ function runChoice(words,retry){
   draw();
 }
 
-/* ③ 스펠링 */
+/* ④ 스펠링 (v238: 불규칙 3단변화 단어는 과거형·과거분사를 2문제로 따로 묻는다 — 12동사 → 24문제) */
 function runSpell(words){
-  var list=shuffle(words), i=0, correct=0, wrong=[];
+  var list=[], i=0, correct=0, wrong=[];
+  (words||[]).forEach(function(c){
+    var irf=irregForms(c);
+    if(irf){
+      list.push({c:c, kind:'p', form:'과거형', ans:irf.p, base:irf.b});
+      list.push({c:c, kind:'pp', form:'과거분사', ans:irf.pp, base:irf.b});
+    } else {
+      list.push({c:c, kind:'w', form:'', ans:String(c.w), base:''});
+    }
+  });
+  list=shuffle(list);
   startClock();
   function draw(){
     if(i>=list.length){ finish('스펠링','스펠링 쓰기',correct,list.length,wrong); return; }
-    var c=list[i], hint=0;
-    /* v212: 3단변화 단어는 세 형태를 다 받아쓰게 하면 너무 어려워서 '과거형'만 쓴다 */
-    var irf=irregForms(c), ans=irf?irf.p:String(c.w), askLine=irf?'과거형만 영어로 쓰세요 (원형·과거분사는 빼고)':'영어로 쓰세요';
+    var q=list[i], c=q.c, hint=0;
+    var irf=q.kind!=='w', ans=q.ans, askLine=irf?(q.kind==='p'?'과거형을 영어로 쓰세요':'과거분사를 영어로 쓰세요'):'영어로 쓰세요';
+    /* v238: 과거형·과거분사 중 어떤 형태를 묻는지 배지·원형·문장으로 분명히 표시 */
+    var formTag=irf?'<div style="text-align:center;margin:4px 0 2px"><span style="display:inline-block;padding:4px 14px;border-radius:999px;color:#fff;font-weight:900;font-size:14px;background:'+(q.kind==='p'?'#f97316':'#2563eb')+'">'+q.form+'</span><span style="margin-left:8px;font-weight:800;color:var(--ink);font-size:14px">원형: '+esc(q.base)+'</span></div>':'';
+    /* v238: 3단변화 문제의 발음은 묻는 형태 하나만 읽어 준다(일반 단어처럼 정답 단어 하나만 듣게) */
+    var sayWord=irf?ans:String(c.w);
     app.innerHTML=topBar('④ 스펠링 쓰기')+'<div class="sub">'+(i+1)+' / '+list.length+'</div><div class="bar"><i style="width:'+(i/list.length*100)+'%"></i></div>'+
-    '<div class="q ko">'+esc(c.m)+'</div><div style="text-align:center;margin:8px 0"><button class="say" id="say_spell" type="button">🔊 발음 다시 듣기</button></div><div class="sub" style="text-align:center">'+askLine+'</div><div class="sub" style="text-align:center" id="hn">'+ans.length+'글자</div>'+
+    '<div class="q ko">'+esc(c.m)+'</div>'+formTag+'<div style="text-align:center;margin:8px 0"><button class="say" id="say_spell" type="button">🔊 발음 다시 듣기</button></div><div class="sub" style="text-align:center">'+askLine+'</div><div class="sub" style="text-align:center" id="hn">'+ans.length+'글자</div>'+
     '<input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="영어로 쓰세요" style="text-align:center;margin-top:12px">'+
     '<div class="row"><button class="btn gray" id="hint">💡 힌트</button><button class="btn" id="ok">확인</button></div><div class="fb" id="fb"></div>';
     bindBack(showWordMenu);
-    $('#say_spell').onclick=function(){ speak(c.w); };
-    speak(c.w);
+    $('#say_spell').onclick=function(){ speak(sayWord); };
+    speak(sayWord);
     var inp=$('#in'); inp.focus();
     $('#hint').onclick=function(){ hint=Math.min(hint+1,ans.length-1); $('#hn').textContent=ans.slice(0,hint)+' _'.repeat(ans.length-hint).replace(/^ /,''); };
     var done=false;
     function check(){
       if(done) return; done=true;
-      if(norm(inp.value)===norm(ans)){ playCorrectSound(); correct++; $('#fb').className='fb ok'; $('#fb').textContent='정답! 👍'; speak(c.w); setTimeout(function(){i++;draw();},800); }
-      else { playWrongSound(); wrong.push(c.w); $('#fb').className='fb no'; $('#fb').innerHTML='정답: <span style="color:var(--ink)">'+esc(ans)+'</span>'+(irf?' <span class="small">('+esc(c.w)+')</span>':''); speak(c.w);
+      if(norm(inp.value)===norm(ans)){ playCorrectSound(); correct++; $('#fb').className='fb ok'; $('#fb').textContent='정답! 👍'; speak(sayWord); setTimeout(function(){i++;draw();},800); }
+      else { playWrongSound(); if(wrong.indexOf(c.w)<0) wrong.push(c.w); $('#fb').className='fb no'; $('#fb').innerHTML='정답: <span style="color:var(--ink)">'+esc(ans)+'</span>'+(irf?' <span class="small">('+esc(c.w)+')</span>':''); speak(sayWord);
         $('#ok').textContent='다음'; $('#ok').onclick=function(){ i++; draw(); }; inp.onkeydown=function(e){ if(e.key==='Enter'){ i++; draw(); } }; }
     }
     $('#ok').onclick=check; inp.onkeydown=function(e){ if(e.key==='Enter') check(); };
@@ -13092,7 +13105,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v237';
+var TOPEDU_APP_VERSION = 'v238';
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
