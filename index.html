@@ -17794,7 +17794,10 @@ function ssBuildDays(ban) {
       return mix.concat(exd);
     }
   }
-  return ssDayWalkDays(ban, ssCfg(ban).dayCount, '');
+  var _ssBase = ssDayWalkDays(ban, ssCfg(ban).dayCount, '');
+  /* v242: 수지중2 — 방학 코스(SS_EXAM) 기간이 끝난 뒤에도 어원편 2025 1 Day 는 함께 */
+  if (ban === E25_BAN) { try { var _e25b = e25SsDay(ban); if (_e25b) _ssBase = _ssBase.concat([_e25b]); } catch (e) {} }
+  return _ssBase;
 }
 /* 능률VOCA 교재 Day 목록(오늘 진도로 끝나는 Day들) — v216에서 ssBuildDays 안에서 떼어 냈다 */
 function ssDayWalkDays(ban, dayCount, bookOpt, ds) {
