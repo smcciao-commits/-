@@ -1967,7 +1967,7 @@ function forceAppRefresh(e) {
 </div>
 
 <script src="data/eowon2025.js?v=242"></script>
-<script src="data/olympos2027g1.js?v=243.1"></script>
+<script src="data/olympos2027g1.js?v=245.1"></script>
 <script>
 /* ============ 기본 ============ */
 var S = { cred: null, home: null, admin: null };
@@ -2075,6 +2075,9 @@ function wsApply(d, at, skipped) {
   var n = 0, w = 0, names = {};
   for (var k in d) {
     if (!Object.prototype.hasOwnProperty.call(d, k)) continue;
+    /* v245: 예전 시트 세트 '[올림포스 27 고1] Unit 01~05'(45단어씩)는 v243 '2027 올림포스 전국연합 고1' 에 합쳤으므로
+       책장·단어장에 따로 띄우지 않는다(시트 사용 N + 폰 캐시에 남은 것도 여기서 거름). 진도DB·로컬의 기존 기록은 그대로. */
+    if (/^\[올림포스 27 고1\]/.test(k)) continue;
     var s = d[k] || {}, list = Array.isArray(s.words) ? s.words : [];
     if (!k || !list.length) continue;
     list = wsScopeFilter(k, list);   /* v206: 8과 대화문 전용 어휘 제외 */
@@ -7901,6 +7904,10 @@ function bsBookInfo(name){
   /* v242: 능률VOCA 어원편 고등 2025 권미부록(혼동어휘 7묶음) — 책장에 한 책으로 접어 보여 준다 */
   /* v243: 예비고1 2027 올림포스 전국연합 고1 — Unit 01~20 한 책으로 */
   if ((m = core.match(/^2027 올림포스 전국연합 고1 Unit (\d+)\s*(.*)$/))) return { g: 'book', book: '2027 올림포스 전국연합 고1', item: 'Unit ' + m[1] + (m[2] ? ' ' + m[2] : ''), ord: parseInt(m[1], 10) };
+  /* v245: 예비고1 빠바 기초세우기 — 01~16강 + 수능유형 01~16을 '빠바 기초세우기' 한 책으로 모은다
+     (전에는 32세트가 모두 '지난 시험 · 기타 자료'에 묻혀 있었다). 15강~ 일정은 BB_PREFIX/bbList 참고. */
+  if ((m = core.match(/^빠바 기초세우기 (\d+)\s*(.*)$/))) return { g: 'book', book: '빠바 기초세우기', item: bsPad(m[1]) + '강' + (m[2] ? ' ' + m[2] : ''), ord: parseInt(m[1], 10) };
+  if ((m = core.match(/^빠바 기초세우기 수능유형 (\d+)\s*(.*)$/))) return { g: 'book', book: '빠바 기초세우기', item: '수능유형 ' + bsPad(m[1]) + (m[2] ? ' ' + m[2] : ''), ord: 100 + parseInt(m[1], 10) };
   if ((m = core.match(/^능률VOCA 어원편 고등 2025 부록 (.+)$/))) return { g: 'book', book: '능률VOCA 어원편 고등 2025 부록', item: m[1], ord: ({'접사 혼동어휘 1': 1, '접사 혼동어휘 2': 2, '접사 혼동어휘 3': 3, '-ly·-s 혼동어휘': 4, '철자 혼동어휘 1': 5, '철자 혼동어휘 2': 6, '철자 혼동어휘 3': 7}[m[1]] || 9) };
   if ((m = core.match(/^Hand in Hand \d+ - Unit (\d+)/))) return { g: 'book', book: 'Hand in Hand 5', item: 'Unit ' + bsPad(m[1]), ord: parseInt(m[1], 10) };
   if ((m = core.match(/^ORT (\d)권/))) return { g: 'book', book: 'ORT ' + m[1] + '권', item: '핵심 어휘', ord: 0 };
@@ -7976,6 +7983,12 @@ function bookShelfHtml(me){
       hh += '</div></details>';
     });
   }
+  /* v245: 빠바 기초세우기 책은 능률VOCA 어원편 → 2027 올림포스 전국연합 고1 아래(맨 뒤)에 둔다 */
+  if (bookBooks.length > 1) {
+    for (var _bi = 0; _bi < bookBooks.length; _bi++) {
+      if (bookBooks[_bi].name === '빠바 기초세우기') { bookBooks.push(bookBooks.splice(_bi, 1)[0]); break; }
+    }
+  }
   /* ② 단어책 — Day별 */
   if (bookBooks.length) {
     hh += '<div class="bs-head">📘 단어책 (Day별) <span>책을 누르면 Day 목록</span></div>';
@@ -7990,6 +8003,11 @@ function bookShelfHtml(me){
       var range = (bb.items.length > 1 && fN && lNs && lNs.length) ? (_pre + fN[0] + '~' + lNs[lNs.length - 1] + sfx) : firstTxt;
       if (bb.name.indexOf('부록') >= 0) range = bb.items.length + '묶음';   /* v242: 권미부록 책은 '7묶음'으로 */
       if (bb.name.indexOf('2027 올림포스') >= 0) range = 'Unit 01~' + bsPad(bb.items.length) + ' · ' + bb.items.length + '세트';
+      if (bb.name.indexOf('빠바 기초세우기') >= 0) {
+        var _bbLec = 0, _bbTyp = 0;
+        bb.items.forEach(function (it) { if (it.b.ord >= 100) _bbTyp++; else _bbLec++; });
+        range = (bb.items[0].b.ord >= 100 ? '' : ('01~' + bsPad(_bbLec) + '강' + (_bbTyp ? ' + ' : ''))) + (_bbTyp ? ('수능유형 01~' + bsPad(_bbTyp)) : '') + ' · ' + bb.items.length + '세트';
+      }
       hh += '<details class="bs-book">'
         + '<summary><span class="bs-t">📘 ' + esc(bb.name) + '</span><span class="bs-c">' + esc(range) + ' · ' + doneN + '/' + bb.items.length + '</span></summary>'
         + '<div class="bs-in bs-grid">';
@@ -13527,7 +13545,8 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v244';   /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
+var TOPEDU_APP_VERSION = 'v245';   /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
+/* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -14772,6 +14791,91 @@ function o27SsDays(ban){
   for (i = 0; i < rest.length && pick.length < O27_SS_N; i++) pick.push(rest[i]);
   return pick.map(function (x) { return { day: x.unit, name: x.name, lbl: x.lbl, o27: 1, status: 'todo', score: null, attempts: 0 }; });
 }
+/* ============ v245: 예비고1 — 빠바 기초세우기 15강부터 끝까지 (15·16강 + 수능유형 01~16) ============
+   수민 님 지시(12/25): "오늘의 할 일에 빠바 기초세우기 처음부터 말고 15강부터 시작해서 끝까지
+   한 강씩 넣어주고 같은 강 하나씩 자기주도에 넣어줘."
+   · 세트 이름 = "빠바 기초세우기 15 비교 구문" … "빠바 기초세우기 수능유형 16 순서 장문" (index.html 내장 · 예비고1)
+   · 13강·14강은 건너뛰고 15강부터 차례대로: 강(15·16강) → 수능유형 01~16.
+   · 차례 = 아직 끝내지 않은 가장 앞 세트. 오늘 이미 끝낸 세트가 있으면 그날은 그 세트로 고정
+     (v242 e25 · v244 o27 과 같은 방식 — 끝내자마자 다음으로 넘어가 오늘 완료가 풀리지 않게).
+   · 오늘의 할 일 1세트 · 자기주도 1단계에도 같은 1세트(하루 같은 강). */
+var BB_PREFIX = '빠바 기초세우기 ';
+var BB_BAN = '예비고1';
+var BB_FROM = 15;            /* 15강부터 (13·14강은 제외) */
+var BB_SS_N = 1;             /* 자기주도 1단계에 넣는 세트 수 */
+function bbList(){
+  var keys = Object.keys(ALL_WORD_SETS || {}), lec = [], typ = [];
+  for (var i = 0; i < keys.length; i++) {
+    var k = String(keys[i]);
+    if (k.indexOf(BB_PREFIX) !== 0) continue;
+    var sd = ALL_WORD_SETS[k], wl = sd ? (Array.isArray(sd) ? sd : (sd.words || [])) : [];
+    if (!wl.length) continue;
+    var m;
+    if ((m = k.match(/^빠바 기초세우기 (\d+)\s+(.*)$/))) {
+      var no = parseInt(m[1], 10);
+      if (no < BB_FROM) continue;
+      lec.push({ ord: no, no: no, name: k, lbl: bsPad(no) + '강 ' + m[2], count: wl.length, kind: 'lec' });
+    } else if ((m = k.match(/^빠바 기초세우기 수능유형 (\d+)\s+(.*)$/))) {
+      var tn = parseInt(m[1], 10);
+      typ.push({ ord: 100 + tn, no: tn, name: k, lbl: '수능유형 ' + bsPad(tn) + ' ' + m[2], count: wl.length, kind: 'type' });
+    }
+  }
+  lec.sort(function (a, b) { return a.ord - b.ord; });
+  typ.sort(function (a, b) { return a.ord - b.ord; });
+  return lec.concat(typ);
+}
+function bbSetDone(ban, name, it){
+  if (!it || !it.name || !name) return false;
+  try { if (isSetCompleteByName(ban, name, it.name)) return true; } catch (e) {}
+  try { if (dayDoneAt(ban, name, it.name) === tdKey()) return true; } catch (e) {}
+  return false;
+}
+/* 오늘의 할 일 — 하루 1세트 (15강부터 아직 안 끝낸 다음 세트) */
+function bbToday(ban, name){
+  if (ban !== BB_BAN || !name) return null;
+  var list = bbList();
+  if (!list.length) return null;
+  var t = tdKey(), allDone = true, firstOpen = null;
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i], done = false;
+    try { done = !!isSetCompleteByName(ban, name, it.name); } catch (e) { done = false; }
+    if (!done) { allDone = false; if (!firstOpen) firstOpen = it; continue; }
+    try { if (dayDoneAt(ban, name, it.name) === t) return { it: it, allDone: false, done: true }; } catch (e) {}
+  }
+  if (allDone) return { it: list[list.length - 1], allDone: true, done: true };
+  return { it: firstOpen || list[0], allDone: false, done: false };
+}
+function v220BbRow(ban, name){
+  var e = null; try { e = bbToday(ban, name); } catch (x) {}
+  if (!e || !e.it) return '';
+  var it = e.it, done = !!e.done;
+  if (!done) { try { done = bbSetDone(ban, name, it); } catch (x) {} }
+  var miss = [];
+  if (!done) { try { miss = wordSetMissingModes(ban, name, it.name); } catch (x) { miss = []; } }
+  var sub = done ? '오늘 강 끝! 🎉'
+    : (miss.length ? ('남은 단계: ' + miss.join(' · ') + ' → 끝내면 완료!') : ('단어 외우고 테스트 ' + wordPassMin() + '점 이상이면 완료'));
+  return _shRow(done ? '✅' : '📗',
+    '<b>빠바 기초세우기 ' + esc(it.lbl) + ' (1강)</b><span>' + it.count + '단어 · ' + sub + '</span>',
+    done ? '🔁 복습' : '시작 →', "hpOpenWord('" + v220Jsq(it.name) + "')", '', 0);
+}
+/* 자기주도 1단계 — 오늘의 할 일과 같은 1세트 (오늘 이미 끝낸 세트가 있으면 그 세트로 고정) */
+function bbSsDays(ban){
+  if (ban !== BB_BAN) return [];
+  var name = (S.cred && S.cred.name) || '';
+  if (!name) return [];
+  var list = bbList();
+  if (!list.length) return [];
+  var t = tdKey(), pinned = [], rest = [], i;
+  for (i = 0; i < list.length; i++) {
+    var it = list[i], done = false;
+    try { done = !!isSetCompleteByName(ban, name, it.name); } catch (e) { done = false; }
+    var td = false; try { td = done && dayDoneAt(ban, name, it.name) === t; } catch (e) {}
+    if (td) pinned.push(it); else if (!done) rest.push(it);
+  }
+  var pick = pinned.slice(0, BB_SS_N);
+  for (i = 0; i < rest.length && pick.length < BB_SS_N; i++) pick.push(rest[i]);
+  return pick.map(function (x) { return { day: x.ord, name: x.name, lbl: '빠바 ' + x.lbl, bb: 1, status: 'todo', score: null, attempts: 0 }; });
+}
 function v220IrregRow(ban, name, usePinned) {
   var ir = null; try { ir = usePinned ? irregTodayPinned(ban, name) : irregToday(ban, name); } catch (e) {}
   if (!ir || !ir.it) return '';
@@ -15242,7 +15346,7 @@ function v220TodoEg1(me, today) {
   var days = v220NextSsDays(ban);
   var h = '<div class="sh-sec" id="sh_home_todo">' + v220TodoHead('화·목반');
   h += '<div class="sh-planline" style="margin-bottom:2px">' + (when ? ('다음 수업 <b>' + esc(when) + '</b> 자기주도 1시간 준비 — ') : '')
-    + '어원편 단어 미리 외우기 + 올림포스 고1 1 Unit + 필수 구문 + 월·수 듣기 17문항</div>';
+    + '어원편 단어 미리 외우기 + 올림포스 고1 1 Unit + 빠바 기초세우기 1강 + 필수 구문 + 월·수 듣기 17문항</div>';
   if (days.length) {
     var d0 = days[0].day, d1 = days[days.length - 1].day, done = 0, firstOpen = days[0];
     days.forEach(function (d) { var ok = false; try { ok = isSetCompleteByName(ban, name, d.name); } catch (e) {} if (ok) done++; });
@@ -15258,6 +15362,8 @@ function v220TodoEg1(me, today) {
   }
   /* v244: 예비고1 — 2027 올림포스 전국연합 고1 Unit 1개씩 (아직 안 끝낸 다음 Unit) */
   try { h += v220O27Row(ban, name); } catch (e) {}
+  /* v245: 예비고1 — 빠바 기초세우기 15강부터 1강씩 (15·16강 → 수능유형 01~16) */
+  try { h += v220BbRow(ban, name); } catch (e) {}
   try { h += rpRowHtml(ban, name); } catch (e) {}
   var bbw = null; try { bbw = hpBbaba(cfg, today); } catch (e) {}
   if (bbw) h += _shRow('🎬', '<b>빠바 기초세우기 ' + bbPad(bbw.no) + '강</b><span>주 ' + bbw.per + '회 · 월·수·금 1강씩 (본문 독해)</span>', '보기 →', "hpOpenVideo('bbaba'," + bbw.no + ")", '', 0);
@@ -15337,6 +15443,10 @@ function v220HomeTodoStatus(me) {
       var o27t = null; try { o27t = o27TodayUnit(ban, name); } catch (e) {}
       var o27d = false; try { o27d = !!(o27t && o27t.it && (o27t.done || o27SetDone(ban, name, o27t.it))); } catch (e) {}
       add(o27d);
+      /* v245: 예비고1 — 빠바 기초세우기 15강부터 1강씩 */
+      var bbt = null; try { bbt = bbToday(ban, name); } catch (e) {}
+      var bbd = false; try { bbd = !!(bbt && bbt.it && (bbt.done || bbSetDone(ban, name, bbt.it))); } catch (e) {}
+      add(bbd);
       var rpd = false; try { var rp = rpTodaySet(ban, hpToday()); rpd = rp ? rpTestedOn(ban, name, rp.name, hpToday()) : false; } catch (e) {}
       add(rpd);
       var hl = null; try { hl = hwListenToday(ban, hpToday()); } catch (e) {}
@@ -17608,9 +17718,9 @@ function ssRangeTxt(days) {
   if (!days || !days.length) return '';
   if (days[0].lbl) return ssExamTagTxt() + days.length + '묶음';
   /* v216: 능률VOCA Day와 교과서 과 묶음이 섞인 반은 Day 범위 + 과 묶음 이름을 따로 보여 준다 */
-  var d = days.filter(function (x) { return !x.ex && !x.e25 && !x.o27; });
+  var d = days.filter(function (x) { return !x.ex && !x.e25 && !x.o27 && !x.bb; });
   if (!d.length) d = days;
-  var ex = days.filter(function (x) { return (x.ex || x.o27) && x.lbl; });
+  var ex = days.filter(function (x) { return (x.ex || x.o27 || x.bb) && x.lbl; });
   return 'Day ' + d[0].day + '~' + d[d.length - 1].day + (ex.length ? ' + ' + ex.map(function (x) { return x.lbl; }).join('·') : '');
 }
 function ssExamUntilTxt(e) { var p = String(e.until || '').split('-'); return p.length === 3 ? (+p[1]) + '/' + (+p[2]) : ''; }
@@ -17932,6 +18042,8 @@ function ssBuildDays(ban) {
       if (ban === E25_BAN) { try { var e25s = e25SsDay(ban); if (e25s) mix.push(e25s); } catch (e) {} }
       /* v244: 예비고1 — 2027 올림포스 전국연합 고1 Unit 2개를 1단계 단어에 함께 넣는다 */
       if (ban === O27_BAN) { try { var o27s = o27SsDays(ban); if (o27s.length) mix = mix.concat(o27s); } catch (e) {} }
+      /* v245: 예비고1 — 빠바 기초세우기 15강부터 1강을 1단계 단어에 함께 (오늘의 할 일과 같은 강) */
+      if (ban === BB_BAN) { try { var bbs = bbSsDays(ban); if (bbs.length) mix = mix.concat(bbs); } catch (e) {} }
       return mix.concat(exd);
     }
   }
@@ -17940,6 +18052,8 @@ function ssBuildDays(ban) {
   if (ban === E25_BAN) { try { var _e25b = e25SsDay(ban); if (_e25b) _ssBase = _ssBase.concat([_e25b]); } catch (e) {} }
   /* v244: 예비고1 — 2027 올림포스 전국연합 고1 Unit 2개를 1단계 단어에 함께 */
   if (ban === O27_BAN) { try { var _o27b = o27SsDays(ban); if (_o27b.length) _ssBase = _ssBase.concat(_o27b); } catch (e) {} }
+  /* v245: 예비고1 — 빠바 기초세우기 15강부터 1강을 1단계 단어에 함께 (오늘의 할 일과 같은 강) */
+  if (ban === BB_BAN) { try { var _bbb = bbSsDays(ban); if (_bbb.length) _ssBase = _ssBase.concat(_bbb); } catch (e) {} }
   return _ssBase;
 }
 /* 능률VOCA 교재 Day 목록(오늘 진도로 끝나는 Day들) — v216에서 ssBuildDays 안에서 떼어 냈다 */
@@ -18087,7 +18201,7 @@ function ssDayTxt() {
   /* v216: 능률VOCA Day와 교과서 과 단어 묶음이 섞인 반(예비중2·예비중3)은 Day 범위를
      실제 Day 묶음만으로 계산한다(묶음 번호 1·2가 'Day 22~2'처럼 섞이지 않게). */
   var all = SS.s1.days || [];
-  var d = all.filter(function (x) { return !x.ex && !x.e25 && !x.o27; });
+  var d = all.filter(function (x) { return !x.ex && !x.e25 && !x.o27 && !x.bb; });
   if (!d.length) d = all;
   if (!d.length) return '';
   if (d[0].lbl) return ssExamTagTxt() + d[0].lbl + (d.length > 1 ? ' 외 ' + (d.length - 1) : '');
@@ -18095,7 +18209,7 @@ function ssDayTxt() {
 }
 /* v216: 1단계에서 실제로 외우는 'Day 몇 일치' = 교과서 묶음(ex)을 뺀 Day 수 */
 function ssDayCnt(days) {
-  var n = (days || []).filter(function (x) { return !x.ex && !x.e25 && !x.o27; }).length;
+  var n = (days || []).filter(function (x) { return !x.ex && !x.e25 && !x.o27 && !x.bb; }).length;
   return n || (days || []).length;
 }
 function ssStageProgress() {
@@ -18483,7 +18597,7 @@ function ssSaveSnap() {
     leaveCnt: SS.leaveCnt, leaveSec: SS.leaveSec, graceUsed: !!SS.graceUsed, seed: SS.seed, stats: SS.stats,
     awaySec: Math.round(SS.awaySec || 0), awayOpen: SS.leaveT || 0, doneEl: Math.round(SS.doneEl || 0), doneAt: SS.doneAt || 0,
     days: SS.s1.days.map(function (d) {
-      return { day: d.day, name: d.name, lbl: d.lbl, ex: d.ex, def: d.def, status: d.status, score: d.score, lastScore: (d.lastScore == null ? null : d.lastScore), attempts: d.attempts,
+      return { day: d.day, name: d.name, lbl: d.lbl, ex: d.ex, def: d.def, o27: d.o27 || undefined, bb: d.bb || undefined, status: d.status, score: d.score, lastScore: (d.lastScore == null ? null : d.lastScore), attempts: d.attempts,
         pendingScore: d.pendingScore, fixed: !!d.fixed, qwrong: d.qwrong || [], qok: d.qok || 0, quiz: d.quiz || null, learnAt: d.learnAt || 0, learnOk: !!d.learnOk };
     }),
     s0: SS.s0 || null,
@@ -18551,7 +18665,7 @@ function ssSnapSlim(s) {
     doneEl: Math.round(Number(s.doneEl) || 0), doneAt: Number(s.doneAt) || 0,
     days: (s.days || []).map(function (d) {
       return {
-        day: d.day, name: d.name, lbl: d.lbl || '', ex: !!d.ex, def: !!d.def, status: d.status, score: d.score,
+        day: d.day, name: d.name, lbl: d.lbl || '', ex: !!d.ex, def: !!d.def, o27: d.o27 ? 1 : 0, bb: d.bb ? 1 : 0, status: d.status, score: d.score,
         lastScore: (d.lastScore == null ? null : d.lastScore),
         attempts: d.attempts, fixed: !!d.fixed, qwrong: (d.qwrong || []).slice(0, 30), qok: Number(d.qok) || 0,
         learnAt: Number(d.learnAt) || 0, learnOk: !!d.learnOk
@@ -19320,7 +19434,7 @@ function ssViewHub() {
   h += '<div class="ssx-stage ' + (open1 ? (s1 ? '' : 'on') : 'lock') + '">'
     + '<div class="num">1</div>'
     + '<div class="tx"><b>' + (days.length && days[0].lbl ? ((days[0].def ? (ssExamTagTxt() + '단어·영영풀이 ') : '본문 단어 ') + days.length + '묶음 암기 + 시험') : '단어 Day ' + ssDayCnt(days) + '일치 암기 + 앱 단어 시험') + '</b>'
-    + '<span>' + (days.length ? (days[0].lbl ? esc(days.map(function (x) { return x.lbl; }).join(', ')) : (esc(ssBookLabel(days[0].name)) + ' · ' + ssDayTxt() + (function () { var ex = days.filter(function (x) { return x.ex && x.lbl; }); return ex.length ? ' + ' + esc(ex.map(function (x) { return x.lbl; }).join('·')) : ''; })())) : '') + ' · 시험 ' + ssTestN({}) + '문항 · 약 ' + Math.round(SS.goal * 0.42) + '분</span></div>'
+    + '<span>' + (days.length ? (days[0].lbl ? esc(days.map(function (x) { return x.lbl; }).join(', ')) : (esc(ssBookLabel(days[0].name)) + ' · ' + ssDayTxt() + (function () { var ex = days.filter(function (x) { return (x.ex || x.o27 || x.bb) && x.lbl; }); return ex.length ? ' + ' + esc(ex.map(function (x) { return x.lbl; }).join('·')) : ''; })())) : '') + ' · 시험 ' + ssTestN({}) + '문항 · 약 ' + Math.round(SS.goal * 0.42) + '분</span></div>'
     + (s1 ? '<span class="ssx-chip ok">완료</span>' : '<span class="ssx-chip pri">' + doneDays + '/' + days.length + '</span>')
     + '<button type="button" class="ssx-btn sm ' + (open1 ? 'pri' : '') + '" ' + (open1 ? '' : 'disabled') + ' onclick="ssGoS1()">' + (doneDays ? '이어서' : (open1 ? '시작' : '듣기 먼저')) + '</button>'
     + '</div>';
@@ -19448,7 +19562,7 @@ function ssGoS1() {
 function ssViewS1() {
   var days = SS.s1.days, cfg = ssCfg(SS.ban);
   var h = '<div class="ssx-pane"><div class="ssx-h1">1단계 · 단어 암기 + 시험</div>'
-    + '<div class="ssx-sub">' + (days.length && days[0].lbl ? (ssExamTagTxt() + '묶음을') : (days.some(function (d) { return d && d.o27; }) ? 'Day·Unit을' : 'Day를')) + ' 하나씩 [암기 → 시험]. 시험은 <b>' + wordPassMin() + '점 이상</b>이라야 통과예요. ' + wordPassMin() + '점 미만이면 단어를 다시 보고 재시험을 보게 되고, 통과한 뒤에도 <b>틀린 단어는 오답 재시험으로 모두 맞출 때까지</b> 반복해요. 둘 다 돼야 다음 Day·2단계로 넘어가요.</div></div>';
+    + '<div class="ssx-sub">' + (days.length && days[0].lbl ? (ssExamTagTxt() + '묶음을') : (days.some(function (d) { return d && d.bb; }) ? (days.some(function (d) { return d && d.o27; }) ? 'Day·Unit·강을' : 'Day·강을') : (days.some(function (d) { return d && d.o27; }) ? 'Day·Unit을' : 'Day를'))) + ' 하나씩 [암기 → 시험]. 시험은 <b>' + wordPassMin() + '점 이상</b>이라야 통과예요. ' + wordPassMin() + '점 미만이면 단어를 다시 보고 재시험을 보게 되고, 통과한 뒤에도 <b>틀린 단어는 오답 재시험으로 모두 맞출 때까지</b> 반복해요. 둘 다 돼야 다음 Day·2단계로 넘어가요.</div></div>';
   days.forEach(function (d, i) {
     var pend = (d.qwrong || []).length, okDay = d.status === 'ok' && !pend;
     /* v170: 80점 미만으로 끝난 Day 는 '재시험 필요'로 보여 준다 */
@@ -20988,8 +21102,8 @@ function ssPrevText() {
     ? (days[0].lbl ? ('📚 <b>' + esc(exm ? (exm.title || '기말 대비') : '기말 대비') + '</b> 기간 (~' + (exm ? ssExamUntilTxt(exm) : '') + ', 끝나면 저절로 원래대로)<br>오늘 1단계 → <b>' + esc(days.map(function (x) { return x.lbl; }).join(', ')) + '</b>')
       : (function () {
           /* v216: 능률VOCA Day + 교과서 과 묶음이 섞여도 Day 범위·개수는 실제 Day만 센다 */
-          var _d = days.filter(function (x) { return !x.ex && !x.e25 && !x.o27; });
-          var _ex = days.filter(function (x) { return (x.ex || x.o27) && x.lbl; });
+          var _d = days.filter(function (x) { return !x.ex && !x.e25 && !x.o27 && !x.bb; });
+          var _ex = days.filter(function (x) { return (x.ex || x.o27 || x.bb) && x.lbl; });
           if (!_d.length) _d = days;
           return '오늘 1단계 → <b>' + 'Day ' + _d[0].day + '~' + _d[_d.length - 1].day + '</b> (' + esc(ssBookLabel(_d[0].name)) + ')'
             + (_d.length !== Number(c.dayCount) ? ' · 찾은 Day ' + _d.length + '개' : '')
