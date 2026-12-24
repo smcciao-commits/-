@@ -3038,17 +3038,20 @@ function startSaveQueueTimer() {
   if (SAVE_Q_TIMER) return;
   try { SAVE_Q_TIMER = setInterval(function () { try { saveQueueFlush(); } catch (e) {} try { saveRejectFlush(); } catch (e) {} }, 20000); } catch (e) {}
 }
-try { window.addEventListener('online', function () { try { saveQueueFlush(); } catch (e) {} }); } catch (e) {}
+/* v241: 대기열이 남은 채 앱을 다시 열면(새로고침·다른 앱에서 복귀) 20초 타이머도 함께 켜 둔다 — 예전에는 showHome 에서만 켰다. */
+function kv241FlushNow() { try { startSaveQueueTimer(); } catch (e) {} try { saveQueueFlush(); } catch (e) {} }
+try { window.addEventListener('online', function () { kv241FlushNow(); }); } catch (e) {}
 try {
   document.addEventListener('visibilitychange', function () {
-    try { if (!document.hidden) saveQueueFlush(); } catch (e) {}
+    try { if (!document.hidden) kv241FlushNow(); } catch (e) {}
   });
 } catch (e) {}
+try { window.addEventListener('focus', function () { kv241FlushNow(); }); } catch (e) {}
 /* v216: 앱을 다시 열 때(pageshow)·닫기 직전(pagehide)에도 남은 기록을 바로 보낸다.
    닫기 직전에는 sendBeacon 으로 짧게 밀어 넣어 '끝내고 바로 집에 간 날' 기록이 밀리지 않게 한다. */
 try {
   window.addEventListener('pageshow', function () {
-    try { saveQueueFlush(); } catch (e) {}
+    kv241FlushNow();
     try { saveRejectFlush(true); } catch (e) {}
   });
 } catch (e) {}
@@ -3160,29 +3163,26 @@ function dbMergeRows(ban,name,rows){
   if(changed){ try{ localStorage.setItem(k, JSON.stringify(db)); }catch(e){} }
   return changed;
 }
-/* 이 폰에만 있던 기록을 시트로 올린다 — 시트에 이미 있는 더 높은 점수는 다시 쓰지 않음 */
+/* ================= v241: 날짜 덮어쓰기 사고 수리 =================
+   사고: dbRestoreStudent() 가 action=student 조회를 받을 때, 타임아웃·네트워크 실패도 d=null → rows=[] · sheetMap={} 이 되어
+   예전 dbPushLocal() 이 이 폰 진도 DB '전체'를 items[] 로 밀어 올렸다. Apps Script 는 items[] 의 날짜(d)를 '오늘'로 채워
+   11~12월 기록이 통째로 오늘 날짜로 덮였다(손해준 12/23 42행 · 이가현 12/24 44행 · 박도윤 12/18 55행 · 성아림 12/18 62행 …).
+   → ① 조회 실패(null)와 '진짜 0건'(ok:true, rows:[])을 반드시 구분한다.
+     ② 이 폰 진도 DB를 통째로 다시 올리는 길을 없앤다. 확실히 못 보낸 기록은 saveQueue(대기열)·saveReject(거절)가
+        '완료한 날짜(on)'와 날짜가 붙은 세트명('… (YYYY-MM-DD)')으로 들고 있다가 그대로 다시 보낸다. */
 function dbPushLocal(ban,name,sheetMap){
+  /* v241: 로컬 진도 DB 총량 재전송 폐기 — 이 학생의 '아직 못 보낸 기록'(대기열·거절)만 원래 날짜 그대로 흘려 보낸다. */
   if(!ban||!name||!TOPEDU_DB_URL) return;
   var pw = dbCredPw(ban,name);
   if(!pw) return;
-  sheetMap = sheetMap || {};
   try {
-    var db = getStudentProgressDB(ban,name), items = [];
-    function add(set, mode, sc){
-      var have = Number(sheetMap[dbKey(ban,name,set,mode)] || 0);
-      if((Number(sc)||0) > have) items.push({ban:ban,name:name,setName:set,mode:mode,score:Number(sc)||0});
-    }
-    Object.keys(db||{}).forEach(function(set){
-      var p = db[set] || {}, modes = p.modes || {};
-      Object.keys(modes).forEach(function(m){ add(set, m, modes[m]); });
-      if(p.test !== null && p.test !== undefined && modes['테스트'] === undefined) add(set, '테스트', p.test);
-    });
-    if(!items.length) return;
-    fetch(TOPEDU_DB_URL, {
-      method:'POST', mode:'no-cors', keepalive:true,
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({action:'save', ban:ban, name:name, pw:pw, items: items.slice(0,120)})
-    }).catch(function(){});
+    var q = saveQueueAll() || [], r = saveRejectAll() || [], has = false, i;
+    for (i = 0; i < q.length; i++) { if (q[i] && q[i].ban === ban && q[i].name === name) { has = true; break; } }
+    if (!has) for (i = 0; i < r.length; i++) { if (r[i] && r[i].ban === ban && r[i].name === name) { has = true; break; } }
+    if (!has) return;
+    try { startSaveQueueTimer(); } catch(e){}
+    try { saveQueueFlush(); } catch(e){}
+    try { saveRejectFlush(true); } catch(e){}
   } catch(e){}
 }
 /* 로그인·홈 진입 때 시트에서 복구 (60초에 한 번) */
@@ -3194,7 +3194,13 @@ function dbRestoreStudent(ban,name,force){
   if(!force && TOPEDU_DB_RESTORE_AT[key] && now - TOPEDU_DB_RESTORE_AT[key] < 60000) return;
   TOPEDU_DB_RESTORE_AT[key] = now;
   dbFetch({action:'student', ban:ban, name:name, pw:pw}, function(d){
-    var rows = (d && d.rows) ? d.rows : [];
+    /* v241: 조회 실패(타임아웃·네트워크·서버 오류 → null)와 '진짜 기록 0건'(ok:true, rows:[])을 구분한다.
+       실패를 빈 결과로 보고 진행하면 이 폰 기록 전체가 오늘 날짜로 시트에 덮어써졌다. */
+    if(!d || d.ok !== true || !Array.isArray(d.rows)){
+      TOPEDU_DB_RESTORE_AT[key] = Date.now() - 45000;   /* 15초 뒤 다음 홈 진입 때 다시 시도 */
+      return;
+    }
+    var rows = d.rows;
     /* v221: 명예의 전당 '내 이번 달 일수'를 세려면 내 시트 행이 필요하다 — 이 폰에 보관 */
     try {
       if (rows && rows.length) {
@@ -13407,7 +13413,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v240';   /* v240: 미완료문자 문구를 원장님 문자 그대로 5줄로 */
+var TOPEDU_APP_VERSION = 'v241';   /* v241: 날짜 덮어쓰기(dbPushLocal 총량 재전송) 제거 · 시트 조회 실패/0건 구분 · 자기주도 현황판 시트 자동 새로고침 */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -20844,6 +20850,15 @@ function ssBoardPull(force) {
   var now = Date.now();
   if (!force && now - (SS_NET.pullAt || 0) < 15000) return;
   SS_NET.pullAt = now;
+  /* v241: 현황판의 완료/미완료 문자 버튼 판정은 시트 진도DB의 '자기주도완주' 행도 본다(v168).
+     그런데 화면을 열어 둔 동안에는 시트를 다시 당겨오지 않아, 방금 끝낸 학생이 '미완료'로 남은 채
+     [미완료문자]를 누를 수 있었다. 현황판이 떠 있는 동안 15초마다 시트를 새로 당겨 판정을 맞춘다. */
+  try {
+    if (!TOPEDU_DB_AT || (now - TOPEDU_DB_AT) > 15000) {
+      TOPEDU_DB_PULL_AT = 0;
+      dbAdminPull(true, function () { try { ssBoardRefresh(); } catch (e) {} });
+    }
+  } catch (e) {}
   try {
     fetch('https://ntfy.sh/' + TOPEDU_STREAK_BOARD_TOPIC + '/json?poll=1&since=12h')
       .then(function (r) { return r.text(); })
