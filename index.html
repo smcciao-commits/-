@@ -4410,11 +4410,20 @@ function player(){ // 오디오 하나를 계속 다시 써요 (폰·카톡은 �
      (Android 는 cancel() 직후 붙여 말하면 첫 문장이 먹히는 버그가 있어 70ms 뒤에 시작) */
 function speakChunks(list){
   var out=[], cur='';
+  function put(p){
+    if(!p) return;
+    if(cur && (cur.length+1+p.length)>160){ out.push(cur); cur=p; }
+    else cur=cur?(cur+' '+p):p;
+  }
   (list||[]).forEach(function(t){
     t=String(t==null?'':t).replace(/\s+/g,' ').trim(); if(!t) return;
     var piece=/[.!?]$/.test(t)?t:(t+'.');
-    if(cur && (cur.length+1+piece.length)>160){ out.push(cur); cur=piece; }
-    else cur=cur?(cur+' '+piece):piece;
+    /* 긴 문장은 구글 TTS 가 ~170자에서 잘라 버리므로 160자 안에서 낱말 경계로 나눈다 */
+    while(piece.length>160){
+      var cut=piece.lastIndexOf(' ',160); if(cut<60) cut=160;
+      put(piece.slice(0,cut).trim()); piece=piece.slice(cut).trim();
+    }
+    put(piece);
   });
   if(cur) out.push(cur);
   return out;
