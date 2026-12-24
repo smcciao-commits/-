@@ -424,9 +424,7 @@ label { display: block; font-weight: 700; margin: 14px 0 6px; }
   margin-right: 6px;
 }
 .xk { color: var(--sub); font-size: 13px; margin-bottom: 4px; }
-/* v242: 카드 뒷면 접어두기(펼쳐보기) · 다시 듣기/정지 */
-.xx-tog{display:inline-flex;align-items:center;gap:4px;margin-top:12px;border:1.5px solid #99f6e4;background:#f0fdfa;color:#0f766e;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}
-.xx-tog:active{transform:scale(0.98)}
+/* v242: 카드 뒷면 펼침 정보 · v244: 펼쳐보기 버튼 삭제(카드 뒤집기에서 전부 표시) · 다시 듣기/정지 */
 .xx-tools{display:flex;gap:8px;margin:2px 0 8px}
 .xx-mini{border:1.5px solid #ccfbf1;background:#fff;color:#0d9488;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer}
 .xx-mini:active{transform:scale(0.97)}
@@ -4397,34 +4395,83 @@ function store(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getIt
 var VOICE=null;
 function pickVoice(){ try{ var v=speechSynthesis.getVoices(); VOICE=v.filter(function(x){return /^en[-_]US/i.test(x.lang);})[0]||v.filter(function(x){return /^en/i.test(x.lang);})[0]||null; }catch(e){} }
 try{ if(window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; } }catch(e){}
-var AUD=null, SPK=0;
+var AUD=null, SPK=0, SPK_TMR=0;
+var SPK_UTTS=[]; try{ window.__topeduSpeakUtterances=SPK_UTTS; }catch(e){}
 function ttsUrl(w){ return 'https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q='+encodeURIComponent(String(w).slice(0,190)); }
 function player(){ // 오디오 하나를 계속 다시 써요 (폰·카톡은 처음 터치한 오디오만 이어서 재생 허용)
   if(!AUD){ AUD=new Audio(); AUD.preload='auto'; }
-  AUD.onended=null; AUD.onerror=null; AUD.onplaying=null;
+  AUD.onended=null; AUD.onerror=null; AUD.onplaying=null; AUD.onstalled=null; AUD.ontimeupdate=null;
   return AUD;
 }
-function speakDevice(w){
-  try{ if(window.speechSynthesis && window.SpeechSynthesisUtterance){ var u=new SpeechSynthesisUtterance(w); u.lang='en-US'; u.rate=.82; if(VOICE) u.voice=VOICE; speechSynthesis.speak(u); } }catch(e){}
+/* v244: 휴대폰에서 '단어만 읽고 예문부터 끊기던' 문제 수리
+   · 항목을 160자 이하 덩어리로 묶어 요청 수를 줄인다(짧은 카드는 요청 1번 = 탭 안에서 끝까지 재생)
+   · 이어 읽기 play() 는 onended 안에서 바로 호출하고, 진행이 6초 멈추면(timeupdate 없음) 다음 경로로 넘어간다
+   · 구글 오디오가 안 되면 기기 음성(speechSynthesis)을 '한 덩어리씩' onend 체인으로 읽는다
+     (Android 는 cancel() 직후 붙여 말하면 첫 문장이 먹히는 버그가 있어 70ms 뒤에 시작) */
+function speakChunks(list){
+  var out=[], cur='';
+  (list||[]).forEach(function(t){
+    t=String(t==null?'':t).replace(/\s+/g,' ').trim(); if(!t) return;
+    var piece=/[.!?]$/.test(t)?t:(t+'.');
+    if(cur && (cur.length+1+piece.length)>160){ out.push(cur); cur=piece; }
+    else cur=cur?(cur+' '+piece):piece;
+  });
+  if(cur) out.push(cur);
+  return out;
 }
-function speakList(list){ // 여러 개를 차례로 읽기 (카드 뒷면)
-  var id=++SPK, i=0;
-  list=list.filter(function(x){return x&&String(x).trim();});
+function speakDeviceOne(txt, id, done){
+  try{
+    if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){ done(); return; }
+    var u=new SpeechSynthesisUtterance(String(txt));
+    u.lang='en-US'; u.rate=.82; if(VOICE) u.voice=VOICE;
+    SPK_UTTS.push(u); if(SPK_UTTS.length>60) SPK_UTTS.shift();
+    try{ window.__topeduSpeakUtterances=SPK_UTTS; }catch(e){}
+    var fin=false, tmr=0;
+    function end(){ if(fin) return; fin=true; clearTimeout(tmr); try{ u.onend=null; u.onerror=null; }catch(e){} if(id===SPK) setTimeout(done,130); }
+    u.onend=end; u.onerror=end;
+    tmr=setTimeout(end, Math.max(6000, String(txt).length*100+4000));
+    try{ speechSynthesis.speak(u); }catch(e){ end(); return; }
+    try{ if(speechSynthesis.paused && speechSynthesis.resume) speechSynthesis.resume(); }catch(e){}
+  }catch(e){ try{ done(); }catch(x){} }
+}
+function speakDeviceSeq(parts, from, id){
   try{ speechSynthesis.cancel(); }catch(e){}
+  var i=Math.max(0, Number(from)||0);
+  function step(){ if(id!==SPK || i>=parts.length) return; speakDeviceOne(parts[i++], id, step); }
+  setTimeout(step, 70);
+}
+function speakList(list){ // 여러 개를 차례로 읽기 (카드 뒷면·단어)
+  var id=++SPK, i=0;
+  list=(list||[]).filter(function(x){return x&&String(x).trim();}).map(function(x){ return String(x).trim(); });
+  if(!list.length) return;
+  var parts=speakChunks(list);
+  try{ speechSynthesis.cancel(); }catch(e){}
+  if(SPK_TMR){ clearTimeout(SPK_TMR); SPK_TMR=0; }
   var a=player();
-  function useDevice(){ if(id!==SPK) return; try{ speechSynthesis.cancel(); }catch(e){} list.slice(Math.max(i-1,0)).forEach(speakDevice); }
+  function viaDevice(from){
+    if(id!==SPK) return;
+    try{ a.onended=null; a.onerror=null; a.onstalled=null; a.ontimeupdate=null; a.pause(); }catch(e){}
+    speakDeviceSeq(parts, from, id);
+  }
   function next(){
-    if(id!==SPK||i>=list.length) return;
-    var w=list[i++], failed=false;
-    a.onended=function(){ if(id===SPK) setTimeout(next,300); };
-    a.onerror=function(){ if(!failed){ failed=true; useDevice(); } };
+    if(id!==SPK) return;
+    if(SPK_TMR){ clearTimeout(SPK_TMR); SPK_TMR=0; }
+    if(i>=parts.length) return;
+    var w=parts[i], my=i; i++;
+    var failed=false;
+    function fail(){ if(failed || id!==SPK) return; failed=true; if(SPK_TMR){ clearTimeout(SPK_TMR); SPK_TMR=0; } viaDevice(my); }
+    a.onended=function(){ if(id!==SPK || failed) return; if(SPK_TMR){ clearTimeout(SPK_TMR); SPK_TMR=0; } setTimeout(function(){ if(id===SPK) next(); }, 140); };
+    a.onerror=fail;
+    a.ontimeupdate=function(){ if(id!==SPK || failed) return; if(SPK_TMR) clearTimeout(SPK_TMR); SPK_TMR=setTimeout(fail, 6000); };
     a.src=ttsUrl(w);
-    var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){ if(!failed){ failed=true; useDevice(); } });
+    var pr=null; try{ pr=a.play(); }catch(e){ fail(); return; }
+    if(pr && pr.catch) pr.catch(fail);
+    SPK_TMR=setTimeout(fail, 7000);
   }
   next();
 }
 function speak(w){ speakList([w]); }
-function stopSpeak(){ SPK++; try{ if(AUD) AUD.pause(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
+function stopSpeak(){ SPK++; if(SPK_TMR){ try{ clearTimeout(SPK_TMR); }catch(e){} SPK_TMR=0; } try{ if(AUD){ AUD.onended=null; AUD.onerror=null; AUD.ontimeupdate=null; AUD.pause(); } }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
 function cardReadList(c){
   var out=[c.w];
   function words(t){ return (t||'').split(/\s*\|\s*|,\s*/).map(function(x){ return x.replace(/[^A-Za-z' ()-]/g,' ').replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim(); }).filter(function(x){ return /[A-Za-z]{2}/.test(x); }); }
@@ -8410,17 +8457,11 @@ function extraHtml(c){
     labs.unshift('예문');
     rows.push('<div class="xr"><span class="xl" style="background:#fff0f6;color:#d6336c">'+(c.nc?'예문':'본문 예문')+'</span>'+en.slice(0,2).map(function(x,i){ return '<div style="margin-bottom:6px"><div style="font-weight:600;color:var(--ink)">'+esc(x)+'</div>'+(ko[i]?'<div class="xk" style="color:#d6336c;font-size:13px;margin-top:2px;font-weight:500">👉 '+esc(ko[i])+'</div>':'')+'</div>'; }).join('')+'</div>'); }
   if(!rows.length) return '';
-  return '<div class="xx-wrap">'
-    + '<button type="button" class="xx-tog" id="xxTog" onclick="toggleWordExtra(event)" style="display:none">📖 ' + esc(labs.join('·')) + ' 펼쳐보기 <span id="xxArr">▾</span></button>'
-    + '<div class="xx" id="xx" hidden>'
+  /* v244: 펼쳐보기 단계 없이 카드를 누르면(뒷면) 모든 정보를 한 번에 보여 준다. 앞면에서는 숨겼다가 카드 뒤집기에서 표시 */
+  return '<div class="xx-wrap" id="xxw" style="display:none">'
+    + '<div class="xx" id="xx">'
     + '<div class="xx-tools"><button type="button" class="xx-mini" id="xxReplay" onclick="event.stopPropagation(); wordCardSpeak();">🔊 다시 듣기</button><button type="button" class="xx-mini" id="xxStop" onclick="event.stopPropagation(); stopSpeak();">⏹ 정지</button></div>'
     + rows.join('') + '</div></div>';
-}
-function toggleWordExtra(ev){
-  if(ev && ev.stopPropagation) ev.stopPropagation();
-  var x=document.getElementById('xx'); if(!x) return;
-  x.hidden=!x.hidden;
-  var ar=document.getElementById('xxArr'); if(ar) ar.textContent = x.hidden ? '▾' : '▴';
 }
 function wordCardSpeak(){ try { if(CUR_CARD) speakCardFull(CUR_CARD); } catch(e){} }
 function clozeOf(c){
@@ -8620,9 +8661,9 @@ function runCard(words){
     '<div class="row"><button class="btn gray" id="no">😅 모르겠어요</button><button class="btn" id="yes">😀 알아요</button></div>';
     bindBack(function(){ stopSpeak(); showWordMenu(); });
     CUR_CARD = c;
-    /* v242: 카드를 누르면(제스처 안에서) 바로 발음을 끊고 → 단어·예문·유의어·반의어·파생어를 차례로 읽는다.
-       펼침 정보는 '접어두기'(기본 숨김) — 아래 [📖 … 펼쳐보기] 를 누르면 열린다. */
-    $('#fl').onclick=function(){ flipped=!flipped; $('#mm').style.visibility=flipped?'visible':'hidden'; var x=$('#xx'); if(x) x.hidden=true; var tg=$('#xxTog'); if(tg) tg.style.display=flipped?'':'none'; var ar=$('#xxArr'); if(ar) ar.textContent='▾'; $('#hh').style.visibility=flipped?'hidden':'visible'; if(flipped) speakCardFull(c); else stopSpeak(); };
+    /* v244: 카드를 누르면(제스처 안에서) 바로 발음을 끊고 → 단어·예문·유의어·반의어·파생어를 차례로 읽는다.
+       펼침 정보는 펼쳐보기 버튼 없이 카드 뒷면에 전부 펼쳐서 보여 준다(앞면에서는 숨김). */
+    $('#fl').onclick=function(){ flipped=!flipped; $('#mm').style.visibility=flipped?'visible':'hidden'; var x=$('#xxw'); if(x) x.style.display=flipped?'':'none'; $('#hh').style.visibility=flipped?'hidden':'visible'; if(flipped) speakCardFull(c); else stopSpeak(); };
     $('#say').onclick=function(){ speakCardFull(c); };
     var bSpk=$('#btn_card_spk'), rSpk=$('#spk_res');
     if(bSpk){
@@ -13477,7 +13518,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v243';   /* v243: 예비고1 2027 올림포스 전국연합 고1 Unit 01~20 단어·지문 예문·유의어·반의어·파생어 탑재(data/olympos2027g1.js) · v242 수지중2 어원편 2025·접어두기·자동 발음 그대로 */
+var TOPEDU_APP_VERSION = 'v244';   /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
 var PRT_FS = { xs: 9.5, sm: 11, md: 12.5, lg: 14, xl: 16.5 };
@@ -14645,6 +14686,83 @@ function e25SsDay(ban){
   if (!o || !o.it) return null;
   return { day: o.it.day, name: o.it.name, status: 'todo', score: null, attempts: 0, e25: 1 };
 }
+/* ============ v244: 예비고1 — 2027 올림포스 전국연합 고1 Unit 01~20 ============
+   수민 님 지시(12/25): 예비고1 '오늘의 할 일'에 올림포스 Unit 1개씩, '자기주도' 1단계에 Unit 2개씩 추가.
+   · 세트 이름 = "2027 올림포스 전국연합 고1 Unit NN 주제" (data/olympos2027g1.js, 20세트)
+   · 차례 = 아직 끝내지 않은 가장 앞 Unit. 오늘 이미 끝낸 Unit 이 있으면 그날은 그 Unit 로 고정
+     (끝내자마자 다음 Unit 으로 넘어가 오늘 완료가 풀리지 않게 — v242 e25 와 같은 방식). */
+var O27_PREFIX = '2027 올림포스 전국연합 고1 Unit ';
+var O27_BAN = '예비고1';
+var O27_MAX = 20;
+var O27_SS_N = 2;            /* 자기주도 1단계에 넣는 Unit 수 */
+function o27List(){
+  var out = [], keys = Object.keys(ALL_WORD_SETS || {});
+  for (var u = 1; u <= O27_MAX; u++) {
+    var pre = O27_PREFIX + ('0' + u).slice(-2);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (String(k).indexOf(pre) !== 0) continue;
+      if (String(k).length > pre.length && String(k).charAt(pre.length) !== ' ') continue;
+      var sd = ALL_WORD_SETS[k], wl = sd ? (Array.isArray(sd) ? sd : (sd.words || [])) : [];
+      if (!wl.length) continue;
+      out.push({ unit: u, name: k, lbl: 'Unit ' + String(k).slice(O27_PREFIX.length), count: wl.length });
+      break;
+    }
+  }
+  return out;
+}
+function o27SetDone(ban, name, it){
+  if (!it || !it.name || !name) return false;
+  try { if (isSetCompleteByName(ban, name, it.name)) return true; } catch (e) {}
+  try { if (dayDoneAt(ban, name, it.name) === tdKey()) return true; } catch (e) {}
+  return false;
+}
+/* 오늘의 할 일 — 하루 1 Unit (다음에 할 Unit 하나) */
+function o27TodayUnit(ban, name){
+  if (ban !== O27_BAN || !name) return null;
+  var list = o27List();
+  if (!list.length) return null;
+  var t = tdKey(), allDone = true, firstOpen = null;
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i], done = false;
+    try { done = !!isSetCompleteByName(ban, name, it.name); } catch (e) { done = false; }
+    if (!done) { allDone = false; if (!firstOpen) firstOpen = it; continue; }
+    try { if (dayDoneAt(ban, name, it.name) === t) return { it: it, allDone: false, done: true }; } catch (e) {}
+  }
+  if (allDone) return { it: list[list.length - 1], allDone: true, done: true };
+  return { it: firstOpen || list[0], allDone: false, done: false };
+}
+function v220O27Row(ban, name){
+  var e = null; try { e = o27TodayUnit(ban, name); } catch (x) {}
+  if (!e || !e.it) return '';
+  var it = e.it, done = !!e.done;
+  if (!done) { try { done = o27SetDone(ban, name, it); } catch (x) {} }
+  var miss = [];
+  if (!done) { try { miss = wordSetMissingModes(ban, name, it.name); } catch (x) { miss = []; } }
+  var sub = done ? '오늘 Unit 끝! 🎉'
+    : (miss.length ? ('남은 단계: ' + miss.join(' · ') + ' → 끝내면 완료!') : ('단어 외우고 테스트 ' + wordPassMin() + '점 이상이면 완료'));
+  return _shRow(done ? '✅' : '📘',
+    '<b>2027 올림포스 전국연합 고1 ' + esc(it.lbl) + ' (1 Unit)</b><span>' + it.count + '단어 · ' + sub + '</span>',
+    done ? '🔁 복습' : '시작 →', "hpOpenWord('" + v220Jsq(it.name) + "')", '', 0);
+}
+/* 자기주도 1단계 — 다음에 할 Unit 2개 (오늘 이미 끝낸 Unit 이 있으면 그 Unit 부터 고정) */
+function o27SsDays(ban){
+  if (ban !== O27_BAN) return [];
+  var name = (S.cred && S.cred.name) || '';
+  if (!name) return [];
+  var list = o27List();
+  if (!list.length) return [];
+  var t = tdKey(), pinned = [], rest = [], i;
+  for (i = 0; i < list.length; i++) {
+    var it = list[i], done = false;
+    try { done = !!isSetCompleteByName(ban, name, it.name); } catch (e) { done = false; }
+    var td = false; try { td = done && dayDoneAt(ban, name, it.name) === t; } catch (e) {}
+    if (td) pinned.push(it); else if (!done) rest.push(it);
+  }
+  var pick = pinned.slice(0, O27_SS_N);
+  for (i = 0; i < rest.length && pick.length < O27_SS_N; i++) pick.push(rest[i]);
+  return pick.map(function (x) { return { day: x.unit, name: x.name, lbl: x.lbl, o27: 1, status: 'todo', score: null, attempts: 0 }; });
+}
 function v220IrregRow(ban, name, usePinned) {
   var ir = null; try { ir = usePinned ? irregTodayPinned(ban, name) : irregToday(ban, name); } catch (e) {}
   if (!ir || !ir.it) return '';
@@ -15115,7 +15233,7 @@ function v220TodoEg1(me, today) {
   var days = v220NextSsDays(ban);
   var h = '<div class="sh-sec" id="sh_home_todo">' + v220TodoHead('화·목반');
   h += '<div class="sh-planline" style="margin-bottom:2px">' + (when ? ('다음 수업 <b>' + esc(when) + '</b> 자기주도 1시간 준비 — ') : '')
-    + '어원편 단어 미리 외우기 + 필수 구문 + 월·수 듣기 17문항</div>';
+    + '어원편 단어 미리 외우기 + 올림포스 고1 1 Unit + 필수 구문 + 월·수 듣기 17문항</div>';
   if (days.length) {
     var d0 = days[0].day, d1 = days[days.length - 1].day, done = 0, firstOpen = days[0];
     days.forEach(function (d) { var ok = false; try { ok = isSetCompleteByName(ban, name, d.name); } catch (e) {} if (ok) done++; });
@@ -15129,6 +15247,8 @@ function v220TodoEg1(me, today) {
   } else {
     h += '<div class="sh-planline">다음 자기주도 단어 범위를 찾는 중…</div>';
   }
+  /* v244: 예비고1 — 2027 올림포스 전국연합 고1 Unit 1개씩 (아직 안 끝낸 다음 Unit) */
+  try { h += v220O27Row(ban, name); } catch (e) {}
   try { h += rpRowHtml(ban, name); } catch (e) {}
   var bbw = null; try { bbw = hpBbaba(cfg, today); } catch (e) {}
   if (bbw) h += _shRow('🎬', '<b>빠바 기초세우기 ' + bbPad(bbw.no) + '강</b><span>주 ' + bbw.per + '회 · 월·수·금 1강씩 (본문 독해)</span>', '보기 →', "hpOpenVideo('bbaba'," + bbw.no + ")", '', 0);
@@ -15204,6 +15324,10 @@ function v220HomeTodoStatus(me) {
       var ds3 = v220NextSsDays(ban), all3 = ds3.length > 0;
       ds3.forEach(function (d) { var o = false; try { o = isSetCompleteByName(ban, name, d.name); } catch (e) {} if (!o) all3 = false; });
       add(all3);
+      /* v244: 예비고1 — 2027 올림포스 전국연합 고1 Unit 1개씩 */
+      var o27t = null; try { o27t = o27TodayUnit(ban, name); } catch (e) {}
+      var o27d = false; try { o27d = !!(o27t && o27t.it && (o27t.done || o27SetDone(ban, name, o27t.it))); } catch (e) {}
+      add(o27d);
       var rpd = false; try { var rp = rpTodaySet(ban, hpToday()); rpd = rp ? rpTestedOn(ban, name, rp.name, hpToday()) : false; } catch (e) {}
       add(rpd);
       var hl = null; try { hl = hwListenToday(ban, hpToday()); } catch (e) {}
@@ -17475,9 +17599,9 @@ function ssRangeTxt(days) {
   if (!days || !days.length) return '';
   if (days[0].lbl) return ssExamTagTxt() + days.length + '묶음';
   /* v216: 능률VOCA Day와 교과서 과 묶음이 섞인 반은 Day 범위 + 과 묶음 이름을 따로 보여 준다 */
-  var d = days.filter(function (x) { return !x.ex && !x.e25; });
+  var d = days.filter(function (x) { return !x.ex && !x.e25 && !x.o27; });
   if (!d.length) d = days;
-  var ex = days.filter(function (x) { return x.ex && x.lbl; });
+  var ex = days.filter(function (x) { return (x.ex || x.o27) && x.lbl; });
   return 'Day ' + d[0].day + '~' + d[d.length - 1].day + (ex.length ? ' + ' + ex.map(function (x) { return x.lbl; }).join('·') : '');
 }
 function ssExamUntilTxt(e) { var p = String(e.until || '').split('-'); return p.length === 3 ? (+p[1]) + '/' + (+p[2]) : ''; }
@@ -17797,12 +17921,16 @@ function ssBuildDays(ban) {
       if (exm.dayAdd) { try { mix = ssDayWalkDays(ban, Number(exm.dayAdd) || 4, exm.dayBook || ''); } catch (e) { mix = []; } }
       /* v242: 수지중2 — 능률VOCA 어원편 고등 2025 하루 1 Day 를 1단계 단어에 함께 넣는다 */
       if (ban === E25_BAN) { try { var e25s = e25SsDay(ban); if (e25s) mix.push(e25s); } catch (e) {} }
+      /* v244: 예비고1 — 2027 올림포스 전국연합 고1 Unit 2개를 1단계 단어에 함께 넣는다 */
+      if (ban === O27_BAN) { try { var o27s = o27SsDays(ban); if (o27s.length) mix = mix.concat(o27s); } catch (e) {} }
       return mix.concat(exd);
     }
   }
   var _ssBase = ssDayWalkDays(ban, ssCfg(ban).dayCount, '');
   /* v242: 수지중2 — 방학 코스(SS_EXAM) 기간이 끝난 뒤에도 어원편 2025 1 Day 는 함께 */
   if (ban === E25_BAN) { try { var _e25b = e25SsDay(ban); if (_e25b) _ssBase = _ssBase.concat([_e25b]); } catch (e) {} }
+  /* v244: 예비고1 — 2027 올림포스 전국연합 고1 Unit 2개를 1단계 단어에 함께 */
+  if (ban === O27_BAN) { try { var _o27b = o27SsDays(ban); if (_o27b.length) _ssBase = _ssBase.concat(_o27b); } catch (e) {} }
   return _ssBase;
 }
 /* 능률VOCA 교재 Day 목록(오늘 진도로 끝나는 Day들) — v216에서 ssBuildDays 안에서 떼어 냈다 */
@@ -17950,7 +18078,7 @@ function ssDayTxt() {
   /* v216: 능률VOCA Day와 교과서 과 단어 묶음이 섞인 반(예비중2·예비중3)은 Day 범위를
      실제 Day 묶음만으로 계산한다(묶음 번호 1·2가 'Day 22~2'처럼 섞이지 않게). */
   var all = SS.s1.days || [];
-  var d = all.filter(function (x) { return !x.ex && !x.e25; });
+  var d = all.filter(function (x) { return !x.ex && !x.e25 && !x.o27; });
   if (!d.length) d = all;
   if (!d.length) return '';
   if (d[0].lbl) return ssExamTagTxt() + d[0].lbl + (d.length > 1 ? ' 외 ' + (d.length - 1) : '');
@@ -17958,7 +18086,7 @@ function ssDayTxt() {
 }
 /* v216: 1단계에서 실제로 외우는 'Day 몇 일치' = 교과서 묶음(ex)을 뺀 Day 수 */
 function ssDayCnt(days) {
-  var n = (days || []).filter(function (x) { return !x.ex && !x.e25; }).length;
+  var n = (days || []).filter(function (x) { return !x.ex && !x.e25 && !x.o27; }).length;
   return n || (days || []).length;
 }
 function ssStageProgress() {
@@ -19311,7 +19439,7 @@ function ssGoS1() {
 function ssViewS1() {
   var days = SS.s1.days, cfg = ssCfg(SS.ban);
   var h = '<div class="ssx-pane"><div class="ssx-h1">1단계 · 단어 암기 + 시험</div>'
-    + '<div class="ssx-sub">' + (days.length && days[0].lbl ? (ssExamTagTxt() + '묶음을') : 'Day를') + ' 하나씩 [암기 → 시험]. 시험은 <b>' + wordPassMin() + '점 이상</b>이라야 통과예요. ' + wordPassMin() + '점 미만이면 단어를 다시 보고 재시험을 보게 되고, 통과한 뒤에도 <b>틀린 단어는 오답 재시험으로 모두 맞출 때까지</b> 반복해요. 둘 다 돼야 다음 Day·2단계로 넘어가요.</div></div>';
+    + '<div class="ssx-sub">' + (days.length && days[0].lbl ? (ssExamTagTxt() + '묶음을') : (days.some(function (d) { return d && d.o27; }) ? 'Day·Unit을' : 'Day를')) + ' 하나씩 [암기 → 시험]. 시험은 <b>' + wordPassMin() + '점 이상</b>이라야 통과예요. ' + wordPassMin() + '점 미만이면 단어를 다시 보고 재시험을 보게 되고, 통과한 뒤에도 <b>틀린 단어는 오답 재시험으로 모두 맞출 때까지</b> 반복해요. 둘 다 돼야 다음 Day·2단계로 넘어가요.</div></div>';
   days.forEach(function (d, i) {
     var pend = (d.qwrong || []).length, okDay = d.status === 'ok' && !pend;
     /* v170: 80점 미만으로 끝난 Day 는 '재시험 필요'로 보여 준다 */
@@ -20851,8 +20979,8 @@ function ssPrevText() {
     ? (days[0].lbl ? ('📚 <b>' + esc(exm ? (exm.title || '기말 대비') : '기말 대비') + '</b> 기간 (~' + (exm ? ssExamUntilTxt(exm) : '') + ', 끝나면 저절로 원래대로)<br>오늘 1단계 → <b>' + esc(days.map(function (x) { return x.lbl; }).join(', ')) + '</b>')
       : (function () {
           /* v216: 능률VOCA Day + 교과서 과 묶음이 섞여도 Day 범위·개수는 실제 Day만 센다 */
-          var _d = days.filter(function (x) { return !x.ex && !x.e25; });
-          var _ex = days.filter(function (x) { return x.ex && x.lbl; });
+          var _d = days.filter(function (x) { return !x.ex && !x.e25 && !x.o27; });
+          var _ex = days.filter(function (x) { return (x.ex || x.o27) && x.lbl; });
           if (!_d.length) _d = days;
           return '오늘 1단계 → <b>' + 'Day ' + _d[0].day + '~' + _d[_d.length - 1].day + '</b> (' + esc(ssBookLabel(_d[0].name)) + ')'
             + (_d.length !== Number(c.dayCount) ? ' · 찾은 Day ' + _d.length + '개' : '')
