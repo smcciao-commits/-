@@ -5352,7 +5352,7 @@ function openWritingApp(asTeacher){
 /* ================= v171: 🎧 모의고사 영어듣기 (listening.html) =================
    · 2024·2025·2026학년도 고1·고2 전국연합학력평가 3·6·9·10월 24회분의
      영어 듣기(1~17번) mp3·문제·정답·대본을 앱 안에서 그대로 풀 수 있어요.
-   · 예비고1 반과 선생님(조수민 9259) 미리보기에만 보여 줍니다. */
+   · 예비고1 반과 선생님 미리보기에만 보여 줍니다. */
 function lsListeningBest() {
   try { return JSON.parse(localStorage.getItem('topedu_listening_v1') || '{}') || {}; } catch (e) { return {}; }
 }
@@ -17470,7 +17470,7 @@ var DIRECTOR_PUSH_GUIDE = '🔔 원장님 폰 알림\n\n· 한 번만 켜 두면
 
 function directorPushState(){ try { return JSON.parse(localStorage.getItem('topedu_director_push_state') || '{}') || {}; } catch(e){ return {}; } }
 function directorPushSetState(o){ try { localStorage.setItem('topedu_director_push_state', JSON.stringify(o || {})); } catch(e){} }
-/* 선생님 화면 비밀번호 — 관리자 비밀번호와 같은 값(보통 9259) */
+/* 선생님 화면 비밀번호 — 관리자 비밀번호와 같은 값 */
 function directorPushPw(){
   try { var a = store('apw'); if (a) return String(a); } catch(e){}
   try { if (S && S.admin && S.admin.pw) return String(S.admin.pw); } catch(e){}
