@@ -1219,6 +1219,45 @@ body.board .wrap { max-width: 1280px; padding: 20px 28px; }
 .sh-tick.on { border-color: #16a34a; background: #ecfdf5; color: #15803d; }
 .sh-note2 { font-size: 11px; color: #94a3b8; margin-top: 6px; }
 .sh-spdesc { font-size: 11.5px; color: #64748b; line-height: 1.5; margin-top: 3px; }
+/* ===== v247: 📅 밀린 오늘의 할 일 — 날짜별 카드 (오래된 순 · 부엉이 분노 3단계) ===== */
+.v247-wrap { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+.v247-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 2px 2px 0; }
+.v247-ht { font-family: Maplestory, Pretendard, sans-serif; font-weight: 700; font-size: 14.5px; color: #b91c1c; }
+.v247-hcnt { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; font-size: 12px; font-weight: 900; }
+.v247-hs { font-size: 11.5px; font-weight: 700; color: #9a3412; }
+.v247-hs b { color: #b91c1c; }
+.v247-card { border-radius: 16px; padding: 11px 12px 9px; background: #fff; border: 2px solid #f59e0b; box-shadow: 0 4px 12px rgba(180,83,9,.12); }
+.v247-card.lv1 { border-color: #fcd34d; background: linear-gradient(135deg, #fffbeb 0%, #ffffff 70%); }
+.v247-card.lv2 { border-color: #fb923c; background: linear-gradient(135deg, #fff7ed 0%, #ffffff 70%); }
+.v247-card.lv3 { border-color: #ef4444; background: linear-gradient(135deg, #fef2f2 0%, #ffffff 68%); box-shadow: 0 5px 14px rgba(220,38,38,.18); }
+.v247-top { display: flex; align-items: center; gap: 8px; }
+.v247-owl { flex: 0 0 auto; width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; background: #fff; border: 2px solid #fcd34d; overflow: hidden; padding: 3px; }
+.v247-card.lv2 .v247-owl { border-color: #fdba74; }
+.v247-card.lv3 .v247-owl { border-color: #fca5a5; background: #fff1f2; }
+.v247-owl .owl-svg { width: 100%; height: 100%; }
+.v247-ttl { flex: 1 1 auto; min-width: 0; }
+.v247-date { font-family: Maplestory, Pretendard, sans-serif; font-weight: 700; font-size: 14px; color: #7c2d12; line-height: 1.3; }
+.v247-card.lv3 .v247-date { color: #991b1b; }
+.v247-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
+.v247-lv { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 900; }
+.v247-lv1 { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.v247-lv2 { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+.v247-lv3 { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.v247-left { font-size: 11px; font-weight: 800; color: #64748b; }
+.v247-badge { flex: 0 0 auto; align-self: flex-start; padding: 3px 9px; border-radius: 10px; font-size: 12px; font-weight: 900; color: #fff; background: #f59e0b; box-shadow: 0 2px 6px rgba(245,158,11,.3); }
+.v247-card.lv2 .v247-badge { background: #f97316; }
+.v247-card.lv3 .v247-badge { background: #dc2626; box-shadow: 0 2px 6px rgba(220,38,38,.34); }
+.v247-items { margin-top: 7px; }
+.v247-it { display: flex; align-items: center; gap: 7px; padding: 7px 0; border-top: 1px dashed #fde3c8; }
+.v247-it:first-child { border-top: none; }
+.v247-ic { flex: 0 0 auto; width: 22px; text-align: center; font-size: 16px; }
+.v247-itx { flex: 1 1 auto; min-width: 0; font-size: 12px; line-height: 1.4; color: #475569; word-break: keep-all; }
+.v247-itx b { display: block; font-size: 13px; color: #0f172a; }
+.v247-itx span { display: block; font-size: 11px; color: #64748b; }
+.v247-go { flex: 0 0 auto; padding: 10px 12px; border-radius: 11px; border: 0; background: linear-gradient(135deg, #0d9488, #14b8a6); color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 900; white-space: nowrap; box-shadow: 0 2px 6px rgba(13,148,136,.24); }
+.v247-tick { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff; color: #94a3b8; font-size: 16px; font-weight: 900; }
+.v247-tick.on { border-color: #16a34a; background: #ecfdf5; color: #15803d; }
+.v247-foot { font-size: 11px; color: #94a3b8; margin-top: 2px; text-align: center; }
 .sh-bell.sm { width: 30px; height: 30px; border-radius: 9px; font-size: 14px; margin-left: auto; flex: 0 0 auto; }
 /* v153: 버전 배지 · 홈 접기(다른 학습 도구) */
 .ver-badge { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px; background: #0f172a; color: #a7f3d0; font-size: 11px; font-weight: 900; letter-spacing: .3px; white-space: nowrap; cursor: pointer; }
@@ -3852,9 +3891,10 @@ function rpIsRpSet(ban, setName){
   return false;
 }
 /* 테스트를 본 '날짜'별 점수를 남긴다 — 세트 최고점(p.test)은 예전 날 것일 수 있어 오늘 판정에 쓰지 않는다 */
+var RP_DAY_OVERRIDE = null;   /* v247: 밀린 날짜의 필수 구문 세트를 오늘 풀면, 통과 기록을 그 밀린 날짜로 남긴다 */
 function rpTestMark(ban, name, setName, score, when){
   if (!ban || !name || !setName || !rpIsRpSet(ban, setName)) return;
-  var day = rpNormDay(when || tdKey());
+  var day = rpNormDay(when || ((RP_DAY_OVERRIDE && RP_DAY_OVERRIDE.set === setName) ? RP_DAY_OVERRIDE.date : '') || tdKey());
   if (!day) return;
   try {
     var m = store(RP_TEST_KEY) || {}, k = dayMapKey(ban, name, setName) + '|' + day;
@@ -10319,8 +10359,11 @@ function hpOpenVideo(key, day){
     openBbaba(bk.key);
   } catch (e) { try { alert('인강관을 여는 데 문제가 생겼어요. 잠시 뒤 다시 눌러 주세요.'); } catch (x) {} }
 }
-function hpOpenWord(name){
-  try { openWordSet({ name: name, type: '단어' }); } catch (e) {}
+function hpOpenWord(name, rpDate){
+  try {
+    RP_DAY_OVERRIDE = rpDate ? { set: String(name || ''), date: String(rpDate) } : null;
+    openWordSet({ name: name, type: '단어' });
+  } catch (e) {}
 }
 
 /* ---------- 원장님 화면: 반별 집 숙제 지정 ---------- */
@@ -13552,7 +13595,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v246';   /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
+var TOPEDU_APP_VERSION = 'v247';   /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
@@ -14306,11 +14349,11 @@ function hwLessonKey(t) {
   return m ? m[1] : '';
 }
 /* 다음(오늘) 자기주도 회차 — 날짜·과·단어 세트·문법·독해 */
-function hwSsTarget(ban) {
+function hwSsTarget(ban, ds) {
   var cfg = null;
   try { cfg = hpGet(ban); } catch (e) { cfg = null; }
   if (!cfg) return null;
-  var today = hpToday(), d = today, ex = null;
+  var today = ds || hpToday(), d = today, ex = null;
   try { if (!hpIsClassDay(cfg, today)) { var nx = hpNextClass(cfg, today); if (nx) d = nx; } } catch (e) {}
   try { ex = ssExam(ban, d); } catch (e) { ex = null; }
   /* 방학 코스 시작 전(예: 12/16)에는 시작일의 1회차를 미리 보여 준다 */
@@ -14330,7 +14373,7 @@ function hwSsTarget(ban) {
   var when = (+p[1]) + '/' + (+p[2]) + '(' + hpWDof(d) + ')';
   var pre = (ban === '수지중1' ? '[예비중2]' : '[예비중3]') + ' 동아(윤정미) ';
   var days = [];
-  try { days = ssDayWalkDays(ban, Number(ex.dayAdd) || 4, ex.dayBook || ''); } catch (e) { days = []; }
+  try { days = ssDayWalkDays(ban, Number(ex.dayAdd) || 4, ex.dayBook || '', today); } catch (e) { days = []; }
   return {
     date: d, when: when, key: key, title: ex.title || '',
     gram: g, read: r, days: days, dayCount: Number(ex.dayAdd) || 0,
@@ -14401,11 +14444,13 @@ function hwShuffle(qs, seed) {
   });
   return qs;
 }
-function hwQuizOpen(kind) {
+function hwQuizOpen(kind, ds) {
   try {
     var me = (S.home && S.home.me) || S.cred || {};
     if (!me || !me.ban || me.ban === '선생님') { alert('학생으로 로그인해야 집 숙제를 풀 수 있어요.'); return; }
-    var t = hwSsTarget(me.ban);
+    /* v247: ds 를 주면 그 밀린 날짜의 과·문제로 풀고, 결과도 그 날짜 키(hpAutoMap)에 저장 */
+    var day = ds || hpToday();
+    var t = hwSsTarget(me.ban, day);
     if (!t) { alert('지금은 이 반에 집 숙제로 나갈 문법·독해가 없어요.'); return; }
     var set = (kind === 'gram') ? t.gram : t.read;
     if (!set || !set.qs || !set.qs.length) { alert('이 과의 ' + (kind === 'gram' ? '문법' : '독해') + ' 문제가 아직 없어요.'); return; }
@@ -14414,7 +14459,7 @@ function hwQuizOpen(kind) {
     HWQ = {
       kind: kind, ban: me.ban, name: me.name, key: t.key, title: set.title || set.name || '',
       passText: (kind === 'read') ? (set.pass || '') : '',
-      day: hpToday(), qs: qs, run: run, i: 0, right: 0, wrong: [],
+      day: day, qs: qs, run: run, i: 0, right: 0, wrong: [],
       total: qs.length, phase: 'ask', picked: -1, lastOk: false, saved: false
     };
     hwQuizPaint();
@@ -14566,9 +14611,10 @@ function hwRetry() {
 }
 function hwOpenOther() {
   var k = HWQ ? HWQ.kind : 'gram';
+  var day = HWQ ? HWQ.day : '';
   if (HWQ) HWQ.saved = true;
   hwQuizClose();
-  hwQuizOpen(k === 'gram' ? 'read' : 'gram');
+  hwQuizOpen(k === 'gram' ? 'read' : 'gram', day);
 }
 function hwQuizClose() {
   try {
@@ -14603,8 +14649,8 @@ function homeV220(ban) { return !!HOME_V220[ban]; }
 function v220Jsq(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 function v220DailyQuest() { try { openDailyQuest(S.cred); } catch (e) {} }
 /* 다음 학원 수업일(오늘이 수업일이면 오늘) — 집 숙제 '다음 자기주도 시험 범위' 기준일 */
-function v220NextClassDate(ban) {
-  var today = hpToday(), cfg = null;
+function v220NextClassDate(ban, ds) {
+  var today = ds || hpToday(), cfg = null;
   try { cfg = hpGet(ban); } catch (e) {}
   if (cfg) {
     if (hpIsClassDay(cfg, today)) return today;
@@ -14620,8 +14666,8 @@ function v220NextClassDate(ban) {
   return '';
 }
 /* 다음 수업일의 자기주도 1단계(단어 Day 목록) — 오늘 날짜가 아니라 다음 수업일 기준으로 계산 */
-function v220NextSsDays(ban) {
-  var nc = v220NextClassDate(ban);
+function v220NextSsDays(ban, ds) {
+  var nc = v220NextClassDate(ban, ds);
   if (!nc) return [];
   try { return ssDayWalkDays(ban, ssCfg(ban).dayCount, '', nc) || []; } catch (e) { return []; }
 }
@@ -15064,10 +15110,12 @@ function vqRefOff() {
   } catch (e) {}
 }
 function vqExit() { vqRefOff(); showHome(); }
-function openVideoQuiz() {
+function openVideoQuiz(ds) {
   var c = S.cred || {};
   if (!c.ban || c.ban === '선생님') { alert('학생으로 로그인했을 때 볼 수 있어요.'); return; }
-  VQ_ST = { sel: {}, submitted: false, score: null, v: vqToday(c.ban, c.name) };
+  /* v247: ds 를 주면 그 밀린 날짜의 영상·퀴즈를 열고, 통과 기록도 그 날짜로 남긴다 */
+  var day = ds || dbDay();
+  VQ_ST = { sel: {}, submitted: false, score: null, day: day, v: VQ_VIDEOS[vqIdxForDay(day)] || VQ_VIDEOS[0] };
   drawVideoQuiz();
 }
 function vqQuizHtml() {
@@ -15101,7 +15149,7 @@ function vqBind() {
 }
 function drawVideoQuiz() {
   var v = VQ_ST.v; if (!v) { alert('오늘 볼 영상이 없어요.'); return; }
-  var i = vqIdxForDay(dbDay());
+  var i = vqIdxForDay(VQ_ST.day || dbDay());
   app.innerHTML = topBar('🎬 오늘의 영어 영상 & 독후퀴즈')
     + '<div class="sub">' + (i + 1) + ' / ' + VQ_VIDEOS.length + ' · ' + esc(v.t) + ' (' + esc(v.k) + ')</div>'
     + '<div style="position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:14px;overflow:hidden;margin:8px 0 4px">'
@@ -15123,8 +15171,9 @@ function vqSubmit() {
   var pass = score >= VQ_PASS && correct >= VQ_NEED;
   VQ_ST.score = score; VQ_ST.submitted = true;
   if (pass) {
-    try { vqMark(c.ban, c.name, dbDay(), v, score); } catch (e) {}
-    try { dbSaveAsync(c.ban, c.name, '🎬 영상독후퀴즈 ' + v.t + ' (' + dbDay() + ')', '테스트', score); } catch (e) {}
+    var vday = VQ_ST.day || dbDay();
+    try { vqMark(c.ban, c.name, vday, v, score); } catch (e) {}
+    try { dbSaveAsync(c.ban, c.name, '🎬 영상독후퀴즈 ' + v.t + ' (' + vday + ')', '테스트', score); } catch (e) {}
     try { playCorrectSound(); } catch (e) {}
   }
   var h = '<div class="card" style="margin:10px 0;padding:14px;text-align:center;' + (pass ? 'border:2px solid #10b981;background:#ecfdf5' : 'border:2px solid #f59e0b;background:#fffbeb') + '">'
@@ -15388,6 +15437,328 @@ function v220TodoEg1(me, today) {
   h += '<div class="sh-note2">화·목반 · 학원 오는 날에는 학원에서 ⏱️ 자기주도 1시간만! · 집에서는 오늘의 할 일 30~40분</div></div>';
   return h;
 }
+/* ================= v247 (2026-12-25): 📅 밀린 오늘의 할 일 몰아하기 =================
+   수민 님 지시: "오늘의 할 일을 그날 당일에 못하면 다음날이든 그담날이든 몰아서 지난 거 할 수 있게."
+   · 최근 7일(또는 cfg.startDate 이후) ~ 어제 중 '집에서 오늘의 할 일이 나가는 날'(수업일·자기주도 날은 제외)만 본다.
+   · 그날 오늘의 할 일 항목 중 아직 안 끝난 것이 하나라도 있으면 '밀린 날' 카드가 된다.
+   · 카드 순서 = 가장 오래된 날(부엉이가 제일 화난 단계)이 맨 위 → 최근 순. 달력·접힘 없이 바로 펼쳐 보인다.
+   · 오늘 날짜의 스트릭·일일완료 판정(v220HomeTodoStatus·v220ReconcileToday)에는 관여하지 않는다.
+   · 완료 판정은 기존 기록 그대로다: 세트는 isSetCompleteByName, 문법·독해는 hpAutoMap(그 날짜), 듣기는 hwListenDone,
+     필수 구문은 rpTestedOn(그 날짜), 영상퀴즈는 vqRec(그 날짜). 직접 체크(○)뿐인 항목은 그 밀린 날짜(ds) 키로 hpTick 에 저장한다. */
+var V247_WIN = 7;
+var V247_TICK_KEY = 'bbaba';
+function v247Pad2(n) { n = String(Number(n) || 0); return n.length < 2 ? ('0' + n) : n; }
+function v247IsHomeDay(ban, ds) {
+  try { var cfg = hpGet(ban); if (cfg && hpIsClassDay(cfg, ds)) return false; } catch (e) {}
+  try {
+    var w = OWL_SS_WIN[ban], d = hpParse(ds);
+    if (w && w.days && d && w.days.indexOf(d.getDay()) >= 0) return false;
+  } catch (e2) {}
+  return true;
+}
+function v247SetDone(ban, name, setName) {
+  if (!setName || !name) return false;
+  try { return !!isSetCompleteByName(ban, name, setName); } catch (e) { return false; }
+}
+function v247NextOpen(list, ban, name) {
+  for (var i = 0; i < (list || []).length; i++) {
+    var it = list[i];
+    if (!it || !it.name) continue;
+    if (!v247SetDone(ban, name, it.name)) return it;
+  }
+  return null;
+}
+/* 그 날짜(ds)에 '아직 안 끝낸 다음 세트'로 배정됐던 세트 — 완료일(dayDoneAt)이 ds 이후인 세트는
+   그날엔 아직 안 한 상태였으므로 그 세트가 그날 배정분이다. 그런 세트가 있으면 끝난 뒤라도 그날 카드에서 빠진다. */
+function v247SeqOn(list, ban, name, ds) {
+  var arr = list || [];
+  for (var i = 0; i < arr.length; i++) {
+    var it = arr[i];
+    if (!it || !it.name) continue;
+    if (!v247SetDone(ban, name, it.name)) return it;      /* 아직 안 끝낸 첫 세트 */
+    var dd = ''; try { dd = dayDoneAt(ban, name, it.name) || ''; } catch (e) {}
+    if (dd && dd > ds) return it;                          /* ds 이후에 끝낸 세트 */
+  }
+  return null;                                             /* 그날까지 필요한 건 다 끝냄 */
+}
+function v247DayStat(list, ban, name) {
+  var all = 0, dn = 0, first = null;
+  for (var i = 0; i < (list || []).length; i++) {
+    var d = list[i];
+    if (!d || !d.name) continue;
+    all++;
+    if (v247SetDone(ban, name, d.name)) dn++;
+    else if (!first) first = d;
+  }
+  return { all: all, done: dn, first: first };
+}
+function v247DaysAgo(ds) {
+  var t = hpParse(hpToday()), d = hpParse(ds);
+  if (!t || !d) return 0;
+  return Math.max(0, Math.round((t.getTime() - d.getTime()) / 86400000));
+}
+function v247Lvl(ago) { return ago >= 4 ? 3 : (ago >= 2 ? 2 : 1); }
+function v247DateLabel(ds) { return hpMMDD(ds) + '(' + hpWDof(ds) + ')'; }
+/* 영상독후퀴즈 — 그 날짜의 통과 기록(이 폰 + 시트 진도DB) */
+function vqSheetDoneOn(ban, name, day) {
+  try {
+    var arr = (typeof TOPEDU_MY_ROWS !== 'undefined' && TOPEDU_MY_ROWS) ? TOPEDU_MY_ROWS : [];
+    for (var i = 0; i < arr.length; i++) {
+      var r = arr[i]; if (!r) continue;
+      if (String(r.s || '').indexOf('🎬') < 0) continue;
+      if (dbDayKey(r.d) !== day) continue;
+      if ((Number(r.sc) || 0) >= VQ_PASS) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function vqDoneOn(ban, name, day) {
+  var r = vqRec(ban, name, day);
+  if (r && Number(r.sc) >= VQ_PASS) return true;
+  return vqSheetDoneOn(ban, name, day);
+}
+
+/* ---------- 반별 "그 날짜의 오늘의 할 일" 항목들 ---------- */
+function v247ItemsElem5(ban, name, ds) {
+  var out = [];
+  try {
+    var cl = [];
+    ch5DaySets().forEach(function (x) { if (String(x.name).indexOf('(복습)') >= 0) return; cl.push(x); });
+    var ci = v247SeqOn(cl, ban, name, ds);
+    if (cl.length && ci) {
+      var cidx = cl.indexOf(ci), block = [cl[cidx]];
+      if (cl[cidx + 1]) block.push(cl[cidx + 1]);
+      var st = v247DayStat(block, ban, name);
+      var lbl = block.map(function (x) { return 'Day ' + v247Pad2(x.day); }).join(' + ');
+      var okp = st.done >= st.all;
+      if (!okp) out.push({ id: 'ch5', ic: '📒', title: '능률VOCA 초등필수 ' + lbl + ' (' + st.all + ' Day)',
+        sub: '그날 몫 · ' + st.done + '/' + st.all + ' Day — 남은 단어 다시 외우기',
+        done: false, btn: '단어장 →', js: st.first ? ("hpOpenWord('" + v220Jsq(st.first.name) + "')") : '' });
+    }
+  } catch (e1) {}
+  try {
+    var prefix = h233SchoolPrefix(ban, name), list = [];
+    for (var n = 1; n <= 12; n++) { var nm = prefix + n + '과'; if (ALL_WORD_SETS[nm]) list.push({ name: nm, lbl: n + '과' }); }
+    var gi = v247SeqOn(list, ban, name, ds);
+    if (list.length && gi && !v247SetDone(ban, name, gi.name)) out.push({ id: 'g6', ic: '🎒', title: '초6 예습 · ' + gi.lbl + ' 단어',
+      sub: '6학년 예습 — 단어와 예문 미리 보기', done: false, btn: '단어장 →', js: "hpOpenWord('" + v220Jsq(gi.name) + "')" });
+  } catch (e2) {}
+  try {
+    var v = VQ_VIDEOS[vqIdxForDay(ds)] || VQ_VIDEOS[0];
+    var vd = false; try { vd = vqDoneOn(ban, name, ds); } catch (e3) {}
+    out.push({ id: 'vq', ic: vd ? '✅' : '🎬', title: '영상 & 독후퀴즈 · ORT ' + esc(String(v.t).replace(/^ORT\s*/, '')),
+      sub: vd ? '그날 퀴즈 통과!' : ('그날 영상 · 퀴즈 5문항 · ' + VQ_NEED + '문항 이상 맞히면 완료'),
+      done: vd, btn: vd ? '' : '보러 가기 →', js: "openVideoQuiz('" + ds + "')" });
+  } catch (e4) {}
+  return out;
+}
+function v247ItemsElem6(ban, name, ds) {
+  var out = [];
+  try {
+    var days = v220NextSsDays(ban, ds) || [];
+    var st = v247DayStat(days, ban, name);
+    if (st.all) {
+      var d0 = days[0].day, d1 = days[days.length - 1].day, okw = st.done >= st.all;
+      out.push({ id: 'word', ic: okw ? '✅' : '📒',
+        title: '능률VOCA 초등필수 Day ' + v247Pad2(d0) + '~' + v247Pad2(d1) + ' (' + st.all + ' Day)',
+        sub: okw ? '다 끝냈어요!' : ('그날 자기주도 시험 범위 · ' + st.done + '/' + st.all + ' Day 완료'),
+        done: okw, btn: okw ? '' : '단어장 →',
+        js: st.first ? ("hpOpenWord('" + v220Jsq(st.first.name) + "')") : '' });
+    }
+  } catch (e1) {}
+  try {
+    var ir = v247SeqOn(irregSetList(), ban, name, ds);
+    if (ir && !v247SetDone(ban, name, ir.name)) out.push({ id: 'irreg', ic: '🔥', title: '불규칙 3단변화 Day ' + v247Pad2(ir.day) + ' (1 Day)',
+      sub: ir.count + '동사 · 원형-과거-과거분사', done: false, btn: '시작 →', js: "hpOpenWord('" + v220Jsq(ir.name) + "')" });
+  } catch (e2) {}
+  return out;
+}
+function v247ItemsMid(ban, name, ds) {
+  var out = [], t = null;
+  try { t = hwSsTarget(ban, ds); } catch (e0) { t = null; }
+  if (t) {
+    try {
+      if (t.wordSet && ALL_WORD_SETS[t.wordSet]) {
+        var wd = v247SetDone(ban, name, t.wordSet);
+        out.push({ id: 'wset', ic: wd ? '✅' : '📒', title: esc(t.key) + ' 단어 · ' + esc(t.when) + ' 시험 범위',
+          sub: wd ? '끝!' : '자기주도 시험 범위 단어 — 매일 미리 외우고 테스트',
+          done: wd, btn: wd ? '' : '단어장 →', js: "hpOpenWord('" + v220Jsq(t.wordSet) + "')" });
+      }
+    } catch (e1) {}
+    try {
+      if (t.defSet && ALL_WORD_SETS[t.defSet]) {
+        var dfd = v247SetDone(ban, name, t.defSet);
+        out.push({ id: 'defset', ic: dfd ? '✅' : '🔤', title: esc(t.key) + ' 영영풀이',
+          sub: dfd ? '끝!' : '영어 뜻을 보고 단어 고르기 — 자기주도 시험에 그대로 나와요',
+          done: dfd, btn: dfd ? '' : '영영풀이 →', js: "hpOpenWord('" + v220Jsq(t.defSet) + "')" });
+      }
+    } catch (e2) {}
+    try {
+      if (t.gram) {
+        var gd = hwDone(ban, name, ds, 'gram');
+        out.push({ id: 'gram', ic: gd ? '✅' : '⚡', title: '문법 10문제 · ' + esc(t.key),
+          sub: gd ? (Number(gd.score || 0) + '점 완료!') : (esc((t.gram.points || []).join(' · ')) + ' — 80점 이상이면 완료'),
+          done: !!gd, btn: gd ? '' : '풀기 →', js: "hwQuizOpen('gram','" + ds + "')" });
+      }
+    } catch (e3) {}
+    try {
+      if (t.read) {
+        var rd = hwDone(ban, name, ds, 'read');
+        out.push({ id: 'read', ic: rd ? '✅' : '📖', title: '독해 5문제 · ' + esc(t.key),
+          sub: rd ? (Number(rd.score || 0) + '점 완료!') : (esc(t.read.title || '') + ' — 80점 이상이면 완료'),
+          done: !!rd, btn: rd ? '' : '풀기 →', js: "hwQuizOpen('read','" + ds + "')" });
+      }
+    } catch (e4) {}
+  }
+  if (ban === '수지중1') {
+    try {
+      var ir = v247SeqOn(irregSetList(), ban, name, ds);
+      if (ir && !v247SetDone(ban, name, ir.name)) out.push({ id: 'irreg', ic: '🔥', title: '불규칙 3단변화 Day ' + v247Pad2(ir.day) + ' (1 Day)',
+        sub: ir.count + '동사 · 원형-과거-과거분사', done: false, btn: '시작 →', js: "hpOpenWord('" + v220Jsq(ir.name) + "')" });
+    } catch (e5) {}
+  }
+  if (ban === '수지중2') {
+    try {
+      var el = e25List(), ei = v247SeqOn(el, ban, name, ds);
+      if (el.length && ei && !v247SetDone(ban, name, ei.name)) out.push({ id: 'e25', ic: '📗', title: '능률VOCA 어원편 2025 Day ' + v247Pad2(ei.day) + ' (1 Day)',
+        sub: ei.count + '단어 · 하루 1 Day', done: false, btn: '시작 →', js: "hpOpenWord('" + v220Jsq(ei.name) + "')" });
+    } catch (e6) {}
+  }
+  return out;
+}
+function v247ItemsEg1(ban, name, ds) {
+  var out = [], cfg = null;
+  try { cfg = hpGet(ban) || {}; } catch (e0) { cfg = {}; }
+  /* ① 그날 기준 다음 수업 자기주도 시험 범위 — 어원편 단어 */
+  try {
+    var days = v220NextSsDays(ban, ds) || [];
+    var st = v247DayStat(days, ban, name);
+    if (st.all) {
+      var d0 = days[0].day, d1 = days[days.length - 1].day, okw = st.done >= st.all;
+      out.push({ id: 'word', ic: okw ? '✅' : '📒',
+        title: '어원편 단어 Day ' + v247Pad2(d0) + '~' + v247Pad2(d1) + ' (' + st.all + ' Day)',
+        sub: okw ? '다 끝냈어요!' : ('그날 시험 범위 · ' + st.done + '/' + st.all + ' Day 완료'),
+        done: okw, btn: okw ? '' : '단어장 →',
+        js: st.first ? ("hpOpenWord('" + v220Jsq(st.first.name) + "')") : '' });
+    }
+  } catch (e1) {}
+  /* ② 2027 올림포스 전국연합 고1 — 아직 안 끝낸 다음 Unit 1개 */
+  try {
+    var ol = o27List(), oi = v247SeqOn(ol, ban, name, ds);
+    if (ol.length && oi && !v247SetDone(ban, name, oi.name)) out.push({ id: 'o27', ic: '📘', title: '2027 올림포스 전국연합 고1 ' + esc(oi.lbl) + ' (1 Unit)',
+      sub: oi.count + '단어 · 하루 1 Unit', done: false, btn: '시작 →', js: "hpOpenWord('" + v220Jsq(oi.name) + "')" });
+  } catch (e2) {}
+  /* ③ 빠바 기초세우기 — 그날 아직 안 끝낸 다음 강 1개 */
+  try {
+    var bl = bbList(), bi = v247SeqOn(bl, ban, name, ds);
+    if (bl.length && bi && !v247SetDone(ban, name, bi.name)) out.push({ id: 'bb', ic: '📗', title: '빠바 기초세우기 ' + esc(bi.lbl) + ' (1강)',
+      sub: bi.count + '단어 · 하루 1강', done: false, btn: '시작 →', js: "hpOpenWord('" + v220Jsq(bi.name) + "')" });
+  } catch (e3) {}
+  /* ④ 필수 구문 반복 — 그날 차례 세트 */
+  try {
+    var rp = rpTodaySet(ban, ds);
+    if (rp && rp.name) {
+      var rpd = false; try { rpd = rpTestedOn(ban, name, rp.name, ds); } catch (e4) {}
+      out.push({ id: 'rp', ic: rpd ? '✅' : '🔁', title: '필수 구문 반복: ' + esc(rp.short),
+        sub: rpd ? '그날 테스트 통과!' : ('그날 차례 · 테스트 ' + wordPassMin() + '점 이상 통과하면 완료'),
+        done: rpd, btn: rpd ? '' : '단어장 →', js: "hpOpenWord('" + v220Jsq(rp.name) + "','" + ds + "')" });
+    }
+  } catch (e5) {}
+  /* ⑤ 빠바 기초세우기 N강 인강 (월·수·금) — 직접 ○ 체크 */
+  try {
+    var bbw = hpBbaba(cfg, ds);
+    if (bbw) {
+      var tk = false; try { tk = !!hpTick(ban, ds, V247_TICK_KEY); } catch (e6) {}
+      out.push({ id: 'bbaba', ic: tk ? '✅' : '🎬', title: '빠바 기초세우기 ' + bbPad(bbw.no) + '강 인강',
+        sub: tk ? '봤어요 ✓' : '본문 독해 인강 · 다 보면 ○ 눌러 체크', done: tk, tick: V247_TICK_KEY,
+        btn: '보기 →', js: "hpOpenVideo('bbaba'," + bbw.no + ")" });
+    }
+  } catch (e7) {}
+  /* ⑥ 월·수 듣기평가 17문항 */
+  try {
+    var hl = hwListenToday(ban, ds);
+    if (hl && hl.id) {
+      var hd = false;
+      try { hd = !!hwListenDone(hl.id, name); if (!hd) hd = !!hwListenSheetPass(ban, name, ds); } catch (e8) {}
+      out.push({ id: 'listen', ic: hd ? '✅' : '🎧', title: '듣기평가 · ' + esc(ssS0Title(hl.id)),
+        sub: hd ? '통과!' : '월·수 1회분 17문항 · 3개까지 틀리면 통과',
+        done: hd, btn: hd ? '' : '풀러가기 →', js: "openListeningHw('" + hl.id + "')" });
+    }
+  } catch (e9) {}
+  return out;
+}
+function v247ItemsForDay(ban, name, ds) {
+  if (ban === '초5') return v247ItemsElem5(ban, name, ds);
+  if (ban === '풍덕초6') return v247ItemsElem6(ban, name, ds);
+  if (ban === '수지중1' || ban === '수지중2') return v247ItemsMid(ban, name, ds);
+  if (ban === '예비고1') return v247ItemsEg1(ban, name, ds);
+  return [];
+}
+/* 최근 7일(또는 시작일 이후) ~ 어제 중 미완료 항목이 남은 "집" 날 — 오래된 날이 앞 */
+function v247Days(ban, name) {
+  if (!homeV220(ban) || !name) return [];
+  var cfg = null; try { cfg = hpGet(ban); } catch (e) { cfg = null; }
+  var t = hpParse(hpToday()); if (!t) return [];
+  var from = hpAdd(t, -V247_WIN), y = hpAdd(t, -1);
+  if (cfg && cfg.startDate) { var sd = hpParse(cfg.startDate); if (sd && sd.getTime() > from.getTime()) from = sd; }
+  var out = [];
+  for (var d = new Date(from.getTime()); d.getTime() <= y.getTime(); d = hpAdd(d, 1)) {
+    var ds = hpFmt(d);
+    if (!v247IsHomeDay(ban, ds)) continue;
+    var items = []; try { items = v247ItemsForDay(ban, name, ds) || []; } catch (e2) { items = []; }
+    var todo = [];
+    for (var i = 0; i < items.length; i++) if (items[i] && !items[i].done) todo.push(items[i]);
+    if (todo.length) out.push({ ds: ds, ago: v247DaysAgo(ds), items: todo, total: items.length });
+  }
+  return out;
+}
+/* 직접 체크(○) — 그 밀린 날짜(ds) 키로 저장한다(오늘 날짜·스트릭과 섞이지 않게) */
+function v247Tick(ds, k) {
+  try {
+    var me = (S.home && S.home.me) || S.cred || {};
+    var ban = me.ban || '', nm = me.name || '';
+    if (!ban || !nm || ban === '선생님') return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ds || '')) || String(ds) >= hpToday()) return;
+    var on = !hpTick(ban, ds, k);
+    hpTickSet(ban, ds, k, on);
+    if (on) { try { playCorrectSound(); } catch (e) {} }
+    showHome();
+  } catch (e) {}
+}
+function v247CardHtml(d) {
+  var ago = d.ago, lv = v247Lvl(ago);
+  var lvTxt = lv === 3 ? ('🦉🤬 D+' + ago + ' 오래 밀림!') : (lv === 2 ? ('🦉😠 D+' + ago + ' 밀림') : ('🦉😟 D+' + ago + ' 밀림'));
+  var owl = ''; try { owl = owlSvg(lv === 3 ? 'scary' : (lv === 2 ? 'angry' : 'sad')); } catch (e) {}
+  var h = '<div class="v247-card lv' + lv + '" data-ds="' + esc(d.ds) + '">';
+  h += '<div class="v247-top"><div class="v247-owl">' + owl + '</div>'
+    + '<div class="v247-ttl"><div class="v247-date">📅 ' + esc(v247DateLabel(d.ds)) + ' 밀린 숙제</div>'
+    + '<div class="v247-meta"><span class="v247-lv v247-lv' + lv + '">' + lvTxt + '</span><span class="v247-left">안 한 것 ' + d.items.length + '개</span></div></div>'
+    + '<span class="v247-badge">미완료</span></div>';
+  h += '<div class="v247-items">';
+  for (var j = 0; j < d.items.length; j++) {
+    var it = d.items[j];
+    h += '<div class="v247-it"><span class="v247-ic">' + it.ic + '</span>'
+      + '<div class="v247-itx"><b>' + it.title + '</b>' + (it.sub ? ('<span>' + it.sub + '</span>') : '') + '</div>'
+      + (it.tick ? ('<button type="button" class="v247-tick" onclick="v247Tick(\'' + d.ds + '\',\'' + it.tick + '\')" title="다 했으면 눌러서 체크">○</button>') : '')
+      + (it.btn ? ('<button type="button" class="v247-go" onclick="' + it.js + '">' + it.btn + '</button>') : '')
+      + '</div>';
+  }
+  h += '</div></div>';
+  return h;
+}
+function v247OverdueHtml(me) {
+  try {
+    if (!me || !me.ban || !me.name || me.ban === '선생님' || !homeV220(me.ban)) return '';
+    var days = v247Days(me.ban, me.name);
+    if (!days.length) return '';
+    var h = '<div class="v247-wrap" id="v247_overdue">';
+    h += '<div class="v247-head"><div class="v247-ht">🔥 밀린 오늘의 할 일 <span class="v247-hcnt">' + days.length + '일</span></div>'
+      + '<div class="v247-hs">안 한 날이 <b>' + days.length + '일</b> — 오래된 것부터 몰아서 끝내자!</div></div>';
+    for (var i = 0; i < days.length; i++) h += v247CardHtml(days[i]);
+    h += '<div class="v247-foot">끝낸 항목은 자동으로 빠져요 · 다 끝낸 날은 카드가 사라져요</div></div>';
+    return h;
+  } catch (e) { return ''; }
+}
 function v220HomeTodo(me, today) {
   var ban = me && me.ban;
   if (ban === '초5') return v220TodoElem5(me, today);
@@ -15642,6 +16013,8 @@ function homeTaskPanel(me) {
     } else {
       try { h += v220HomeTodo(me, today) || ''; } catch (e) {}
     }
+    /* v247: 밀린 오늘의 할 일 — 오늘 카드 바로 아래에 날짜별 카드로 펼쳐 보여 준다(학원 가는 날에도 보임) */
+    try { h += v247OverdueHtml(me) || ''; } catch (e) {}
     h += homeSpecialHwHtml(ban, name);
     h += '</div>';
     return h;
