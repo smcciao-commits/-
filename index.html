@@ -2815,6 +2815,7 @@ function saveStudentProgressDB(ban, name, setName, mode, score){
     if (mode === '테스트') {
       try { exwTestMark(ban, name, setName, score); } catch (e) {}   /* v160: 기말 범위 세트 '오늘 테스트함' */
       try { rpTestMark(ban, name, setName, score); } catch (e) {}    /* v188: 예비고1 필수 구문 반복 — 오늘 테스트 통과 기록 */
+      try { ch5CumMark(ban, name, setName, score); } catch (e) {}    /* v253: 초5 능률VOCA 초등필수 누적 복습 — 그날 테스트 점수 기록 */
     }
 
     /* v102: 구글 시트 공용 DB에도 비동기 저장 (카톡 인앱·다른 폰에서도 기록 유지) */
@@ -3312,7 +3313,7 @@ function dbRestoreStudent(ban,name,force){
     var sheetMap = {};
     rows.forEach(function(r){ if(r && r.s && r.m) sheetMap[dbKey(ban,name,r.s,r.m)] = Number(r.sc)||0; });
     /* v188: 시트에 남은 '테스트' 행은 날짜까지 이 폰에 옮겨 둔다 — 다른 폰에서 봤어도 오늘 통과로 인정 */
-    try { rows.forEach(function(r){ var _rd = rpNormDay(r && r.d); if(r && r.s && _rd && String(r.m||'').trim() === '테스트') rpTestMark(ban, name, r.s, Number(r.sc)||0, _rd); }); } catch(e){}
+    try { rows.forEach(function(r){ var _rd = rpNormDay(r && r.d); if(r && r.s && _rd && String(r.m||'').trim() === '테스트') { rpTestMark(ban, name, r.s, Number(r.sc)||0, _rd); ch5CumSeed(ban, name, r.s, Number(r.sc)||0, _rd); } }); } catch(e){}
     dbPushLocal(ban,name,sheetMap);
     if(!rows.length) return;
     if(!dbMergeRows(ban,name,rows)) return;
@@ -3679,19 +3680,170 @@ function dayShort(it){
   if (!it) return '';
   if (it.lbl) return it.lbl;          /* v160: 기말 범위 세트는 '7과 단어' 같은 짧은 이름 */
   var n = String(it.name || '');
-  if (n.indexOf(CH5_DAY_PREFIX) === 0) return ch5DayLabel(it).replace(CH5_DAY_PREFIX, 'Day ');
+  if (n.indexOf(CH5_DAY_PREFIX) === 0) return ch5DayLabel(it).replace(CH5_DAY_PREFIX, 'Day ') + (it.review ? ' 복습' : '');   /* v253: 누적 복습 항목은 'Day 01 복습' */
   return 'Day ' + ('0' + (Number(it.day) || 0)).slice(-2);
 }
-/* 오늘의 Day: 하루 최소 2 Day — 아직 안 끝낸 Day부터 Day N + Day N+1 두 개를 오늘 분량으로 잡는다.
-   · 지난 날 이미 끝낸 Day는 건너뛰고, 오늘 끝낸 Day는 오늘 분량에 포함한다(1개만 했으면 나머지 1개가 남음).
-   · 오늘 분량 2 Day를 모두 끝내야 done=true (일일 학습 완료). */
+/* ============ v253: 초5 능률VOCA 초등필수 '전날 2일 통째 누적 반복' (초5 전용) ============
+   수민 님 선택(12/26): "전날 2일 통째 누적 (Day 1·2 복습 + Day 3)"
+   · 아직 끝낸 정규 Day가 없을 때 → Day 01 + Day 02 (첫 시작 2개)
+   · Day 01·02 완료 후          → 🔁 Day 01 복습 + 🔁 Day 02 복습 + 📒 Day 03
+   · Day 03까지 완료 후         → 🔁 Day 02 복습 + 🔁 Day 03 복습 + 📒 Day 04
+   · 일반화: 마지막으로 끝낸 정규 Day가 N(≥2) → 🔁 Day N-1 복습 + 🔁 Day N 복습 + 📒 다음 정규 Day
+   · 정규 Day 1개만 끝냈으면 → 🔁 Day N 복습 + 📒 다음 정규 Day
+   · '(복습)' 세트(Day 05·10·15… (복습), 64단어)는 정규 Day가 아니라 이 흐름에서 뺀다(책장에는 그대로, 하루 누적 복습이 대신함).
+   · 복습 Day 완료 = 그 날짜에 그 Day 세트 테스트 80점 이상 통과(ch5CumTestedOn).
+     (이미 끝낸 세트라 카드·뜻고르기 등은 다시 해도 진도 기록이 그대로라, '그날 다시 본 테스트'로 판정)
+   · 기준 날짜(refDay) '그날 시작 전'까지 끝낸 정규 Day로 그날의 묶음을 정한다 → 하루 중 Day를 끝내도 묶음이 바뀌지 않는다.
+   · 밀린 날짜(v247)의 복습 항목은 그 날짜 이후(ds 포함)에 테스트를 통과했으면 끝난 것으로 본다.
+   · 다른 반(dailyPlan·ch5DailyInfo 밖)은 건드리지 않는다. */
+function ch5IsReviewSetName(name){ return String(name || '').indexOf('(복습)') >= 0; }
+function ch5RegularDaySets(){
+  var out = [], list = ch5DaySets();
+  for (var i = 0; i < list.length; i++) { if (!ch5IsReviewSetName(list[i].name)) out.push(list[i]); }
+  return out;
+}
+/* 누적 복습 테스트 기록 — '반|이름|세트|날짜' → 그날 테스트 최고점 (v253) */
+var CH5_CUM_KEY = 'topedu_ch5_cum_test_v253';
+function ch5CumAll(){ try { var a = JSON.parse(localStorage.getItem(CH5_CUM_KEY) || '{}'); return (a && typeof a === 'object' && !Array.isArray(a)) ? a : {}; } catch (e) { return {}; } }
+function ch5CumSaveAll(o){ try { localStorage.setItem(CH5_CUM_KEY, JSON.stringify(o || {})); } catch (e) {} }
+function ch5CumDayOf(ban, name, setName, when){
+  return rpNormDay(when || ((RP_DAY_OVERRIDE && RP_DAY_OVERRIDE.set === setName) ? RP_DAY_OVERRIDE.date : '') || tdKey());
+}
+function ch5CumMark(ban, name, setName, score, when){
+  if (String(ban || '') !== '초5' || !name || String(setName || '').indexOf(CH5_DAY_PREFIX) !== 0) return;
+  var day = ch5CumDayOf(ban, name, setName, when);
+  if (!day) return;
+  try {
+    var a = ch5CumAll(), k = dayMapKey(ban, name, setName) + '|' + day;
+    a[k] = Math.max(Number(a[k]) || 0, Number(score) || 0);
+    var lim = ''; try { lim = hpFmt(hpAdd(hpParse(tdKey()), -45)); } catch (e0) { lim = ''; }
+    if (lim) { Object.keys(a).forEach(function (kk) { var p = String(kk).split('|'), dd = p[p.length - 1]; if (/^\d{4}-\d{2}-\d{2}$/.test(dd) && dd < lim) delete a[kk]; }); }
+    ch5CumSaveAll(a);
+  } catch (e) {}
+}
+/* 시트 행에서 처음 받을 때만 채우는 기록 — 이 폰에 그날 기록이 있으면 그대로 둔다 */
+function ch5CumSeed(ban, name, setName, score, when){
+  if (String(ban || '') !== '초5' || !name || String(setName || '').indexOf(CH5_DAY_PREFIX) !== 0) return;
+  var day = ch5CumDayOf(ban, name, setName, when);
+  if (!day) return;
+  try {
+    var a = ch5CumAll(), k = dayMapKey(ban, name, setName) + '|' + day;
+    if (a[k] !== undefined) return;
+    a[k] = Number(score) || 0;
+    ch5CumSaveAll(a);
+  } catch (e) {}
+}
+/* 그 날짜에 그 Day 세트 테스트를 80점 이상으로 통과했는지 (이 폰 기록 → 다른 폰에서 봤으면 시트 '테스트' 행) */
+function ch5CumTestedOn(ban, name, setName, day){
+  var d0 = rpNormDay(day || tdKey());
+  if (!ban || !name || !setName || !d0) return false;
+  var pre = dayMapKey(ban, name, setName) + '|', hasLocal = false;
+  try {
+    var a = ch5CumAll(), ks = Object.keys(a);
+    for (var i = 0; i < ks.length; i++) {
+      if (ks[i].indexOf(pre) !== 0) continue;
+      if (ks[i].slice(pre.length) !== d0) continue;
+      hasLocal = true;
+      if (wordScorePass(a[ks[i]])) return true;
+    }
+  } catch (e) {}
+  if (hasLocal) return false;   /* 이 폰에 그날 기록이 있으면 그 점수로만 판정 */
+  try {
+    var a1 = (typeof TOPEDU_MY_ROWS !== 'undefined' && TOPEDU_MY_ROWS) ? TOPEDU_MY_ROWS : [];
+    var a2 = (typeof TOPEDU_DB_ROWS !== 'undefined' && TOPEDU_DB_ROWS) ? TOPEDU_DB_ROWS : [];
+    var arr = a1.concat(a2);
+    for (var j = 0; j < arr.length; j++) {
+      var r = arr[j]; if (!r) continue;
+      if (String(r.b || '') !== String(ban) || String(r.n || '') !== String(name)) continue;
+      if (String(r.s || '') !== String(setName)) continue;
+      if (String(r.m || '').trim() !== '테스트') continue;
+      if (dbDayKey(r.d) !== d0) continue;
+      if (wordScorePass(r.sc)) return true;
+    }
+  } catch (e2) {}
+  return false;
+}
+/* 그 날짜(ds 포함) 이후에 그 Day 세트 테스트를 80점 이상으로 통과했는지 — 밀린 날짜 카드의 복습 항목용 */
+function ch5CumTestedSince(ban, name, setName, ds){
+  var d0 = rpNormDay(ds || tdKey());
+  if (!ban || !name || !setName || !d0) return false;
+  var pre = dayMapKey(ban, name, setName) + '|';
+  try {
+    var a = ch5CumAll(), ks = Object.keys(a);
+    for (var i = 0; i < ks.length; i++) {
+      if (ks[i].indexOf(pre) !== 0) continue;
+      var kd = ks[i].slice(pre.length);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(kd) || kd < d0) continue;
+      if (wordScorePass(a[ks[i]])) return true;
+    }
+  } catch (e) {}
+  try {
+    var a1 = (typeof TOPEDU_MY_ROWS !== 'undefined' && TOPEDU_MY_ROWS) ? TOPEDU_MY_ROWS : [];
+    var a2 = (typeof TOPEDU_DB_ROWS !== 'undefined' && TOPEDU_DB_ROWS) ? TOPEDU_DB_ROWS : [];
+    var arr = a1.concat(a2);
+    for (var j = 0; j < arr.length; j++) {
+      var r = arr[j]; if (!r) continue;
+      if (String(r.b || '') !== String(ban) || String(r.n || '') !== String(name)) continue;
+      if (String(r.s || '') !== String(setName)) continue;
+      if (String(r.m || '').trim() !== '테스트') continue;
+      var rd = dbDayKey(r.d); if (!rd || rd < d0) continue;
+      if (wordScorePass(r.sc)) return true;
+    }
+  } catch (e2) {}
+  return false;
+}
+/* v162 진도 보호용 바닥 Day — 반 숙제 계획 시작 Day · 이 폰에서 끝낸 가장 뒤 Day */
+function ch5CumFloorOf(ban, name){
+  var fl = 0, pre = String(CH5_DAY_PREFIX).replace(/\s*Day\s*$/, '').trim();
+  try { var pf = dpPlanFloor(ban, pre); if (pf > fl) fl = pf; } catch (e) {}
+  try { var hw = dpHwGet(ban, name, pre); if (hw > fl) fl = hw; } catch (e2) {}
+  return fl;
+}
+/* 그날(refDay) 시작 전까지 끝낸 정규 Day 기준 — 그 날짜의 능률VOCA 초등필수 묶음
+   (아직 아무것도 안 끝냈으면 Day 01 + Day 02 · 하나만 끝냈으면 복습 1 + 새 1 · 둘 이상이면 복습 2 + 새 1) */
+function ch5CumBlock(ban, name, refDay){
+  var reg = ch5RegularDaySets();
+  if (!reg.length) return [];
+  var ref = rpNormDay(refDay || tdKey()), done = [], i;
+  for (i = 0; i < reg.length; i++) {
+    var ok = false; try { ok = isSetCompleteByName(ban, name, reg[i].name); } catch (e) {}
+    if (!ok) continue;
+    var dd = ''; try { dd = dayDoneAt(ban, name, reg[i].name) || ''; } catch (e2) {}
+    if (dd && ref && dd >= ref) continue;     /* ref 날짜에 끝낸 Day는 '그 전에 끝낸 것'으로 세지 않는다 */
+    done.push(i);
+  }
+  /* v162 진도 보호: 이 폰 진도 기록이 통째로 비어도 예전에 끝낸 Day 앞으로 돌아가지 않는다 */
+  try {
+    var fl = ch5CumFloorOf(ban, name);
+    if (fl > 0) {
+      var lastDay = done.length ? (Number(reg[done[done.length - 1]].day) || 0) : 0;
+      var hasFl = false;
+      for (i = 0; i < reg.length; i++) { if ((Number(reg[i].day) || 0) === fl) { try { hasFl = isSetCompleteByName(ban, name, reg[i].name); } catch (e3) {} break; } }
+      if (fl > lastDay && !hasFl) {
+        for (i = 0; i < reg.length; i++) { if ((Number(reg[i].day) || 0) <= fl && done.indexOf(i) < 0) done.push(i); }
+        done.sort(function (a, b) { return a - b; });
+      }
+    }
+  } catch (e4) {}
+  function mk(it, review) { return { name: it.name, day: it.day, count: it.count, review: !!review, complete: false, today: false }; }
+  var out = [];
+  if (!done.length) {
+    out.push(mk(reg[0], false));
+    if (reg[1]) out.push(mk(reg[1], false));
+    return out;
+  }
+  if (done.length >= 2) out.push(mk(reg[done[done.length - 2]], true));
+  out.push(mk(reg[done[done.length - 1]], true));
+  /* 새 Day — '그날 시작 전까지' 아직 안 끝낸 첫 정규 Day (그날 끝낸 Day가 있어도 그날 안에는 묶음을 바꾸지 않는다) */
+  var nxt = null;
+  for (i = 0; i < reg.length; i++) { if (done.indexOf(i) < 0) { nxt = reg[i]; break; } }
+  if (nxt) out.push(mk(nxt, false));
+  return out;
+}
+/* 오늘의 Day(초5 능률VOCA 초등필수) — v253: 전날 2일 통째 누적 반복(복습 2 + 새 Day 1, 첫 시작은 Day 01+Day 02) */
 function ch5DailyInfo(ban, name){
-  var list = ch5DaySets();
-  /* v147: '(복습)' 세트는 같은 Day의 복습판이라 '하루 2 Day' 분량에서는 뺀다 */
-  var fresh = [];
-  for (var f = 0; f < list.length; f++) { if (String(list[f].name).indexOf('(복습)') < 0) fresh.push(list[f]); }
-  if (fresh.length) list = fresh;
-  if (!list.length) return null;
+  var reg = ch5RegularDaySets();
+  if (!reg.length) return null;
   var t = tdKey(), i;
   /* 예전 기록(오늘 끝낸 세트 표시)을 날짜 기록으로 옮겨 둔다 */
   try {
@@ -3709,53 +3861,50 @@ function ch5DailyInfo(ban, name){
       if (isSetCompleteByName(ban, name, nm)) dayMarkDone(ban, name, nm, t);
     }
   } catch(e){}
-  /* v162: 진도 보호 — 이 학생이 끝낸 가장 뒤 Day 앞으로는 돌아가지 않는다 */
-  try { var _c5 = dpSeriesOf(list[0] && list[0].name); if (_c5) list = dpApplyFloor(ban, name, _c5.prefix, list.map(function (x) { var o = {}; for (var kk in x) o[kk] = x[kk]; if (!o.day) { var _d = dpSeriesOf(x.name); o.day = _d ? _d.day : 0; } return o; })); } catch (e) {}
-  var items = [];
-  for (i = 0; i < list.length; i++) {
-    var complete = false;
-    try { complete = isSetCompleteByName(ban, name, list[i].name); } catch(e){}
-    items.push({ name: list[i].name, day: list[i].day, count: list[i].count, complete: complete, today: (dayDoneAt(ban, name, list[i].name) === t) });
-  }
-  try { items = dpSkipPast(ban, name, items); } catch (e) {}   /* v162: 진도 보호 */
-  var start = 0, found = false;
-  /* v147: 오늘 이미 2 Day 이상 끝냈으면(그 뒤 더 해도) 오늘 목표는 완료로 본다 */
-  var todays = [];
-  for (i = 0; i < items.length; i++) { if (items[i].complete && items[i].today) todays.push(items[i]); }
-  if (todays.length >= 2) {
-    var tb = [todays[0], todays[1]], tcnt = 0;
-    for (i = 0; i < tb.length; i++) tcnt += Number(tb[i].count) || 0;
-    return {
-      done: true, days: tb, block: tb, doneDays: 2, needDays: 2, count: tcnt, remainCount: 0,
-      label: tb.map(function(x){ return dayShort(x); }).join(' + '),
-      todaySet: tb[0], openSet: tb[0], nextSet: tb[1]
-    };
-  }
-  for (i = 0; i < items.length; i++) {
-    if (items[i].complete && !items[i].today) continue;   /* 지난 날 이미 끝낸 Day는 오늘 분량에서 뺀다 */
-    start = i; found = true; break;
-  }
-  if (!found) start = Math.max(0, items.length - 2);      /* 책을 다 끝낸 반은 마지막 2 Day */
-  var block = [items[start]];
-  if (items[start + 1]) block.push(items[start + 1]);
+  var block = ch5CumBlock(ban, name, t);
+  if (!block || !block.length) return null;
   var doneDays = 0, count = 0, remainCount = 0, firstOpen = null;
   for (i = 0; i < block.length; i++) {
-    count += Number(block[i].count) || 0;
-    if (block[i].complete) doneDays++;
-    else { remainCount += Number(block[i].count) || 0; if (!firstOpen) firstOpen = block[i]; }
+    var it = block[i];
+    if (it.review) {
+      var rv = false; try { rv = ch5CumTestedOn(ban, name, it.name, t); } catch (e2) {}
+      it.complete = rv; it.today = rv;
+    } else {
+      var c = false; try { c = isSetCompleteByName(ban, name, it.name); } catch (e3) {}
+      it.complete = c; it.today = (dayDoneAt(ban, name, it.name) === t);
+    }
+    count += Number(it.count) || 0;
+    if (it.complete) doneDays++;
+    else { remainCount += Number(it.count) || 0; if (!firstOpen) firstOpen = it; }
   }
   if (!firstOpen) firstOpen = block[block.length - 1];
-  var labels = block.map(function(x){ return dayShort(x); });
   var doneNow = doneDays >= block.length;
-  /* v147: 오늘 스트릭에 이미 '오늘 학습 완료'가 찍혔으면(예: 다른 폰에서 2 Day를 끝냄) 완료로 맞춘다 */
+  /* 오늘 스트릭에 이미 '오늘 학습 완료'가 찍혔으면(예: 다른 폰에서 끝냄) 완료로 맞춘다 */
   if (!doneNow) {
     try { var dt = (getStreakDB(ban, name).days || {})[t] || {}; if (dt.done) { doneNow = true; doneDays = block.length; remainCount = 0; } } catch(e){}
   }
   return {
-    done: doneNow, days: block, block: block,
+    ch5: true, cum: true, done: doneNow, days: block, block: block,
     doneDays: doneDays, needDays: block.length, count: count, remainCount: remainCount,
-    label: labels.join(' + '), todaySet: firstOpen, openSet: firstOpen, nextSet: block[block.length - 1]
+    label: block.map(function(x){ return dayShort(x); }).join(' + '),
+    todaySet: firstOpen, openSet: firstOpen, nextSet: block[block.length - 1]
   };
+}
+/* v253: 초5 능률VOCA 초등필수 누적 복습 세트를 열었을 때 단어장 화면 위 안내 한 줄 */
+function ch5ReviewHintHtml(){
+  try {
+    var c = S.cred || {};
+    if (String(c.ban || '') !== '초5') return '';
+    var nm = (W.set && W.set.name) || '';
+    if (String(nm).indexOf(CH5_DAY_PREFIX) !== 0 || ch5IsReviewSetName(nm)) return '';
+    var ref = (RP_DAY_OVERRIDE && RP_DAY_OVERRIDE.set === nm && RP_DAY_OVERRIDE.date) ? RP_DAY_OVERRIDE.date : tdKey();
+    var blk = ch5CumBlock(c.ban, c.name, ref) || [], hit = null;
+    for (var i = 0; i < blk.length; i++) { if (blk[i].name === nm && blk[i].review) { hit = blk[i]; break; } }
+    if (!hit) return '';
+    var ok = false; try { ok = ch5CumTestedOn(c.ban, c.name, nm, ref); } catch (e) {}
+    if (ok) return '<div style="margin:8px 0 10px;padding:10px 12px;background:#ecfdf5;border:1.5px solid #10b981;border-radius:12px;font-size:13px;font-weight:800;color:#065f46">✅ ' + esc(dayShort(hit)) + ' 누적 복습 통과! (테스트 ' + wordPassMin() + '점 이상)</div>';
+    return '<div style="margin:8px 0 10px;padding:10px 12px;background:#fff7ed;border:1.5px solid #f59e0b;border-radius:12px;font-size:13px;font-weight:800;color:#b45309;line-height:1.5">🔁 오늘의 누적 복습 세트예요 — 카드부터 다시 보고 <b>테스트 ' + wordPassMin() + '점 이상</b> 받으면 오늘 복습 완료!</div>';
+  } catch (e) { return ''; }
 }
 /* 같은 교재의 Day 세트만 골라 Day 순서로 */
 function daySeriesOf(sets, setName){
@@ -8413,7 +8562,9 @@ function refreshHome(){ return login(S.cred); }
 
 /* ============ 단어 세트 ============ */
 var W = { set:null, words:[], acc:[], accMap:{}, testPool:[] };
-function openWordSet(s){
+function openWordSet(s, dayOv){
+  /* v253: 세트를 열 때마다 '그 날짜로 기록'(RP_DAY_OVERRIDE)을 새로 정합니다 — 날짜 없이 열면 오늘로 기록 */
+  RP_DAY_OVERRIDE = (dayOv && dayOv.set && dayOv.date) ? { set: String(dayOv.set), date: String(dayOv.date) } : null;
   W.acc=[]; W.accMap={}; W.testPool=[];   /* v213: 세트를 새로 열면 누적 테스트 기록도 비운다 */
   call('getWordSet',S.cred,s.name).then(function(words){ W.set=s; W.words=words; showWordMenu(); }).catch(function(e){ alert(errMsg(e)); });
 }
@@ -8465,7 +8616,7 @@ function showWordMenu(){
     : (noExWords ? '<div class="small" style="margin:0 0 10px;color:#0d9488">ℹ️ 예문이 없는 단어 ' + noExWords + '개는 ⑥ 예문 빈칸에서 빠집니다.</div>' : '');
 
   app.innerHTML = topBar(W.set.name) +
-    statusBanner + clozeNote +
+    statusBanner + ch5ReviewHintHtml() + clozeNote +
     '<div style="display:flex;gap:8px;margin:0 0 12px">' +
       '<button type="button" class="btn" id="btn_print_set" style="flex:1;margin:0;padding:10px;font-size:13.5px;font-weight:700;background:#f0fdfa;border:1.5px solid #14b8a6;color:#0d9488;border-radius:12px">🖨️ 이 세트로 시험지 인쇄</button>' +
     '</div>' +
@@ -10442,8 +10593,8 @@ function hpOpenVideo(key, day){
 }
 function hpOpenWord(name, rpDate){
   try {
-    RP_DAY_OVERRIDE = rpDate ? { set: String(name || ''), date: String(rpDate) } : null;
-    openWordSet({ name: name, type: '단어' });
+    /* v253: 날짜(rpDate)를 함께 열면 그 날짜의 밀린 복습·반복 세트로 기록한다 — 다른 세트를 열면 아래 openWordSet 이 날짜 지정을 비운다 */
+    openWordSet({ name: name, type: '단어' }, rpDate ? { set: String(name || ''), date: String(rpDate) } : null);
   } catch (e) {}
 }
 
@@ -13678,7 +13829,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v252';   /* v252: 겹치는 서버 요청 정리 — 앱을 열 때 학생 기록은 한 번만 읽기, 보내는 중인 기록은 다시 보내지 않기, 저장 응답 9초→25초 기다리기 · Pretendard 글씨체를 작은 판으로(빠진 글자는 assets/fonts/pretendard-gap.css로 보충, 모양 그대로) · v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
+var TOPEDU_APP_VERSION = 'v253';   /* v253: 🔁 초5 전용 — 능률VOCA 초등필수 '전날 2일 통째 누적 반복' (첫 시작 Day 01+02 → 🔁 Day 01 복습 + 🔁 Day 02 복습 + 📒 Day 03 → 🔁 Day 02 복습 + 🔁 Day 03 복습 + 📒 Day 04 … 마지막 정규 Day N이면 N-1·N 복습 + 새 Day) · 복습은 그날 테스트 80점 이상이면 완료 · v247 밀린 부엉이 카드도 같은 묶음(🔁 복습 표시) · '(복습)' 세트는 정규 Day가 아니라 이 흐름에서 뺌 · 다른 반·기존 기능 그대로 · v252: 겹치는 서버 요청 정리 — 앱을 열 때 학생 기록은 한 번만 읽기, 보내는 중인 기록은 다시 보내지 않기, 저장 응답 9초→25초 기다리기 · Pretendard 글씨체를 작은 판으로(빠진 글자는 assets/fonts/pretendard-gap.css로 보충, 모양 그대로) · v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
@@ -15435,14 +15586,26 @@ function v220TodoElem5(me, today) {
   /* v223: 3개 할 일 순서 = ① 초6 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈 */
   var _planRow = '', _g6Row = '', _vqRow = '';
   if (plan && plan.days && plan.days.length) {
-    var dn = plan.days.map(dayShort).join(' + ');
-    _planRow += _shRow(plan.done ? '✅' : '📒',
-      '<b>능률VOCA 초등필수 ' + esc(dn) + ' (2 Day)</b><span>'
-        + (plan.done ? '오늘 몫 끝! 🎉' : ('남은 ' + plan.remainCount + '단어 — 카드 → 뜻고르기 → 짝맞추기 → 테스트'))
-        + '</span>',
-      plan.done ? '🔁 복습하기' : '🚀 시작하기', 'v220DailyQuest()', '', 0);
+    /* v253: 초5 능률VOCA 초등필수 — 전날 2일 통째 누적 반복 (🔁 복습 2 + 📒 새 Day 1, 첫 시작은 Day 01+Day 02) */
+    var _revN = 0, _newN = 0;
+    plan.days.forEach(function (d) { if (d.review) _revN++; else _newN++; });
+    _planRow += '<div class="sh-planline" style="margin:2px 0 0">능률VOCA 초등필수 — <b>'
+      + (plan.done ? '오늘 몫 끝! 🎉'
+        : (plan.doneDays + ' / ' + plan.needDays + ' 완료 · ' + (_revN ? ('🔁 복습 ' + _revN + ' + ') : '') + '📒 새 Day ' + _newN))
+      + '</b></div>';
+    plan.days.forEach(function (d) {
+      var isRev = !!d.review;
+      var sub = d.complete
+        ? (isRev ? '오늘 누적 복습 통과! 🎉' : '오늘 Day 끝! 🎉')
+        : (isRev ? ((Number(d.count) || 0) + '단어 · 다시 외우고 테스트 ' + wordPassMin() + '점 이상이면 완료')
+                 : ('남은 ' + (Number(d.count) || 0) + '단어 — 카드 → 뜻고르기 → 짝맞추기 → 테스트'));
+      _planRow += _shRow(d.complete ? '✅' : (isRev ? '🔁' : '📒'),
+        '<b>' + (isRev ? '🔁 ' : '📒 ') + '능률VOCA 초등필수 ' + esc(dayShort(d)) + (isRev ? '' : ' (새 Day)') + '</b><span>' + sub + '</span>',
+        d.complete ? '🔁 다시' : (isRev ? '복습 →' : '시작 →'),
+        "hpOpenWord('" + v220Jsq(d.name) + "')", '', 0);
+    });
   } else {
-    _planRow += _shRow('📒', '<b>능률VOCA 초등필수 2 Day</b><span>오늘의 학습 세트를 찾는 중…</span>', '🚀 시작하기', 'v220DailyQuest()', '', 0);
+    _planRow += _shRow('📒', '<b>능률VOCA 초등필수</b><span>오늘의 학습 세트를 찾는 중…</span>', '🚀 시작하기', 'v220DailyQuest()', '', 0);
   }
   /* v223: 불규칙 3단변화는 '단어 · 본문 책 목록'에서만 — 오늘의 할 일 3번째 칸은 영상 & 독후퀴즈 */
   var g6 = v220G6Today('초5', name);
@@ -15456,7 +15619,7 @@ function v220TodoElem5(me, today) {
   _vqRow = vqHomeRow('초5', name);
   h += _g6Row + _planRow + _vqRow;
   h += _shRow('🎒', '<b>에듀키즈 · 초등 전용 앱</b><span>캐츠 스튜디오 · Hand in Hand 영상 · 15분 보상 플래너</span>', '열기 →', "location.href='edukids.html'", '', 0);
-  h += '<div class="sh-note2">매일 30~40분 · 학원 영어 수업 없이 집에서만 하는 숙제예요.</div></div>';
+  h += '<div class="sh-note2">매일 30~40분 · 학원 영어 수업 없이 집에서만 하는 숙제예요.<br>능률VOCA 초등필수는 🔁 전날 2일 복습 + 📒 새 Day 1개로 매일 누적 반복해요.</div></div>';
   return h;
 }
 /* 풍덕초6(서호준 · 수·금) — 집에 있는 날: 다음 수·금 자기주도 시험 볼 단어 + 불규칙 3단변화 미리 외우기 */
@@ -15634,20 +15797,25 @@ function vqDoneOn(ban, name, day) {
 function v247ItemsElem5(ban, name, ds) {
   var out = [];
   try {
-    var cl = [];
-    ch5DaySets().forEach(function (x) { if (String(x.name).indexOf('(복습)') >= 0) return; cl.push(x); });
-    var ci = v247SeqOn(cl, ban, name, ds);
-    if (cl.length && ci) {
-      var cidx = cl.indexOf(ci), block = [cl[cidx]];
-      if (cl[cidx + 1]) block.push(cl[cidx + 1]);
-      var st = v247DayStat(block, ban, name);
-      var lbl = block.map(function (x) { return 'Day ' + v247Pad2(x.day); }).join(' + ');
-      var okp = st.done >= st.all;
-      if (!okp) out.push({ id: 'ch5', ic: '📒', title: '능률VOCA 초등필수 ' + lbl + ' (' + st.all + ' Day)',
-        sub: '그날 몫 · ' + st.done + '/' + st.all + ' Day — 남은 단어 다시 외우기',
-        done: false, btn: '단어장 →', js: st.first ? ("hpOpenWord('" + v220Jsq(st.first.name) + "')") : '' });
+    /* v253: 그 날짜(ds) 시작 전에 끝낸 정규 Day 기준 — 전날 2일 복습 + 새 Day (능률VOCA 초등필수 누적 반복) */
+    var blk = ch5CumBlock(ban, name, ds) || [];
+    for (var bi = 0; bi < blk.length; bi++) {
+      var bd = blk[bi];
+      if (bd.review) {
+        var rdone = false; try { rdone = ch5CumTestedSince(ban, name, bd.name, ds); } catch (e0) {}
+        if (rdone) continue;
+        out.push({ id: 'ch5r' + bd.day, ic: '🔁', title: '🔁 능률VOCA 초등필수 ' + esc(dayShort(bd)),
+          sub: '그날 누적 복습 · 테스트 ' + wordPassMin() + '점 이상 받으면 완료',
+          done: false, btn: '복습 →', js: "hpOpenWord('" + v220Jsq(bd.name) + "','" + ds + "')" });
+      } else {
+        var ndone = false; try { ndone = isSetCompleteByName(ban, name, bd.name); } catch (e1) {}
+        if (ndone) continue;
+        out.push({ id: 'ch5', ic: '📒', title: '능률VOCA 초등필수 ' + esc(dayShort(bd)) + ' (새 Day)',
+          sub: '그날 새 Day · 남은 단어 다시 외우기',
+          done: false, btn: '단어장 →', js: "hpOpenWord('" + v220Jsq(bd.name) + "')" });
+      }
     }
-  } catch (e1) {}
+  } catch (e2) {}
   try {
     var prefix = h233SchoolPrefix(ban, name), list = [];
     for (var n = 1; n <= 12; n++) { var nm = prefix + n + '과'; if (ALL_WORD_SETS[nm]) list.push({ name: nm, lbl: n + '과' }); }
