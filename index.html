@@ -4217,9 +4217,7 @@ function localCall(fn, args) {
     }
     var score = Math.round((correct / (list.length || 1)) * 100);
     if (saveStudentProgressDB(cred.ban, cred.name, setName, '문제', score) === false) throw new Error('이 기기에 기록을 저장하지 못했어요. 저장공간을 확인해 주세요.');
-    try {
-      sendDirectorPushNotification('[문제풀이 완료] ' + (cred.name || '학생') + ' (' + (cred.ban || '') + ')', '[' + setName + '] ' + score + '점 완료! (' + correct + '/' + list.length + ')', 'study');
-    } catch(e){}
+    /* v251: 문제 세트를 끝낼 때마다 원장님 폰에 울리던 [문제풀이 완료] 푸시 제거 — 완전할 일(오늘의 할 일·자기주도) 완료 때만 알린다(내부 저장은 그대로) */
     return {
       score: score,
       total: list.length,
@@ -8483,7 +8481,7 @@ function finish(mode,label,correct,total,wrong,extra){
       try {
         var _stName = (S.cred && S.cred.name) || '';
         var _stBan = (S.cred && S.cred.ban) || '';
-        sendDirectorPushNotification('[학습완료] ' + _stName + (_stBan ? ' (' + _stBan + ')' : ''), '[' + W.set.name + '] ' + mode + ' ' + (r.score === 100 ? '100점 올클리어! 🏆' : r.score + '점 완료!'), 'study');
+        /* v251: 카드·짝맞추기·테스트를 하나 끝낼 때마다 울리던 [학습완료] 푸시 제거 — 완전할 일(오늘의 할 일·자기주도) 완료 때만 알린다(칭찬 쪽지는 그대로) */
         triggerAiPraiseReply(_stName, _stBan, mode + ' ' + r.score + '점 완료');
       } catch(e){}
     }
@@ -13649,7 +13647,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v250';   /* v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
+var TOPEDU_APP_VERSION = 'v251';   /* v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
@@ -14364,6 +14362,15 @@ function onDailyGoalComplete(ban,name,streak,setName){
   try { syncSwState(ban,name); } catch(e){}
   /* v153: 12월 성실왕 집계용 '일일완료' 행 — 저장 응답 확인 + 실패 시 자동 재전송 */
   try { dbSaveReliable(ban, name, '오늘의 학습', '일일완료', 100); } catch(e){}
+  /* v251: 오늘의 할 일을 모두 끝냈을 때만 원장님 폰 푸시 — 하루 1회(같은 날 같은 학생 중복 방지) */
+  try {
+    var _dpDay = tdKey();
+    var _dpKey = 'topedu_dirpush_daily_' + ban + '_' + name + '_' + _dpDay;
+    if (!localStorage.getItem(_dpKey)) {
+      localStorage.setItem(_dpKey, String(Date.now()));
+      sendDirectorPushNotification('✅ [오늘의 할 일 완료] ' + name + ' (' + ban + ')', _dpDay + ' 오늘의 할 일 모두 완료! 🎉', 'study');
+    }
+  } catch (e) {}
 }
 
 
@@ -20741,6 +20748,15 @@ function ssFinish() {
   try { playFanfareSound(); } catch (e) {}
   /* v153: 자기주도 완주도 시트에 확실히 남긴다(응답 확인·재전송) — 성실왕 집계 */
   try { dbSaveReliable(SS.ban, SS.name, '자기주도 1시간', '자기주도완주', 100); } catch (e) {}
+  /* v251: 자기주도 완주를 끝냈을 때만 원장님 폰 푸시 — 하루 1회(같은 날 같은 학생 중복 방지) */
+  try {
+    var _ssDay = tdKey();
+    var _ssKey = 'topedu_dirpush_ss_' + SS.ban + '_' + SS.name + '_' + _ssDay;
+    if (!localStorage.getItem(_ssKey)) {
+      localStorage.setItem(_ssKey, String(Date.now()));
+      sendDirectorPushNotification('🎉 [자기주도 완료] ' + SS.name + ' (' + SS.ban + ')', _ssDay + ' 자기주도 완료! 👏', 'study');
+    }
+  } catch (e) {}
   /* v226: 5개 반 — 자기주도 완주는 오늘 목표 완료이므로 스트릭(연속일)에도 오늘 완료로 */
   try { v220MarkSsGoal(SS.ban, SS.name); } catch (e) {}
   /* v169: 2단계(문장배열)·3단계(문법·독해OX) 결과도 시트에 남긴다 — 날짜별·알림톡에 단어만 보이던 문제 수리
@@ -20755,11 +20771,7 @@ function ssFinish() {
     if ((SS.s3.qs || []).length) dbSaveReliable(SS.ban, SS.name, '자기주도 3단계(문법·독해OX)', '문법·독해OX', v169s3);
   } catch (e) {}
   ssSaveSnap(); ssStatusPub(true);
-  try {
-    ssNtfy('✅ [자기주도 완주] ' + SS.name + ' (' + SS.ban + ')',
-      ssDurKo(el) + ' 만에 완료 · 이탈 ' + SS.leaveCnt + '회 · 밖에서 ' + ssDurKo(awayNow) + ' 머무름 · ' + (SS.s0 ? '듣기 ' + SS.s0.pct + '점 / ' : '') + '단어 ' + ssPct(SS.stats.s1ok, SS.stats.s1tot)
-      + '%' + ((SS.s2.qs || []).length ? (' / 문장 ' + ssPct(SS.s2.ok, SS.s2.qs.length) + '%') : '') + ((SS.s3.qs || []).length ? (' / 독해 ' + ssPct(SS.stats.s3ok, SS.stats.s3tot) + '%') : ''), 'study');
-  } catch (e) {}
+  /* v251: 자기주도 완주 알림은 위의 하루 1회 [자기주도 완료] 푸시 하나로 통일(같은 완주에 두 번 울리지 않게 기존 ssNtfy 완주 알림 제거) */
   ssRender();
 }
 function ssViewDone() {
