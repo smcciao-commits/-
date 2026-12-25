@@ -12,7 +12,8 @@ window.addEventListener('unhandledrejection', function(e){ try { window.__topedu
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-subset.min.css">
+<link rel="stylesheet" href="assets/fonts/pretendard-gap.css?v=252">
 <style>
 @font-face {
   font-family: 'Maplestory';
@@ -2943,8 +2944,12 @@ function saveRejectFlush(force) {
     if (!e || !e.ban || !e.name) return;
     if (!force && (Number(e.next) || 0) > now) return;
     if (!dbCredPw(e.ban, e.name)) return;      /* 그 학생 로그인 정보가 이 폰에 없으면 그대로 둔다 */
+    var bk = 'r|' + saveRejectKey(e);
+    if (saveBusy(bk)) return;                  /* v252: 이미 보내는 중 */
+    var bt = saveBusySet(bk);
     did = true;
     dbSaveTry({ ban: e.ban, name: e.name, s: e.s, m: e.m, sc: e.sc, on: e.on, n: Number(e.tries) || 1 }, function (ok) {
+      saveBusyEnd(bk, bt);
       if (ok) { saveRejectDrop(e.ban, e.name, e.s, e.m); try { renderSaveWarn(); } catch (x) {} return; }
       var cur = saveRejectAll();
       for (var i = 0; i < cur.length; i++) {
@@ -3008,13 +3013,21 @@ function dbDayKey(v) {
   var m = t.replace(/[.\/]/g, '-').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   return m ? (m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2)) : '';
 }
+/* v252: ① 보내는 중 표시 — 화면에 돌아오면 focus·visibilitychange·pageshow 가 함께 울려 같은 기록이 두 번씩 나갔다.
+            응답이 올 때까지 같은 기록은 다시 보내지 않는다(30초가 지나면 끊긴 것으로 보고 다시 보낼 수 있다).
+         ② 저장 응답을 9초 → 25초 기다린다 — 서버는 앞선 저장을 최대 20초 기다리므로, 먼저 포기하고 또 보내지 않게. */
+var SAVE_WAIT_MS = 25000, SAVE_BUSY = {};
+function saveBusy(k) { var t = SAVE_BUSY[k], p = Date.now() - t; return !!t && p >= 0 && p < SAVE_WAIT_MS + 5000; }
+function saveBusySet(k) { return (SAVE_BUSY[k] = Date.now()); }
+function saveBusyEnd(k, t) { if (SAVE_BUSY[k] === t) delete SAVE_BUSY[k]; }
+function saveQueueHas(id) { return saveQueueAll().some(function (x) { return x && x.id === id; }); }
 function dbSaveTry(entry, cb) {
   var pw = '';
   try { pw = dbCredPw(entry.ban, entry.name); } catch (e) {}
   if (!pw || !TOPEDU_DB_URL) { try { cb(false, false); } catch (e) {} return; }
   var body = JSON.stringify({ action: 'save', ban: entry.ban, name: entry.name, pw: pw, setName: dbDatedSetName(entry.s, entry.m, entry.on || dbDay()), mode: entry.m, score: entry.sc, d: ((entry.on && entry.on !== dbDay()) ? entry.on : undefined) });
   var ctl = ('AbortController' in window) ? new AbortController() : null;
-  var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, 9000);
+  var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, SAVE_WAIT_MS);
   try {
     fetch(TOPEDU_DB_URL, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body,
@@ -3055,7 +3068,19 @@ function dbSaveReliable(ban, name, setName, mode, score, cb) {
   function done(ok) { try { if (cb) cb(!!ok); } catch (e) {} }
   if (!ban || !name || !setName || !mode || !TOPEDU_DB_URL) { done(false); return null; }
   if (saveDedupHit(ban, name, setName, mode)) { done(true); return null; }
+  /* v252: 응답이 9초 넘게 늦으면 기다리는 동안에도 대기열에 적어 둔다 — 그 사이 앱을 닫아도 기록이 남게(예전과 같은 시점) */
+  var bk = 'q|' + entry.id, bt = saveBusySet(bk), parked = false;
+  var pt = setTimeout(function () {
+    entry.n = 1; entry.next = Date.now() + 2000;
+    saveQueuePush(entry); parked = saveQueueHas(entry.id);
+  }, 9000);
   dbSaveTry(entry, function (ok, bad) {
+    try { clearTimeout(pt); } catch (e) {}
+    saveBusyEnd(bk, bt);
+    if (parked) {
+      if (!ok && !saveQueueHas(entry.id)) { done(true); return; }   /* 그 사이 다시 보낸 것이 성공했다 */
+      if (ok || bad) saveQueueDrop(entry.id);
+    }
     if (ok) { done(true); return; }
     if (bad) { saveRejectPush(entry); done(false); return; }   /* v186: 거절된 기록도 버리지 않는다 */
     entry.n = 1; entry.next = Date.now() + 2000;
@@ -3072,8 +3097,12 @@ function saveQueueFlush() {
     if (!e || !e.ban || !e.name) return;
     if ((Number(e.next) || 0) > now) return;
     if (!dbCredPw(e.ban, e.name)) return;      /* 그 학생 로그인 정보가 이 폰에 없으면 그대로 둔다 */
+    var bk = 'q|' + e.id;
+    if (saveBusy(bk)) return;                  /* v252: 이미 보내는 중 */
+    var bt = saveBusySet(bk);
     did = true;
     dbSaveTry(e, function (ok, bad) {
+      saveBusyEnd(bk, bt);
       var cur = saveQueueAll();
       if (ok || bad) {
         saveQueueSet(cur.filter(function (x) { return !x || x.id !== e.id; }));
@@ -4830,9 +4859,11 @@ function login(c){
     try { ssV219Unlock(me.ban, me.name); } catch (e) {}
     S.home = buildStudentHome(S.cred);
     store('cred', S.cred); store('topedu_student', S.cred); store('last_user', S.cred);
+    var _rk = me.ban + '|' + me.name, _rt = TOPEDU_DB_RESTORE_AT[_rk];
     showHome();
     try { btMaybeResume(); } catch(e){}
-    try { dbRestoreStudent(me.ban, me.name, true); } catch(e){}
+    /* v252: 방금 showHome 이 같은 기록을 읽기 시작했으면 또 읽지 않는다 */
+    try { if (TOPEDU_DB_RESTORE_AT[_rk] === _rt) dbRestoreStudent(me.ban, me.name, true); } catch(e){}
   }).catch(function(e){
     TOPEDU_AUTH_BUSY = 0;
     /* v103: 인터넷이 없으면 로그인을 막되, 이미 로그인해 둔 폰의 정보는 지우지 않는다 */
@@ -13647,7 +13678,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v251';   /* v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
+var TOPEDU_APP_VERSION = 'v252';   /* v252: 겹치는 서버 요청 정리 — 앱을 열 때 학생 기록은 한 번만 읽기, 보내는 중인 기록은 다시 보내지 않기, 저장 응답 9초→25초 기다리기 · Pretendard 글씨체를 작은 판으로(빠진 글자는 assets/fonts/pretendard-gap.css로 보충, 모양 그대로) · v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
