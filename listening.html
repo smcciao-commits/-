@@ -490,13 +490,14 @@ function renderResult(fresh){
   var e = CUR;
   if(fresh){
     var save=bestMap(), prev=save[e.id];
-    save[e.id]={best:Math.max(s.pct,prev?prev.best:0),at:Date.now(),tries:(prev?prev.tries:0)+1,last:s.pct};
+    /* v249: 처음 푼 날짜(at)는 다시 풀어도 그대로 두고, 마지막으로 푼 때는 lastAt 에 따로 남긴다 */
+    save[e.id]={best:Math.max(s.pct,prev?prev.best:0),at:(prev&&prev.at)||Date.now(),lastAt:Date.now(),tries:(prev?prev.tries:0)+1,last:s.pct};
     if(!lsSet(bestKey(),save)) toast('점수는 채점했지만 이 기기에 저장하지 못했어요. 저장공간을 확인해 주세요.');
   }
   var wrongN = e.questions.length - s.right, pass = wrongN <= PASS_WRONG;
   if(fresh && (!HWM || pass)) saveToSheet(s.pct, s.right);   /* v181: 숙제는 통과한 기록만 시트에 */
   if(fresh && SSM && pass){ try{ parent.postMessage({ type:'ss-listen', id:e.id, pct:s.pct, right:s.right, pass:true }, location.origin); }catch(x){} }
-  if(fresh && HWM && pass && ME.ban !== '선생님'){ var hw = lsGet('topedu_ls_hw_v1', {}); hw[e.id+'|'+ME.name] = { pct:s.pct, right:s.right, at:Date.now() }; lsSet('topedu_ls_hw_v1', hw); }
+  if(fresh && HWM && pass && ME.ban !== '선생님'){ var hw = lsGet('topedu_ls_hw_v1', {}); var hwPrev = hw[e.id+'|'+ME.name]; hw[e.id+'|'+ME.name] = { pct:s.pct, right:s.right, at:(hwPrev&&hwPrev.at)||Date.now(), lastAt:Date.now() }; lsSet('topedu_ls_hw_v1', hw); }
   if(GATE && !pass){ renderFail(s, wrongN); return; }
 
   var h = '';
@@ -615,6 +616,19 @@ function sheetSetNameFree(){
 function saveRespOk(t){
   try{ var j = JSON.parse(t); return !!(j && (j.ok === true || j.result === 'ok' || j.success === true)); }catch(e){ return false; }
 }
+/* ================= v249: 듣기 기록 날짜 지키기 =================
+   시트(진도DB)는 반·이름·세트·모드가 같으면 새 줄을 만들지 않고 날짜만 새로 덮어쓰고,
+   나중에 다시 보낸 기록에는 '보낸 날'이 찍힌다. 다른 완료 기록(v203)은 세트 이름 끝의 (YYYY-MM-DD)로
+   원래 날짜를 지키는데 듣기만 빠져 있어, 같은 회차를 다시 풀거나 늦게 전송되면 날짜가 오늘로 바뀌었다.
+   → 듣기도 세트 이름 끝에 '푼 날짜'를 붙인다(이미 붙어 있으면 그대로). 앱은 v216 dbRowsFixDay 로 그 날짜를 읽는다. */
+function lsDatedName(setName, day){
+  var s = String(setName == null ? '' : setName);
+  if(!s || /\(\d{4}-\d{2}-\d{2}\)\s*$/.test(s)) return s;
+  return s + ' (' + (/^\d{4}-\d{2}-\d{2}$/.test(String(day||'')) ? day : lsDay()) + ')';
+}
+function lsDayOf(ms){ var d=new Date(Number(ms)); return isNaN(d.getTime()) ? '' : d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+/* 대기열 기록의 '푼 날짜' — on 이 없는 옛 기록은 담아 둔 시각(at)으로 찾는다 */
+function queueDayOf(it){ return (it && it.on) || (it && Number(it.at) ? lsDayOf(it.at) : ''); }
 function saveToSheet(pct, right){
   if(!CUR) return;
   if(ME.ban === '선생님') return;          /* 원장님 미리보기는 기록하지 않음 */
@@ -622,23 +636,24 @@ function saveToSheet(pct, right){
   if(!ME.ban || !ME.name){ return; }
   var pw = getPw();
   if(!pw || !DB_URL){ try{ toast('⚠️ 다시 로그인해야 시트에 저장돼요 — 선생님께 알려 주세요'); }catch(e){} return; }
+  var on = lsDay();   /* v249: 푼 날짜는 채점한 순간에 정한다(전송이 자정을 넘겨 실패해도 그대로) */
   var body = JSON.stringify({ action:'save', ban:ME.ban, name:ME.name, pw:pw,
-    setName: GATE ? sheetSetName(right) : sheetSetNameFree(), mode: GATE ? '듣기평가' : '듣기', score: pct });
+    setName: lsDatedName(GATE ? sheetSetName(right) : sheetSetNameFree(), on), mode: GATE ? '듣기평가' : '듣기', score: pct });
   try{
     fetch(DB_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: body })
       .then(function(r){ return r.text(); })
       .then(function(t){
         /* v183: 서버가 실패(ok:false)·응답이 JSON이 아니면 대기열에 넣어 다시 보낸다 */
-        if(!saveRespOk(t)){ console.warn('진도DB 저장 응답', t); queueSave(body); }
+        if(!saveRespOk(t)){ console.warn('진도DB 저장 응답', t); queueSave(body, on); }
       })
-      .catch(function(){ queueSave(body); });
-  }catch(e){ queueSave(body); }
+      .catch(function(){ queueSave(body, on); });
+  }catch(e){ queueSave(body, on); }
 }
 var LSQ_BUSY=false, LSQ_AGAIN=false, LSQ_SEQ=0;
 function queueId(it){return it.id || JSON.stringify([it.body,it.on||'',it.at||0]);}
-function queueSave(body){
+function queueSave(body,day){
   if(!body)return;
-  var q=lsGet('topedu_listening_queue',[]),on=lsDay();
+  var q=lsGet('topedu_listening_queue',[]),on=day||lsDay();
   if(q.some(function(it){return it && it.body===body && it.on===on;}))return;
   q.push({id:'lsq_'+Date.now()+'_'+(++LSQ_SEQ)+'_'+Math.random().toString(36).slice(2),body:body,at:Date.now(),on:on});
   if(!lsSet('topedu_listening_queue',q))toast('기록을 재전송할 공간이 부족해요. 이 화면을 닫지 말고 저장공간과 인터넷을 확인해 주세요.');
@@ -655,9 +670,13 @@ function scheduleQueueFlush(){
 function queueBodyOf(it){
   /* v186: 자정을 넘겨 재전송되면 원래 완료 날짜를 함께 보낸다 */
   try{
-    if(!it || !it.body || !it.on || it.on === lsDay()) return it && it.body;
+    var day = queueDayOf(it);
+    if(!it || !it.body || !day) return it && it.body;
     var o = JSON.parse(it.body);
-    if(o && typeof o === 'object' && !o.d) o.d = it.on;
+    if(!o || typeof o !== 'object') return it.body;
+    /* v249: 예전 버전이 담아 둔 기록도 세트 이름 끝에 푼 날짜를 붙여 보낸다 */
+    if(o.setName && (o.mode === '듣기평가' || o.mode === '듣기')) o.setName = lsDatedName(o.setName, day);
+    if(day !== lsDay() && !o.d) o.d = day;
     return JSON.stringify(o);
   }catch(e){ return it && it.body; }
 }
