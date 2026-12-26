@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f2e7">
+<title>초5·6 수학 탐험대</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="초5·6 수학 탐험대">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{
+  --ground:#f7f2e7; --card:#fffdf8; --fill:#f3ecdc;
+  --ink:#3a3222; --quiet:#6e6654; --faint:#9a9280;
+  --mint:#1e7a5f; --mint-soft:#d9efe6; --on-mint:#ffffff;
+  --sky:#2f6fae; --sky-soft:#dbe9f6;
+  --peach:#c05f38; --peach-soft:#f8e0d4;
+  --gold:#a8791f; --gold-soft:#f5ecd2;
+  --red:#b3382c; --red-soft:#f7dfd9;
+  --stroke:#6b6252; --line:rgba(58,50,34,.12);
+  --r:20px; --r2:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#161410; --card:#211e17; --fill:#2a261d;
+    --ink:#f0e9da; --quiet:#b3aa96; --faint:#837b69;
+    --mint:#5cc7a6; --mint-soft:rgba(92,199,166,.15); --on-mint:#14231d;
+    --sky:#7fb3e3; --sky-soft:rgba(127,179,227,.15);
+    --peach:#eb9a76; --peach-soft:rgba(235,154,118,.15);
+    --gold:#dfba6a; --gold-soft:rgba(223,186,106,.14);
+    --red:#f0907f; --red-soft:rgba(240,144,127,.14);
+    --stroke:#8d8471; --line:rgba(240,233,218,.13);
+  }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px; line-height:1.55; word-break:keep-all; overflow-wrap:break-word;
+  min-height:100%; overflow-x:hidden;
+}
+.jua{font-family:Jua,Pretendard,system-ui,sans-serif; font-weight:400; letter-spacing:-.01em}
+.wrap{max-width:620px; margin:0 auto; padding:18px 16px calc(78px + env(safe-area-inset-bottom)); overflow-x:hidden}
+button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer}
+button:active{transform:scale(.97)}
+button{transition:transform .12s ease-out}
+
+/* header */
+.mast{padding:8px 2px 4px}
+.mast-row{display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.mast h1{margin:2px 0 0; font-size:27px; line-height:1.2; color:var(--ink); text-wrap:balance}
+.mast .sub{margin:2px 0 0; color:var(--quiet); font-size:13.5px}
+.starpill{
+  display:flex; align-items:center; gap:6px; white-space:nowrap;
+  background:var(--gold-soft); color:var(--gold); border-radius:999px; padding:7px 13px;
+  font-size:15px; font-weight:700;
+}
+.starpill .jua{font-size:17px}
+
+/* filter chips */
+.chips{display:flex; gap:8px; overflow-x:auto; padding:12px 2px 4px; scrollbar-width:none; min-width:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto; min-height:40px; padding:7px 15px; border-radius:999px;
+  background:var(--card); color:var(--quiet); font-size:14.5px; font-weight:600;
+  border:1px solid var(--line);
+}
+.chip.on{background:var(--mint); color:var(--on-mint); border-color:var(--mint)}
+
+/* unit list */
+.plist{display:flex; flex-direction:column; gap:10px; padding:12px 0 0}
+.ucard{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  background:var(--card); border-radius:var(--r); padding:14px 14px; min-height:64px;
+}
+.unum{
+  flex:0 0 auto; width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+  font-family:Jua,Pretendard,sans-serif; font-size:19px;
+}
+.unum.g5{background:var(--mint-soft); color:var(--mint)}
+.unum.g6{background:var(--sky-soft); color:var(--sky)}
+.unum.gz{background:var(--gold-soft); color:var(--gold)}
+.utit{flex:1 1 auto; min-width:0}
+.utit .t{font-size:16.5px; font-weight:700; line-height:1.3}
+.utit .m{margin-top:2px; color:var(--quiet); font-size:12.5px}
+.ustate{flex:0 0 auto; text-align:right}
+.ustate .st{font-size:13px; font-weight:700; color:var(--gold)}
+.ustate .done{display:inline-block; margin-top:3px; font-size:12px; font-weight:700; color:var(--mint)}
+.sect{margin:18px 2px 0; color:var(--quiet); font-size:13px; font-weight:700}
+
+/* lesson */
+.lback{
+  display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 6px;
+  color:var(--quiet); font-size:14.5px; font-weight:700;
+}
+.lhead{padding:2px 2px 6px}
+.lhead h2{margin:2px 0 0; font-size:24px; line-height:1.25; text-wrap:balance}
+.badges{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap}
+.badge{font-size:12px; font-weight:700; border-radius:999px; padding:3px 10px}
+.badge.mint{background:var(--mint-soft); color:var(--mint)}
+.badge.sky{background:var(--sky-soft); color:var(--sky)}
+.badge.gold{background:var(--gold-soft); color:var(--gold)}
+.card{background:var(--card); border-radius:var(--r); padding:16px 16px; margin-top:12px}
+.card h3{margin:0 0 8px; font-size:17.5px}
+.analogy{
+  background:var(--mint-soft); color:var(--ink); border-radius:var(--r2);
+  padding:11px 13px; font-size:15px; font-weight:600; line-height:1.5;
+}
+.hero{margin:12px 0 2px}
+.hero svg{width:100%; height:auto; display:block; min-height:200px}
+.hero.wide svg{min-height:230px}
+.steps{display:flex; flex-direction:column; gap:8px; margin-top:10px}
+.step{display:flex; gap:10px; align-items:flex-start}
+.step .n{
+  flex:0 0 auto; width:26px; height:26px; border-radius:50%; margin-top:1px;
+  background:var(--sky-soft); color:var(--sky); font-size:13.5px; font-weight:800;
+  display:flex; align-items:center; justify-content:center;
+}
+.step p{margin:0; font-size:15px; line-height:1.55}
+.step b{color:var(--sky)}
+.gotcha{
+  background:var(--peach-soft); border-radius:var(--r2); padding:12px 13px;
+  font-size:14.5px; line-height:1.55;
+}
+.gotcha .gt{font-weight:800; color:var(--peach); font-size:14px}
+.gotcha p{margin:3px 0 0}
+
+/* quiz */
+.qbtn{
+  width:100%; min-height:52px; border-radius:var(--r2); margin-top:8px; padding:12px 14px;
+  background:var(--fill); font-size:15.5px; font-weight:600; text-align:left; line-height:1.4;
+}
+.qbtn.sel-ok{background:var(--mint); color:var(--on-mint)}
+.qbtn.sel-no{background:var(--red); color:#fff}
+.qbtn.reveal-ok{background:var(--mint-soft); color:var(--mint); font-weight:800}
+.qbtn[disabled]{cursor:default}
+.qmeta{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px}
+.lvl{font-size:13px; font-weight:800; border-radius:999px; padding:4px 11px}
+.lvl.s{background:var(--mint-soft); color:var(--mint)}
+.lvl.m{background:var(--sky-soft); color:var(--sky)}
+.lvl.h{background:var(--peach-soft); color:var(--peach)}
+.qcount{color:var(--quiet); font-size:13px; font-weight:700}
+.qq{font-size:17px; font-weight:700; line-height:1.5; margin:4px 0 2px}
+.qsvg{margin:10px 0 2px}
+.qsvg svg{width:100%; height:auto; display:block}
+.expl{
+  margin-top:12px; background:var(--sky-soft); border-radius:var(--r2); padding:12px 13px;
+  font-size:14.5px; line-height:1.6;
+}
+.expl .et{font-weight:800; color:var(--sky); font-size:13.5px}
+.expl p{margin:3px 0 0}
+.next{
+  width:100%; min-height:50px; margin-top:12px; border-radius:14px;
+  background:var(--mint); color:var(--on-mint); font-size:16px; font-weight:800;
+}
+.result{text-align:center; padding:10px 0 4px}
+.result .big{font-family:Jua,Pretendard,sans-serif; font-size:34px; line-height:1.2}
+.result .sub2{color:var(--quiet); margin:6px 0 2px; font-size:14.5px}
+.stamp{
+  display:inline-block; margin-top:10px; border:2.5px solid var(--gold); color:var(--gold);
+  border-radius:14px; padding:7px 16px; font-family:Jua,Pretendard,sans-serif; font-size:18px;
+  transform:rotate(-4deg); background:var(--gold-soft);
+}
+.dots{display:flex; gap:6px; justify-content:center; margin-top:12px}
+.dot{width:9px; height:9px; border-radius:50%; background:var(--line)}
+.dot.ok{background:var(--mint)} .dot.no{background:var(--red)} .dot.now{background:var(--ink)}
+
+/* bottom nav */
+.bnav{
+  position:fixed; left:0; right:0; bottom:0; z-index:10;
+  background:var(--card); border-top:1px solid var(--line);
+  padding:6px 0 calc(6px + env(safe-area-inset-bottom));
+}
+.bnav .in{max-width:620px; margin:0 auto; display:flex}
+.bnav button{
+  flex:1; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:1px; color:var(--quiet); font-size:12.5px; font-weight:700; position:relative;
+}
+.bnav button.on{color:var(--mint)}
+.bnav .hubexit{flex:.85; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--quiet); font-size:12.5px; font-weight:800; text-decoration:none; position:relative}
+.bnav .ico{font-size:20px; line-height:1}
+.bnav .nb{
+  position:absolute; top:2px; right:calc(50% - 34px); min-width:19px; height:19px; border-radius:999px;
+  background:var(--red); color:#fff; font-size:11px; font-weight:800;
+  display:flex; align-items:center; justify-content:center; padding:0 5px;
+}
+.wrow{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  background:var(--card); border-radius:var(--r2); padding:12px 14px; min-height:56px; margin-top:8px;
+}
+.wrow .wt{flex:1; min-width:0; font-size:14.5px; font-weight:600; line-height:1.45}
+.wrow .wu{flex:0 0 auto; color:var(--quiet); font-size:12.5px; font-weight:700}
+.empty{
+  margin-top:16px; text-align:center; color:var(--quiet); padding:26px 12px;
+  background:var(--card); border-radius:var(--r); font-size:14.5px;
+}
+.hidden{display:none}
+
+/* svg text */
+svg text{font-family:Pretendard,system-ui,sans-serif; font-weight:600}
+svg .tt{fill:var(--ink); font-weight:800}
+svg .tq{fill:var(--quiet); font-weight:600}
+svg .tm{fill:var(--mint); font-weight:800}
+svg .ts{fill:var(--sky); font-weight:800}
+svg .tp{fill:var(--peach); font-weight:800}
+svg .tg{fill:var(--gold); font-weight:800}
+.f-mint{fill:var(--mint-soft)} .f-sky{fill:var(--sky-soft)} .f-peach{fill:var(--peach-soft)} .f-gold{fill:var(--gold-soft)} .f-none{fill:none}
+.f-none.s-main{fill:none}
+.s-main{stroke:var(--stroke); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.s-thin{stroke:var(--stroke); stroke-width:1.6; stroke-dasharray:5 5; opacity:.75}
+.s-mint{stroke:var(--mint); stroke-width:3; stroke-linecap:round}
+.s-sky{stroke:var(--sky); stroke-width:2.4}
+.s-red{stroke:var(--red); stroke-width:2.4}
+.arw{stroke:var(--quiet); stroke-width:2.2; fill:none; stroke-linecap:round}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav class="bnav" id="bnav"></nav>
+<script>
+/* ================= 데이터: 17단원 ================= */
+const UNITS=[
+{id:'u1',g:'5',cat:'도형',title:'다각형의 둘레와 넓이',
+  analogy:'둘레는 울타리를 딱 한 바퀴 감싼 길이, 넓이는 울타리 안에 깔리는 잔디밭 크기예요!',
+  steps:[
+    '1단계 — 사다리꼴의 넓이 공식은 (윗변+아랫변)×높이÷2. 윗변 7, 아랫변 12, 높이 6을 넣어요.',
+    '2단계 — 괄호부터! 7+12=19, 그다음 19×6=114.',
+    '3단계 — 마지막에 ÷2 하면 114÷2=57. 넓이는 항상 제곱단위(cm²)로 써요!'],
+  confuse:'평행사변형 넓이는 밑변×높이! 빗변(엇변)을 곱하면 안 돼요. 높이는 아래변에 수직으로 내린 거리예요.',
+  quiz:[
+   {lv:'s',q:'가로 9cm, 세로 4cm인 직사각형의 둘레는?',
+    o:['26cm','13cm','36cm','45cm'],a:0,
+    ex:'둘레는 테두리 한 바퀴! (가로+세로)×2 = (9+4)×2 = 13×2 = 26cm. 36cm는 넓이(9×4)를 골라버린 함정이에요.'},
+   {lv:'s',q:'가로 9cm, 세로 4cm인 직사각형의 넓이는?',
+    o:['36cm²','26cm²','13cm²','27cm²'],a:0,
+    ex:'넓이는 안쪽 크기! 가로×세로 = 9×4 = 36cm². 둘레(26cm)와 햇갈리지 않게 조심!'},
+   {lv:'m',q:'평행사변형의 밑변이 12cm, 높이가 5cm일 때 넓이는? (빗변의 길이는 7cm)',
+    o:['60cm²','42cm²','84cm²','17cm²'],a:0,
+    ex:'평행사변형 넓이 = 밑변×높이 = 12×5 = 60cm². 빗변 7cm를 곱한 84cm²(12×7)는 절대 안 돼요! 높이는 수직 거리 5cm를 써요.'},
+   {lv:'h',q:'윗변 7cm, 아랫변 12cm, 높이 6cm인 사다리꼴의 넓이는?',
+    o:['57cm²','114cm²','76cm²','42cm²'],a:0,
+    ex:'(윗변+아랫변)×높이÷2 = (7+12)×6÷2 = 19×6÷2 = 114÷2 = 57cm². ÷2를 깜빡하면 114cm²가 나오니 조심!'}
+  ]},
+{id:'u2',g:'5',cat:'도형',title:'합동과 대칭',
+  analogy:'선대칭은 거울(접었을 때 딱 맞음), 점대칭은 풍개(중심을 축으로 180° 돌리면 딱 맞음)예요!',
+  steps:[
+    '1단계 — 대칭점 A에서 대칭축까지 거리를 세어요. (예: 3칸)',
+    '2단계 — 반대편에 같은 거리(3칸)만큼 떨어진 점을 찍어요. 그게 대칭점 A′!',
+    '3단계 — 대칭선분은 축에 수직이고, 축과 만나는 곳이 그 선분의 가운데예요.'],
+  confuse:'접어서 맞으면 선대칭, 중심을 축으로 180° 돌려서 맞으면 점대칭! 평행사변형은 접으면 안 맞지만 180° 돌리면 맞는, 점대칭 전문 도형이에요.',
+  quiz:[
+   {lv:'s',q:'종이를 접었을 때 딱 맞아 떨어지는 대칭을 무엇이라고 할까요?',
+    o:['선대칭','점대칭','회전대칭','확대'],a:0,
+    ex:'접었을 때 서로 포개어지면 선대칭! 대칭축이 선(접는 선)이라서 선대칭이라고 불러요. 점대칭은 접는 게 아니라 180° 돌리는 거예요.'},
+   {lv:'s',q:'정사각형의 대칭축은 모두 몇 개일까요?',
+    o:['4개','2개','8개','1개'],a:0,
+    ex:'가로로 접는 축, 세로로 접는 축 2개 + 대각선 방향 축 2개 = 모두 4개예요. 마름모는 대각선 2개뿐이라 2개예요.'},
+   {lv:'m',q:'다음 중 점대칭인 도형은?',
+    o:['평행사변형','정삼각형','사다리꼴','이등변삼각형'],a:0,
+    ex:'평행사변형은 중심을 축으로 180° 돌리면 딱 자기 자리로 돌아와요(점대칭). 대신 접어서 맞는 축은 없어요. 정삼각형·사다리꼴은 선대칭만 있어요.'},
+   {lv:'h',q:'영어 대문자 중 선대칭이면서 점대칭이기도 한 것은?',
+    o:['H','A','B','F'],a:0,
+    ex:'H는 가로·세로 접는 축 2개(선대칭)가 있고, 중심으로 180° 돌려도 H 그대로예요(점대칭). A·B는 선대칭만, F는 둘 다 아니에요.'}
+  ]},
+{id:'u3',g:'5',cat:'도형',title:'직육면체와 정육면체',
+  analogy:'직육면체는 택배 상자! 평평한 면 6장이 모서리 12개로 붙어 꼭짓점 8개를 만들어요.',
+  steps:[
+    '1단계 — 한 모서리(꼭짓점)를 바닥 면으로 놓아요.',
+    '2단계 — 옆의 4개 면을 세워서 붙여요.',
+    '3단계 — 남은 1개 면(뚜껑)을 덮으면 직육면체 완성! 뚜껑과 바닥처럼 서로 만나지 않는 두 면이 마주 보는 면이에요.'],
+  confuse:'모서리 12개, 꼭짓점 8개를 손가락으로 하나씩 세어 보세요. 한 꼭짓점에는 모서리 3개와 면 3개가 만나요!',
+  quiz:[
+   {lv:'s',q:'직육면체의 꼭짓점은 모두 몇 개일까요?',
+    o:['8개','6개','12개','4개'],a:0,
+    ex:'직육면체는 꼭짓점 8개, 모서리 12개, 면 6개! 박스 꼭짓점을 하나씩 짚어 세어 보면 8개예요.'},
+   {lv:'s',q:'직육면체의 모서리는 모두 몇 개일까요?',
+    o:['12개','8개','6개','18개'],a:0,
+    ex:'위쪽 사각형 4개 + 아래쪽 사각형 4개 + 세로로 선 모서리 4개 = 12개! 정육면체도 똑같이 12개예요.'},
+   {lv:'m',q:'직육면체의 한 꼭짓점에는 모서리 몇 개가 만날까요?',
+    o:['3개','2개','4개','6개'],a:0,
+    ex:'모서리 3개가 한 꼭짓점에서 만나요. 가로·세로·높이 방향 모서리 한 개씩! 그래서 면도 3개가 한 꼭짓점에서 만나요.'},
+   {lv:'h',q:'왼쪽 전개도를 접어 직육면체를 만들 때, 1과 마주 보는 면은?',
+    o:['5','6','2','4'],a:0,svg:'qnet',
+    ex:'3을 바닥으로 접으면 2는 왼쪽 벽, 4는 오른쪽 벽, 1은 뒤쪽 벽, 5는 앞쪽 벽이 돼요. 그래서 서로 마주 보는 것은 1-5, 3-6, 2-4! 마주 보는 두 면은 접었을 때 닿지 않아요.'}
+  ]},
+{id:'u4',g:'6',cat:'도형',title:'각기둥과 각뿔',
+  analogy:'각기둥은 위아래가 똑같은 연필, 각뿔은 뾰족한 마녀모자(피라미드)예요!',
+  steps:[
+    '1단계 — 밑면이 n각형인지 확인해요. (예: 육각기둥이면 n=6)',
+    '2단계 — 기둥: 면 n+2개, 모서리 3n개, 꼭짓점 2n개! 6이면 면 8, 모서리 18, 꼭짓점 12.',
+    '3단계 — 뿔: 면 n+1개, 모서리 2n개, 꼭짓점 n+1개! 오각뿔이면 면 6, 모서리 10, 꼭짓점 6.'],
+  confuse:'기둥과 뿔의 공식이 다르니 밑면만 보고 헷갈리지 말기! 뾰족한 꼭짓점이 하나 있으면 뿔, 위아래가 똑같으면 기둥이에요.',
+  quiz:[
+   {lv:'s',q:'삼각기둥의 면은 모두 몇 개일까요?',
+    o:['5개','3개','6개','4개'],a:0,
+    ex:'밑면이 삼각형(n=3)인 기둥! 면 = n+2 = 3+2 = 5개. 삼각형 밑면 2개 + 옆면(사각형) 3개예요.'},
+   {lv:'s',q:'사각뿔의 모서리는 모두 몇 개일까요?',
+    o:['8개','4개','5개','12개'],a:0,
+    ex:'밑면이 사각형(n=4)인 뿔! 모서리 = 2n = 4×2 = 8개. 밑면 4개 + 뾰족한 꼭짓점으로 올라가는 옆모서리 4개예요.'},
+   {lv:'m',q:'육각기둥의 꼭짓점은 모두 몇 개일까요?',
+    o:['12개','6개','8개','18개'],a:0,
+    ex:'기둥의 꼭짓점 = 2n = 6×2 = 12개. 위쪽 육각형 6개 + 아래쪽 육각형 6개예요. (모서리 18개, 면 8개와 같이 외워요!)'},
+   {lv:'h',q:'오각뿔의 면은 모두 몇 개일까요?',
+    o:['6개','5개','7개','10개'],a:0,
+    ex:'뿔의 면 = n+1 = 5+1 = 6개. 오각형 밑면 1개 + 삼각형 옆면 5개! 뿔은 면·꼭짓점이 n+1, 모서리가 2n이에요.'}
+  ]},
+{id:'u5',g:'6',cat:'도형',title:'직육면체의 부피와 겉넓이',
+  analogy:'부피는 상자 안에 담기는 모래의 양, 겉넓이는 상자를 포장하는 종이의 크기예요!',
+  steps:[
+    '1단계 — 가로 6, 세로 3, 높이 4인 상자의 부피: 6×3×4 = 72 (cm³).',
+    '2단계 — 한 면의 넓이 셋: 가로×세로=18, 세로×높이=12, 높이×가로=24.',
+    '3단계 — 마주 보는 면이 2장씩! 겉넓이 = 2×(18+12+24) = 2×54 = 108 (cm²).'],
+  confuse:'부피는 세 수를 곱하지만 겉넓이는 두 수씩 곱한 것 3개를 더하고 2배! 그리고 1m³ = 100cm × 100cm × 100cm = 1,000,000cm³이에요. 0이 여섯 개!',
+  quiz:[
+   {lv:'s',q:'가로 6cm, 세로 3cm, 높이 4cm인 직육면체의 부피는?',
+    o:['72cm³','13cm³','108cm³','36cm³'],a:0,
+    ex:'부피 = 가로×세로×높이 = 6×3×4 = 72cm³. 108cm²는 겉넓이라 부피가 아니에요!'},
+   {lv:'s',q:'가로 6cm, 세로 3cm, 높이 4cm인 직육면체의 겉넓이는?',
+    o:['108cm²','72cm²','54cm²','216cm²'],a:0,
+    ex:'한 면 넓이 3종: 6×3=18, 3×4=12, 4×6=24. 마주 보는 면 2장씩이니 (18+12+24)×2 = 108cm².'},
+   {lv:'m',q:'1m³은 몇 cm³일까요?',
+    o:['1,000,000cm³','1,000cm³','100cm³','10,000cm³'],a:0,
+    ex:'가로·세로·높이 각각 100cm! 100×100×100 = 1,000,000cm³. 0이 여섯 개! (1L=1,000cm³이니 1m³=1,000L이기도 해요.)'},
+   {lv:'h',q:'한 변이 5cm인 정육면체의 겉넓이는?',
+    o:['150cm²','125cm²','25cm²','60cm²'],a:0,
+    ex:'정육면체는 6장의 면이 모두 똑같아요! 한 면 5×5=25cm² × 6 = 150cm². 125cm³는 부피(5×5×5)라 햇갈림 주의!'}
+  ]},
+{id:'u6',g:'6',cat:'도형',title:'공간과 입체 — 쌓기나무',
+  analogy:'쌓기나무는 레고 블록! 위·앞·옆에서 카메라로 찍듯이 바라보면 보이는 모양이 달라져요.',
+  steps:[
+    '1단계 — 아래층이 3×2(6개)이고 위층에 2개가 올라간 모습을 만들어요. 총 8개!',
+    '2단계 — 위에서 보면 위층도 아래층 위에 겹쳐 보여서 3×2 직사각형 모양으로 보여요.',
+    '3단계 — 앞에서 보면 아래 3칸 + 위에 가운데 2칸 모양, 옆에서 보면 아래 2칸 + 위 1칸 모양으로 보여요.'],
+  confuse:'위에서 볼 때는 층수가 안 보여요! 그리고 보이지 않는 나무 세기: 아래층 3×2=6개 중 위층 2개 아래에 깔린 2개는 안 보여요.',
+  quiz:[
+   {lv:'s',q:'아래층이 3×2로 쌓이고, 위층에 2개가 더 올라가 있어요. 쌓기나무는 모두 몇 개일까요?',
+    o:['8개','6개','7개','10개'],a:0,
+    ex:'아래층 3×2=6개 + 위층 2개 = 8개! 숨은 개수는 아래층 가로×세로 칸 수를 먼저 세는 게 핵심이에요.'},
+   {lv:'s',q:'위에서 본 모양에서는 아래층이 3×2로 깔려 있어요. 위에서 보이는 칸(모양)은?',
+    o:['3×2 직사각형 모양','2×2 정사각형 모양','3×1 직사각형 모양','L자 모양'],a:0,
+    ex:'위층 나무가 아래층 위에 올라와 있어도 아래층의 나머지 부분은 그대로 보여요. 그래서 위에서는 3×2 직사각형 전체가 보여요!'},
+   {lv:'m',q:'아래층 3×2 + 위층 2개(가운데 쪽에) 모습을 앞에서 보면, 위층 2개는 아래 3칸 중 어디에 걸쳐 보일까요?',
+    o:['가운데 2칸 위','맨 왼쪽 1칸 위','맨 오른쪽 1칸 위','전체 3칸 위'],a:0,
+    ex:'앞에서 보면 아래층은 3칸, 위층 2개는 가운데 두 자리에 있으니 가운데 2칸 위로 보여요. 어느 쪽에서 보는지 먼저 정하고 그려요!'},
+   {lv:'h',q:'아래층이 2×3(6개), 위층에 2개가 올라가 있어요. 아래층 나무 중 위에서 보이지 않는 것은 최소 몇 개일까요?',
+    o:['2개','0개','4개','6개'],a:0,
+    ex:'위층 2개가 아래층 2개를 덮으니, 그 아래 깔린 아래층 나무 2개는 위에서 안 보여요. 6-2=4개는 보이고 2개는 숨었어요!'}
+  ]},
+{id:'u7',g:'6',cat:'도형',title:'원의 넓이와 원주',
+  analogy:'원주는 둥근 케이크 테두리를 실로 감은 길이, 넓이는 그 안에 올라가는 딸기 크림의 크기예요!',
+  steps:[
+    '1단계 — 반지름 r=5면 지름은 2×5=10.',
+    '2단계 — 원주 = 지름×3.14 = 10×3.14 = 31.4.',
+    '3단계 — 넓이 = 3.14×r×r = 3.14×25 = 78.5. 지름이 아니라 반지름을 제곱하는 거예요!'],
+  confuse:'원주율은 계산하기 편하게 3.14, 간단히 3.1 또는 3으로 약속하기도 해요. 넓이 공식에 지름을 그대로 넣으면 두 배 큰 값(314)이 나오니 반드시 반지름을 쓰세요!',
+  quiz:[
+   {lv:'s',q:'반지름이 5cm인 원의 원주는? (원주율 3.14)',
+    o:['31.4cm','15.7cm','78.5cm','62.8cm'],a:0,
+    ex:'원주 = 지름×3.14 = (5×2)×3.14 = 10×3.14 = 31.4cm. 15.7은 반지름만 곱한 오답, 62.8은 4를 곱한 오답!'},
+   {lv:'s',q:'반지름이 5cm인 원의 넓이는? (원주율 3.14)',
+    o:['78.5cm²','31.4cm²','157cm²','25cm²'],a:0,
+    ex:'넓이 = 3.14×r×r = 3.14×5×5 = 3.14×25 = 78.5cm². 반지름을 두 번 곱하는 게 포인트!'},
+   {lv:'m',q:'지름이 10cm인 원의 넓이는? (원주율 3.14)',
+    o:['78.5cm²','314cm²','157cm²','31.4cm²'],a:0,
+    ex:'지름 10 → 반지름은 절반인 5! 넓이 = 3.14×5×5 = 78.5cm². 지름 10을 그대로 곱한 314cm²는 대표 함정이에요.'},
+   {lv:'h',q:'반지름이 6cm인 원의 넓이를 원주율 3.1로 계산하면?',
+    o:['111.6cm²','113.04cm²','37.2cm²','55.8cm²'],a:0,
+    ex:'3.1×6×6 = 3.1×36 = 111.6cm². 원주율을 3.1로 쓰라고 하면 3.14 대신 3.1을 써요! (3.14로 하면 113.04)'}
+  ]},
+{id:'u8',g:'6',cat:'도형',title:'원기둥·원뿔·구',
+  analogy:'원기둥은 통조림 통, 원뿔은 파티 모자, 구는 축구공이에요!',
+  steps:[
+    '1단계 — 원기둥: 원 모양 밑면 2개 + 옆면 1개. 밑면의 중심을 잇는 선이 높이.',
+    '2단계 — 원뿔: 원 모양 밑면 1개 + 뾰족한 꼭짓점 1개. 밑면 가장자리에서 꼭짓점까지가 모(옆모서리).',
+    '3단계 — 구: 중심 1개, 중심에서 잰 반지름이 어느 방향이든 똑같아요. 공을 자르면 자른 단면이 원이 돼요!'],
+  confuse:'원뿔의 꼭짓점은 1개뿐! 구는 꼭짓점·모서리가 하나도 없어요. 구를 평평하게 자르면 나오는 단면은 항상 원이에요.',
+  quiz:[
+   {lv:'s',q:'원기둥의 밑면은 무슨 모양이고 몇 개일까요?',
+    o:['원 모양 2개','원 모양 1개','타원 모양 2개','사각형 모양 2개'],a:0,
+    ex:'원기둥은 위아래가 똑같은 원 2개가 밑면! 옆면을 펼치면 직사각형이 돼요.'},
+   {lv:'s',q:'원뿔의 꼭짓점은 몇 개일까요?',
+    o:['1개','0개','2개','3개'],a:0,
+    ex:'원뿔은 뾰족한 머리 꼭짓점 딱 1개! 구는 꼭짓점이 아예 없어요.'},
+   {lv:'m',q:'구를 중심을 지나는 평평한 면으로 잘랐을 때, 생기는 가장 큰 단면은?',
+    o:['가장 큰 원','가장 큰 정사각형','작은 원 2개','반원'],a:0,
+    ex:'구의 어떤 단면이든 원이에요! 그중에서도 중심을 지나는 자름이 가장 큰 원(지름이 구의 지름)이 돼요. 귤을 반으로 잘라 보면 의외로... 아닙니다, 단면은 원이에요!'},
+   {lv:'h',q:'원기둥의 전개도는 무엇일까요?',
+    o:['원 2개 + 직사각형','원 1개 + 부채꼴','원 1개 + 직사각형','구멍 뚫린 원 2개'],a:0,
+    ex:'위아래 원 2개 + 옆면을 펼친 직사각형! 직사각형의 가로 길이가 딱 원의 원주와 같아요. 원 1개+부채꼴은 원뿔의 전개도예요.'}
+  ]},
+{id:'u9',g:'5',cat:'연산·비율',title:'약수와 배수 · 최대공약수/최소공배수',
+  analogy:'약수는 12개 사탕을 똑같이 나누는 줄 세우기(3줄×4칸), 배수는 숫자가 만든 계단(6,12,18,24…)이에요!',
+  steps:[
+    '1단계 — 12의 약수: 1×12, 2×6, 3×4로 나눠지니 약수는 1,2,3,4,6,12.',
+    '2단계 — 12과 18을 L자로 나눠요: ÷2 → 6,9. 다시 ÷3 → 2,3. 더는 공통 약수가 없어요.',
+    '3단계 — 최대공약수 = 왼쪽 수끼리 2×3=6, 최소공배수 = 2×3×2×3 = 36!'],
+  confuse:'최대공약수(GCD)는 함께 나누는 수, 최소공배수(LCM)는 함께 만나는 계단! "똑같이 나누어 주기"면 GCD, "다음에 함께 만나기"면 LCM이에요.',
+  quiz:[
+   {lv:'s',q:'다음 중 12의 약수가 아닌 것은?',
+    o:['5','1','2','6'],a:0,
+    ex:'12의 약수는 1,2,3,4,6,12. 12÷5는 나누어떨어지지 않으니 5는 약수가 아니에요!'},
+   {lv:'s',q:'6과 8의 최대공약수는?',
+    o:['2','1','24','4'],a:0,
+    ex:'6의 약수: 1,2,3,6 / 8의 약수: 1,2,4,8. 공통 약수는 1,2이고 가장 큰 것은 2! 24는 최소공배수라 햇갈림 주의.'},
+   {lv:'m',q:'6과 8의 최소공배수는?',
+    o:['24','48','2','12'],a:0,
+    ex:'6의 배수: 6,12,18,24,30… / 8의 배수: 8,16,24… 처음 함께 만나는 수는 24! 또는 L자로 6,8÷2→3,4 → 2×3×4=24.'},
+   {lv:'h',q:'12과 18의 최소공배수는?',
+    o:['36','72','6','108'],a:0,
+    ex:'L자: 12,18÷2→6,9 ÷3→2,3. 최소공배수 = 2×3×2×3 = 36. 왼쪽 2×3(최대공약수 6)에 남은 2×3을 곱하면 돼요!'}
+  ]},
+{id:'u10',g:'5',cat:'연산·비율',title:'약분·통분과 분수의 덧셈·뺄셈',
+  analogy:'피자 조각 크기가 다르면 합칠 수 없어요! 통분은 "같은 크기 조각으로 다시 자르기"예요.',
+  steps:[
+    '1단계 — 2/3 + 1/4: 분모 3과 4의 공통 분모를 찾아요. → 12.',
+    '2단계 — 2/3은 분자·분모에 4를 곱해 8/12, 1/4은 3을 곱해 3/12로 바꿔요.',
+    '3단계 — 이제 분모가 같으니 분자만 더해요: 8/12 + 3/12 = 11/12!'],
+  confuse:'분자와 분모에 반드시 같은 수를 곱해요(약분·통분 둘 다!). 분모만 바꾸면 크기가 변해버려요. 덧셈은 분모 통일 후 분자만 더하기!',
+  quiz:[
+   {lv:'s',q:'2/3을 분모가 12인 분수로 통분하면?',
+    o:['8/12','4/12','6/12','2/12'],a:0,
+    ex:'3에 몇을 곱하면 12? 4! 분자·분모에 똑같이 4를 곱하면 2×4=8, 3×4=12 → 8/12. 분자에만 곱하면 안 돼요!'},
+   {lv:'s',q:'1/4 + 1/2는?',
+    o:['3/4','2/6','1/6','1/8'],a:0,
+    ex:'1/2를 분모 4로 통분하면 2/4. 그러면 1/4 + 2/4 = 3/4! 분자끼리 1+1=2로 더한 2/6은 함정이에요.'},
+   {lv:'m',q:'2/3 + 1/4는?',
+    o:['11/12','3/7','8/12','5/12'],a:0,
+    ex:'공통 분모 12로 통분: 8/12 + 3/12 = 11/12. 분모 3+4=7로 더한 3/7은 절대 안 돼요!'},
+   {lv:'h',q:'5/6 − 3/8는?',
+    o:['11/24','2/2','2/14','20/24'],a:0,
+    ex:'분모 6과 8의 공통 분모는 24. 5/6=20/24, 3/8=9/24 → 20/24−9/24 = 11/24! 통분 안 하고 분자·분모 따로 빼면 안 돼요.'}
+  ]},
+{id:'u11',g:'5',cat:'연산·비율',title:'분수의 곱셈 · 소수의 곱셈',
+  analogy:'"3의 1/2"는 3을 반으로 쪼갠 것! 분수 곱셈의 "×"는 "그 안에서 그 크기 만큼"이라는 뜻이에요.',
+  steps:[
+    '1단계 — 2/3 × 3/4: 그대로 곱하면 6/12.',
+    '2단계 — 대각선으로 미리 약분! 2와 4를 2로, 3과 3을 3으로 → 1/1 × 1/2.',
+    '3단계 — 1×1=1, 1×2=2 → 1/2. 소수는: 0.3×0.2에서 소수 자릿수 합이 2 → 6에 소수 둘째 자리 → 0.06!'],
+  confuse:'소수 곱셈은 "0이 왜 늘어나지?"가 아니라 소수 자릿수 합계! 0.3(한 자리)×0.2(한 자리)=소수 둘째 자리 → 0.06. 0.6이 아니에요!',
+  quiz:[
+   {lv:'s',q:'1/2 × 1/3는?',
+    o:['1/6','2/5','1/5','2/3'],a:0,
+    ex:'분자끼리 1×1=1, 분모끼리 2×3=6 → 1/6! 분수 곱셈은 통분 없이 그대로 곱하면 돼요.'},
+   {lv:'s',q:'0.3 × 0.2는?',
+    o:['0.06','0.6','0.6 이상의 값','0.006'],a:0,
+    ex:'3×2=6, 소수 자릿수는 한 자리+한 자리=둘! → 0.06. 0.3×0.2는 0.3의 반토막이므로 0.3보다 작아야 해요.'},
+   {lv:'m',q:'2/3 × 3/4는? (대각선 약분으로 빠르게!)',
+    o:['1/2','6/12 그대로 둔 것','5/7','2/4'],a:0,
+    ex:'대각선 약분: 2와 4 → 각각 1,2 / 3과 3 → 각각 1,1. 그러면 1/1 × 1/2 = 1/2. 크게 곱한 뒤 약분하는 것보다 빨라요!'},
+   {lv:'h',q:'2.5 × 0.4는?',
+    o:['1','0.1','10','0.01'],a:0,
+    ex:'25×4=100, 소수 자릿수 합은 1+1=2 → 1.0. 즉 1! 2.5의 10배보다 작은 값이 되려면 곱하는 수가 작아야 하는데, 0.4를 곱하면 딱 1이 돼요.'}
+  ]},
+{id:'u12',g:'6',cat:'연산·비율',title:'분수의 나눗셈 · 소수의 나눗셈',
+  analogy:'1 안에 1/2이 몇 개 들어갈까? 2개! 나눗셈은 "몇 들어가는지" 세는 거예요. 분수로 나눌 땐 뒤집어서(역수) 곱하면 몇 개인지 바로 나와요.',
+  steps:[
+    '1단계 — 2/3 ÷ 2: 나누는 수 2를 분수로! 2 = 2/1.',
+    '2단계 — 역수로 뒤집어 곱하기: ÷2/1 → ×1/2.',
+    '3단계 — 2/3 × 1/2 = 2/6 = 1/3! 소수는: 4.8÷0.6 → 소수점 없애려고 둘 다 10배 → 48÷6 = 8.'],
+  confuse:'나누는 수만 뒤집어요! 나누어지는 수를 뒤집으면 안 돼요. 소수 나눗셈은 나누는 수의 소수점을 없앨 만큼 두 수를 같이 움직여요.',
+  quiz:[
+   {lv:'s',q:'1 ÷ 1/2는?',
+    o:['2','1/2','4','1'],a:0,
+    ex:'1 안에는 1/2이 2개! 1×2/1 = 2. 역수 곱셈: ÷1/2 → ×2/1.'},
+   {lv:'s',q:'1/4 ÷ 1/2는?',
+    o:['1/2','2','1/8','1/4'],a:0,
+    ex:'1/4 안에 1/2은 반 개! 1/4 × 2/1 = 2/4 = 1/2. 나누는 수 1/2만 뒤집어서 곱해요.'},
+   {lv:'m',q:'2/3 ÷ 2는?',
+    o:['1/3','4/3','3/2','2/3'],a:0,
+    ex:'2를 2/1의 역수 1/2로 바꿔 곱하기: 2/3 × 1/2 = 2/6 = 1/3. 2/3을 둘로 쪼갠 조각이에요!'},
+   {lv:'h',q:'4.8 ÷ 0.6는?',
+    o:['8','0.8','48','0.48'],a:0,
+    ex:'나누는 수 0.6의 소수점을 없애려고 두 수에 10을 곱해요 → 48÷6 = 8. 4.8÷6처럼 그냥 하면 0.8이라 함정!'}
+  ]},
+{id:'u13',g:'6',cat:'연산·비율',title:'비와 비율 · 백분율(%)',
+  analogy:'비율은 "기준량 대비 비교하는 양"! %는 기준을 100으로 놓고 보는 거예요. 100칸 중 35칸이 색칠되면 35%!',
+  steps:[
+    '1단계 — 8400원짜리를 20% 싸게 하면? 10%는 840원(8400÷10).',
+    '2단계 — 20%는 그것의 두 배 = 1,680원.',
+    '3단계 — 8400−1680 = 6,720원! 비를 간단히: 12:18 → 둘 다 6으로 나눠 2:3.'],
+  confuse:'비율에서 기준량이 어느 쪽인지 먼저 확인! "40명 중 여학생 25명"이라면 기준은 40명이에요. 백분율은 기준량이 100일 때의 비교하는 양이에요.',
+  quiz:[
+   {lv:'s',q:'40의 25%는?',
+    o:['10','12.5','15','4'],a:0,
+    ex:'25% = 1/4! 40÷4 = 10. 25%는 "100칸 중 10칸"... 아니, 40칸 중 10칸이에요!'},
+   {lv:'s',q:'12 : 18을 가장 간단한 자연수의 비로 나타내면?',
+    o:['2 : 3','3 : 4','6 : 9','1 : 2'],a:0,
+    ex:'12과 18의 최대공약수 6으로 둘 다 나누면 2:3! 공통 약수로 나눌 수 있을 때까지 나누면 가장 간단한 비가 돼요.'},
+   {lv:'m',q:'우리반은 40명이고 여학생은 25명이에요. 남학생은 전체의 몇 %일까요?',
+    o:['37.5%','62.5%','25%','40%'],a:0,
+    ex:'남학생은 40−25 = 15명. 비율 = 비교하는 양÷기준량 = 15/40 = 0.375 → 37.5%! 여학생이 62.5%라는 점을 이용해 100−62.5로 구해도 돼요.'},
+   {lv:'h',q:'8,400원짜리 물건을 20% 싸게 하면 얼마일까요?',
+    o:['6,720원','1,680원','8,380원','6,000원'],a:0,
+    ex:'10% = 840원 → 20% = 1,680원 → 8400−1680 = 6,720원! "20% 싸게"는 20%의 값을 빼는 것이에요. 1,680원은 내리는 값 그 자체예요.'}
+  ]},
+{id:'u14',g:'6',cat:'연산·비율',title:'비례식과 비례배분',
+  analogy:'비례식은 저울! 2:3 = 4:□에서 저울이 평형이려면 대각선 곱이 같아야 해요 (내항의 곱 = 외항의 곱).',
+  steps:[
+    '1단계 — 480원을 2:3으로 나누기: 먼저 비의 합! 2+3 = 5몫.',
+    '2단계 — 한 몫 = 480÷5 = 96원.',
+    '3단계 — 2몫 = 96×2 = 192원, 3몫 = 96×3 = 288원. 확인: 192+288 = 480!'],
+  confuse:'비례배분은 "비의 수를 모두 더한 것"이 한 몫의 개수! 그리고 비례식 2:3 = 4:x에서 대각선은 2×x와 3×4 — 겹치는 방향(내항 3과 4) 주의!',
+  quiz:[
+   {lv:'s',q:'2 : 3 = 4 : x에서 x는?',
+    o:['6','8','5','12'],a:0,
+    ex:'내항의 곱 = 외항의 곱! 3×4 = 2×x → 12 = 2x → x = 6. 2:3과 4:6이 같은 비율인지 확인! (둘 다 약분하면 2:3)'},
+   {lv:'s',q:'480원을 2 : 3으로 나누면 각각 얼마일까요?',
+    o:['192원과 288원','96원과 384원','160원과 320원','200원과 280원'],a:0,
+    ex:'비의 합 5몫 → 한 몫 96원 → 96×2 = 192원, 96×3 = 288원. 두 값의 비가 2:3인지(192:288 = 2:3) 확인하면 완벽!'},
+   {lv:'m',q:'3 : 5 = x : 20에서 x는?',
+    o:['12','15','4','60'],a:0,
+    ex:'내항의 곱 = 외항의 곱! 5×x = 3×20 = 60 → x = 12. 3:5 = 12:20인지 확인! (둘 다 4를 곱한 관계)'},
+   {lv:'h',q:'구슬 90개를 2 : 3 : 4로 나누면, 가장 많이 가진 사람은 몇 개일까요?',
+    o:['40개','30개','20개','45개'],a:0,
+    ex:'비의 합 2+3+4 = 9몫 → 한 몫 90÷9 = 10개 → 20개, 30개, 40개! 가장 큰 비 4에 해당하는 40개가 정답이에요.'}
+  ]},
+{id:'u15',g:'5',cat:'비법',title:'⚡ 사칙연산 초고속 암산 비법',
+  analogy:'숫자들은 짝꿍이 있어요! 2와5(→10), 4와25(→100), 8과125(→1000). 먼저 짝꿍을 찾아 붙이면 계산이 반쪽이 돼요!',
+  steps:[
+    '1단계 — ×5는 "반으로 쪼개고 0 붙이기": 24×5 → 24÷2=12 → 12×10 = 120!',
+    '2단계 — ×25는 "4로 나누고 00 붙이기": 16×25 → 16÷4=4 → 4×100 = 400!',
+    '3단계 — ×9는 "10배 하고 자기 자신 빼기": 28×9 → 28×10=280 → 280−28 = 252!'],
+  confuse:'덧셈에서는 자리 바꿔 짝꿍 먼저: 37+18+63 → (37+63)+18 = 100+18 = 118. 나눗셈은 반씩 쪼개기: 144÷12 → 72÷6 = 12!',
+  quiz:[
+   {lv:'s',q:'24 × 5를 빠르게! (반으로 쪼개고 0 붙이기)',
+    o:['120','105','240','125'],a:0,
+    ex:'24÷2 = 12, 뒤에 0 붙이기 → 12×10 = 120! 쪼개도 곱하는 값은 똑같아요: 24×5 = 12×10.'},
+   {lv:'s',q:'37 + 18 + 63를 빠르게! (짝꿍 먼저)',
+    o:['118','108','109','127'],a:0,
+    ex:'37+63 = 100 짝꿍! 100+18 = 118. 왼쪽부터 차례로 더하는 것보다 짝꿍부터 더하는 게 훨씬 빨라요.'},
+   {lv:'m',q:'16 × 25를 빠르게! (4로 나누고 00 붙이기)',
+    o:['400','800','1600','250'],a:0,
+    ex:'16÷4 = 4, → 4×100 = 400! 4×25 = 100이 짝꿍이라서 가능한 마법이에요. 16×25 = 4×100.'},
+   {lv:'h',q:'28 × 9를 빠르게! (10배 하고 빼기)',
+    o:['252','280','270','2520'],a:0,
+    ex:'28×10 = 280, 여기서 28을 빼면 280−28 = 252! ×9 = ×10 − 원래 수가 핵심 비법이에요.'}
+  ]},
+{id:'u16',g:'5',cat:'비법',title:'⚡ 약분 초고속 비법 — 배수 판정법',
+  analogy:'눈으로 스캔! 끝자리 한 번 보고(2·5), 자릿수 합 한 번 보기(3·9), 끝 두 자리 훑기(4)면 2초 만에 약분할 수를 찾을 수 있어요.',
+  steps:[
+    '1단계 — 4725의 끝자리 5 → 5의 배수 확정!',
+    '2단계 — 자릿수 합: 4+7+2+5 = 18 → 3의 배수이기도!',
+    '3단계 — 18은 9의 배수 → 4725는 9의 배수! 4725÷9 = 525로 바로 약분 돼요.'],
+  confuse:'3의 배수 판정은 자릿수 "합"이 3의 배수! 끝자리만 보는 2·5와 섞지 말기. 4의 배수는 끝 두 자리가 4의 배수인지 보는 거예요.',
+  quiz:[
+   {lv:'s',q:'다음 중 3의 배수는? (자릿수 합 스캔!)',
+    o:['246','250','251','253'],a:0,
+    ex:'2+4+6 = 12 → 3의 배수! 250(합7), 251(합8), 253(합10)은 자릿수 합이 3의 배수가 아니에요.'},
+   {lv:'s',q:'다음 중 5의 배수는? (끝자리 스캔!)',
+    o:['405','412','418','421'],a:0,
+    ex:'끝자리가 0 또는 5면 5의 배수! 405는 끝이 5라 바로 확정. 412·418·421은 끝자리 스캔 1초 만에 탈락이에요.'},
+   {lv:'m',q:'다음 중 4의 배수는? (끝 두 자리 스캔!)',
+    o:['1236','1234','1238','1241'],a:0,
+    ex:'끝 두 자리가 4의 배수면 통과! 36 = 4×9 → 1236은 4의 배수. 34·38·41은 4로 나누어떨어지지 않아요.'},
+   {lv:'h',q:'다음 중 9의 배수는? (자릿수 합이 9의 배수!)',
+    o:['4725','4724','4726','4727'],a:0,
+    ex:'4+7+2+5 = 18 → 9의 배수! 4724(합17), 4726(합19), 4727(합20)은 합이 9의 배수가 아니에요. 9의 배수는 전부 3의 배수이기도 해요!'}
+  ]},
+{id:'u17',g:'6',cat:'비법',title:'⚡ 통분 & 분수 초고속 비법',
+  analogy:'나비(X자) 공식이 나비처럼 날아갈 수 있게! 통분 전 3초 판단: 배수 관계냐, 서로소냐, 겹치는 약수가 있냐!',
+  steps:[
+    '1단계 — 5/6 + 3/8: 6과 8이 겹치는 약수 2로 L자 나누기 → 3, 4. 분모 = 2×3×4 = 24.',
+    '2단계 — 5/6 = 20/24, 3/8 = 9/24 → 합계 29/24!',
+    '3단계 — 곱셈은 대각선 미리 약분: 4/9 × 3/8 → 4와 8을 4로, 3과 9를 3으로 쪼개 1/3 × 1/2 = 1/6!'],
+  confuse:'① 한쪽이 다른 쪽 배수면 큰 수가 분모(1/4+1/8 → 분모 8). ② 겹치는 약수가 없으면 나비(X자) 크로스: 분자는 대각선 곱의 합, 분모는 분모의 곱!',
+  quiz:[
+   {lv:'s',q:'1/4 + 1/8는? (배수 관계면 큰 수로!)',
+    o:['3/8','2/12','5/8','1/6'],a:0,
+    ex:'8은 4의 배수! 통분할 필요 없이 분모 8로 바로: 1/4 = 2/8 → 2/8 + 1/8 = 3/8. 3초 판단 ①번 케이스!'},
+   {lv:'s',q:'1/3 + 1/4는? (나비 X자 크로스!)',
+    o:['7/12','2/7','4/12','1/12'],a:0,
+    ex:'3과 4는 겹치는 약수 없음(서로소) → 나비 공식: 분자 = 1×4 + 1×3 = 7, 분모 = 3×4 = 12 → 7/12!'},
+   {lv:'m',q:'5/6 + 3/8는? (L자 나누기)',
+    o:['29/24','8/14','58/48 그대로','15/48'],a:0,
+    ex:'6과 8의 공통 약수 2로 L자: ÷2 → 3,4 → 분모 2×3×4 = 24. 20/24 + 9/24 = 29/24! (나비 공식으로 58/48을 구한 뒤 약분해도 같은 답이에요.)'},
+   {lv:'h',q:'4/9 × 3/8는? (대각선 미리 약분!)',
+    o:['1/6','12/72','4/6','3/18'],a:0,
+    ex:'대각선 약분: 4↔8을 4로(→1,2), 3↔9를 3으로(→1,3). 그러면 1/3 × 1/2 = 1/6! 크게 곱한 12/72를 약분해도 1/6으로 같아요.'}
+  ]}
+];
+
+/* ================= SVG 도형/도식 ================= */
+function lbl(x,y,cls,txt){return '<text class="'+cls+'" x="'+x+'" y="'+y+'">'+txt+'</text>'}
+function mrg(cls,extra){var m=extra&&extra.match(/class="([^"]+)"/);return 'class="'+cls+(m?' '+m[1]:'')+'"'}
+function box(x,y,w,h,cls,extra){return '<rect '+mrg(cls,extra)+' x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"></rect>'}
+function line(x1,y1,x2,y2,cls){return '<line class="'+cls+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>'}
+function circ(cx,cy,r,cls,extra){return '<circle '+mrg(cls,extra)+' cx="'+cx+'" cy="'+cy+'" r="'+r+'"></circle>'}
+function txt(x,y,cls,s,size){return '<text class="'+cls+'" x="'+x+'" y="'+y+'"'+(size?' font-size="'+size+'"':'')+' text-anchor="middle">'+s+'</text>'}
+
+const SVGS={
+u1(){ // 5 shapes with formulas, generous spacing
+ let s='<svg viewBox="0 0 390 470" role="img" aria-label="다각형의 둘레와 넓이 공식 그림">';
+ // row1-1: rectangle
+ s+=txt(77,24,'tm','넓이 가로×세로');
+ s+=box(25,36,104,62,'f-mint','class="s-main"');
+ s+=txt(77,118,'tq','가로 8');
+ s+=txt(146,72,'tq','세로 5');
+ s+=txt(77,140,'tq','둘레 (8+5)×2 = 26');
+ // row1-2: parallelogram
+ s+=txt(297,24,'ts','넓이 밑변×높이');
+ s+='<polygon class="f-sky s-main" points="237,96 357,96 387,36 267,36"/>';
+ s+=line(302,36,302,96,'s-thin');
+ s+=txt(297,118,'tq','밑변 12');
+ s+=txt(325,78,'tq','높이 5');
+ s+=txt(297,140,'tq','둘레는 네 변의 합');
+ // row2-1: triangle
+ s+=txt(85,176,'tp','넓이 밑변×높이÷2');
+ s+='<polygon class="f-peach s-main" points="28,258 138,258 28,186"/>';
+ s+=txt(85,280,'tq','밑변 8');
+ s+=txt(58,232,'tq','높이 6');
+ s+=txt(85,302,'tq','8×6÷2 = 24');
+ // row2-2: trapezoid
+ s+=txt(297,174,'tg','(윗+아랫)×높이÷2');
+ s+='<polygon class="f-gold s-main" points="257,186 357,186 377,258 237,258"/>';
+ s+=line(332,186,332,258,'s-thin');
+ s+=txt(307,206,'tq','윗변 7');
+ s+=txt(307,280,'tq','아랫변 12');
+ s+=txt(314,228,'tq','높이 6');
+ s+=txt(297,302,'tq','(7+12)×6÷2 = 57');
+ s+=txt(195,330,'tm','마름모: 대각선의 곱÷2');
+ s+='<polygon class="f-mint s-main" points="195,344 268,388 195,432 122,388"/>';
+ s+=line(122,388,268,388,'s-thin')+line(195,344,195,432,'s-thin');
+ s+=txt(288,392,'tq','10');
+ s+=txt(206,366,'tq','8');
+ s+=txt(195,456,'tq','넓이 10×8÷2 = 40 · 둘레 = 한 변×4');
+ s+='</svg>'; return s;
+},
+u2(){ // line symmetry + point symmetry
+ let s='<svg viewBox="0 0 390 240" role="img" aria-label="선대칭과 점대칭 그림">';
+ s+=txt(105,24,'ts','선대칭 — 접으면 딱!');
+ s+=line(105,46,105,190,'s-sky');
+ s+='<polygon class="f-mint s-main" points="40,80 90,80 65,130"/>';
+ s+='<polygon class="f-mint s-main" points="120,80 170,80 145,130"/>';
+ s+=circ(65,130,4.5,'f-none','class="s-red"')+txt(65,152,'tp','A');
+ s+=circ(145,130,4.5,'f-none','class="s-red"')+txt(145,152,'tp','A′');
+ s+=txt(105,214,'tq','축까지 거리 = A부터 = A′까지');
+ // point symmetry
+ s+=txt(295,24,'tp','점대칭 — 180° 돌리면 딱!');
+ s+='<polygon class="f-sky s-main" points="250,70 370,70 330,130 210,130"/>';
+ s+=circ(290,100,4.5,'f-none','class="s-red"');
+ s+=txt(290,94,'tp','O');
+ s+='<path class="s-red" d="M 285 176 A 46 46 0 0 0 330 160" marker-end="url(#ar2)"/>';
+ s+=txt(352,182,'tq','180°');
+ s+='<defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--red)"/></marker></defs>';
+ s+='</svg>'; return s;
+},
+u3(){ // cuboid with counts
+ let s='<svg viewBox="0 0 390 260" role="img" aria-label="직육면체의 구성 요소">';
+ s+='<polygon class="f-peach s-main" points="80,80 140,44 320,44 260,80"/>';
+ s+='<polygon class="f-sky s-main" points="250,80 320,44 320,154 260,190" opacity="0.85"/>';
+ s+='<polygon class="f-mint s-main" points="70,80 250,80 250,190 70,190"/>';
+ [[70,80],[250,80],[70,190],[250,190],[140,44],[320,44],[140,154],[320,154]].forEach(p=>{s+=circ(p[0],p[1],5,'f-gold','class="s-main"')});
+ s+=txt(160,112,'tt','면 6개');
+ s+=txt(160,136,'ts','모서리 12개');
+ s+=txt(160,160,'tp','꼭짓점 8개');
+ s+=txt(105,214,'tq','가로');
+ s+=txt(300,214,'tq','높이');
+ s+=txt(290,32,'tq','세로');
+ s+=txt(195,244,'tm','한 꼭짓점에는 모서리 3개 + 면 3개!');
+ s+='</svg>'; return s;
+},
+u4(){ // prism & pyramid
+ let s='<svg viewBox="0 0 390 280" role="img" aria-label="각기둥과 각뿔의 공식">';
+ // triangular prism
+ s+='<polygon class="f-mint s-main" points="40,110 110,110 75,66"/>';
+ s+='<polygon class="f-mint s-main" points="40,190 110,190 75,146"/>';
+ s+=line(40,110,40,190,'s-main')+line(110,110,110,190,'s-main')+line(75,66,75,146,'s-main');
+ s+=txt(92,226,'ts','삼각기둥 (n=3)');
+ s+=txt(92,248,'tq','면 5·모서리 9·꼭짓점 6');
+ // square pyramid
+ s+='<polygon class="f-mint s-main" points="215,175 325,175 355,205 245,205"/>';
+ s+='<line class="s-thin" x1="355" y1="205" x2="285" y2="92"/>';
+ s+=line(285,92,215,175,'s-main')+line(285,92,325,175,'s-main')+line(285,92,245,205,'s-main');
+ s+=txt(298,248,'tp','사각뿔 (n=4)');
+ s+=txt(298,270,'tq','면 5·모서리 8·꼭짓점 5');
+ s+='</svg>'; return s;
+},
+u5(){ // cuboid 6x3x4
+ let s='<svg viewBox="0 0 390 270" role="img" aria-label="직육면체 부피와 겉넓이">';
+ s+='<polygon class="f-peach s-main" points="80,80 150,44 330,44 260,80"/>';
+ s+='<polygon class="f-sky s-main" points="260,80 330,44 330,154 260,190" opacity="0.85"/>';
+ s+='<polygon class="f-mint s-main" points="80,80 260,80 260,190 80,190"/>';
+ s+=txt(170,140,'tt','부피 = 6×3×4 = 72 (cm³)');
+ s+=txt(165,214,'tq','가로 6');
+ s+=txt(305,214,'tq','세로 3');
+ s+=txt(40,140,'tq','높이 4');
+ s+=txt(195,244,'tp','겉넓이 = 2×(18+12+24) = 108 (cm²)');
+ s+='</svg>'; return s;
+},
+u6(){ // stacked blocks + views
+ let s='<svg viewBox="0 0 390 300" role="img" aria-label="쌓기나무와 보는 방향">';
+ // front view: 3 cols bottom, 2 top
+ const w=48,h=48,bx=30,by=200;
+ for(let c=0;c<3;c++){s+=box(bx+c*w,by-h,w,h,'f-mint','class="s-main"')}
+ s+=box(bx+w,by-2*h,w,h,'f-sky','class="s-main"');
+ s+=box(bx+2*w,by-2*h,w,h,'f-sky','class="s-main"');
+ s+=txt(102,232,'tq','앞에서 본 모양');
+ s+=txt(102,254,'tq','아래 3칸 + 위 2칸');
+ // top view
+ const tx=252,ty=100,tw=44,th=40;
+ for(let r=0;r<2;r++)for(let c=0;c<3;c++){s+=box(tx+c*tw,ty+r*th,tw,th,'f-peach','class="s-main"')}
+ s+=txt(320,86,'tp','위에서 본 모양');
+ s+=txt(320,208,'tq','3×2 격자');
+ s+=txt(320,230,'tq','층수는 안 보임');
+ s+=txt(195,282,'tm','위층 2개 아래 나무는 위에서 안 보여요!');
+ s+='</svg>'; return s;
+},
+u7(){ // circle
+ let s='<svg viewBox="0 0 390 260" role="img" aria-label="원의 원주와 넓이">';
+ s+=circ(150,130,92,'f-mint','class="s-main"');
+ s+=line(150,130,242,130,'s-sky');
+ s+=circ(150,130,4,'f-none','class="s-sky"');
+ s+=txt(200,120,'ts','반지름 r = 5');
+ s+=line(58,130,242,130,'s-thin');
+ s+=txt(150,244,'tq','지름 = 10');
+ s+='<path class="arw" d="M 60 48 A 130 130 0 0 1 262 60" marker-end="url(#ar3)"/>';
+ s+=txt(190,32,'tp','원주 = 지름 × 3.14 = 31.4');
+ s+=txt(310,150,'tm','넓이 =');
+ s+=txt(310,176,'tm','3.14 × r × r');
+ s+=txt(310,202,'tm','= 78.5');
+ s+='<defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--quiet)"/></marker></defs>';
+ s+='</svg>'; return s;
+},
+u8(){ // cylinder cone sphere
+ let s='<svg viewBox="0 0 390 250" role="img" aria-label="원기둥 원뿔 구">';
+ s+=box(40,70,90,110,'f-mint','class="s-main"');
+ s+='<ellipse class="f-mint s-main" cx="85" cy="70" rx="45" ry="13"/>';
+ s+='<ellipse class="f-mint s-main" cx="85" cy="180" rx="45" ry="13"/>';
+ s+=txt(85,220,'tm','원기둥');
+ s+=txt(85,240,'tq','밑면(원) 2개');
+ s+='<polygon class="f-sky s-main" points="180,180 280,180 230,60"/>';
+ s+='<ellipse class="f-sky s-main" cx="230" cy="180" rx="50" ry="14"/>';
+ s+=txt(230,220,'ts','원뿔');
+ s+=txt(230,240,'tq','꼭짓점 1개');
+ s+=circ(330,130,48,'f-peach','class="s-main"');
+ s+=circ(330,130,3.5,'f-none','class="s-red"');
+ s+=txt(330,212,'tp','구');
+ s+=txt(330,232,'tq','중심, 반지름');
+ s+='</svg>'; return s;
+},
+u9(){ // dot array + L division
+ let s='<svg viewBox="0 0 390 260" role="img" aria-label="12의 약수 배열과 L자 나누기">';
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++){s+=circ(50+c*36,52+r*32,10,'f-mint','class="s-main"')}
+ s+=txt(100,144,'ts','12 = 3줄×4칸');
+ s+=txt(100,168,'tq','약수 1,2,3,4,6,12');
+ // L division
+ s+=line(255,60,255,150,'s-main')+line(255,60,273,60,'s-main');
+ s+=txt(240,92,'tt','2')+txt(292,92,'tt','12')+txt(352,92,'tt','18');
+ s+=txt(240,136,'tt','3')+txt(292,136,'tt','6')+txt(352,136,'tt','9');
+ s+=txt(292,180,'tp','최대공약수 2×3 = 6');
+ s+=txt(292,206,'tm','최소공배수 2×3×2×3 = 36');
+ s+=txt(292,232,'tq','공통 약수 없을 때까지!');
+ s+='</svg>'; return s;
+},
+u10(){ // fraction bars 2/3 + 1/4
+ let s='<svg viewBox="0 0 390 296" role="img" aria-label="통분 막대 모델">';
+ s+=txt(45,28,'tq','2/3');
+ for(let i=0;i<3;i++){s+=box(30+i*110,38,110,44,i<2?'f-mint':'f-none','class="s-main"')}
+ s+=txt(45,120,'tq','1/4');
+ for(let i=0;i<4;i++){s+=box(30+i*82.5,130,82.5,44,i<1?'f-sky':'f-none','class="s-main"')}
+ s+=txt(115,232,'tp','통분하면 (12조각) ↓');
+ for(let i=0;i<12;i++){const cls=i<8?'f-mint':(i<11?'f-sky':'f-none');s+=box(190+i*15,218,15,44,cls,'class="s-main"')}
+ s+=txt(280,288,'tm','8/12 + 3/12 = 11/12');
+ s+='</svg>'; return s;
+},
+u11(){ // grid model 2/3 x 3/4
+ let s='<svg viewBox="0 0 390 270" role="img" aria-label="분수 곱셈 격자 모델">';
+ const gx=40,gy=48,cw=70,ch=56;
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++){
+   const mint=r<2, sky=c<3;
+   let cls='f-none';
+   if(mint&&sky)cls='f-peach';
+   else if(mint)cls='f-mint';
+   else if(sky)cls='f-sky';
+   s+=box(gx+c*cw,gy+r*ch,cw,ch,cls,'class="s-main"');
+ }
+ s+=txt(195,30,'tq','세로 2/3 = 초록 2줄 · 가로 3/4 = 하늘 3줄');
+ s+=txt(195,252,'tp','둘 다 해당하는 주황 6칸 → 6/12 = 1/2');
+ s+='</svg>'; return s;
+},
+u12(){ // bar 1 divided into halves
+ let s='<svg viewBox="0 0 390 210" role="img" aria-label="1 나누기 2분의 1 막대">';
+ s+=box(30,50,330,56,'f-mint','class="s-main"');
+ s+=line(195,50,195,106,'s-main');
+ s+=txt(112,86,'tt','1/2')+txt(278,86,'tt','1/2');
+ s+=txt(30,36,'tq','길이 1');
+ s+=txt(195,152,'tm','1 안에 1/2이 2개 → 1 ÷ 1/2 = 2');
+ s+=txt(195,186,'tp','나누는 수를 뒤집어 곱하기: 1 × 2/1 = 2');
+ s+='</svg>'; return s;
+},
+u13(){ // 100 grid, 35 filled
+ let s='<svg viewBox="0 0 390 250" role="img" aria-label="백분율 100칸 그리드">';
+ const gx=30,gy=40,c=18.4;
+ for(let r=0;r<10;r++)for(let cI=0;cI<10;cI++){
+   const filled=(r*10+cI)<35;
+   s+=box(gx+cI*c,gy+r*c,c,c,filled?'f-peach':'f-none','class="s-main"');
+ }
+ s+=txt(115,232,'tp','35칸 = 35%');
+ s+=txt(300,90,'ts','비율 =');
+ s+=txt(300,114,'ts','비교하는 양 ÷ 기준량');
+ s+=txt(300,146,'tq','기준이 100이면 그게 %!');
+ s+=txt(300,182,'tm','12 : 18 → 2 : 3 (÷6)');
+ s+='</svg>'; return s;
+},
+u14(){ // proportion X + distribution bars
+ let s='<svg viewBox="0 0 390 260" role="img" aria-label="비례식 X자와 비례배분">';
+ s+=txt(95,40,'tt','2 : 3 = 4 : x');
+ s+=line(60,64,130,144,'s-red')+line(130,64,60,144,'s-red');
+ s+=txt(48,70,'tq','2')+txt(142,70,'tq','3')+txt(48,162,'tq','4')+txt(142,162,'tp','x');
+ s+=txt(95,192,'ts','대각선 곱이 같아요!');
+ s+=txt(95,216,'tq','3×4 = 2×x → x = 6');
+ s+=txt(300,60,'tq','480원을 2:3으로');
+ s+=box(230,74,80,40,'f-mint','class="s-main"');
+ s+=box(310,74,120,40,'f-sky','class="s-main"');
+ s+=txt(270,100,'tt','192')+txt(370,100,'tt','288');
+ s+=txt(300,146,'tq','한 몫 = 480÷5 = 96');
+ s+=txt(300,172,'tq','96×2=192 · 96×3=288');
+ s+=txt(195,240,'tm','비의 합이 곧 몫의 개수!');
+ s+='</svg>'; return s;
+},
+u15(){ // pairs + flows
+ let s='<svg viewBox="0 0 390 270" role="img" aria-label="짝꿍 수와 암산 흐름">';
+ const pairs=[[74,'2',134,'5','→10'],[184,'4',244,'25','→100'],[294,'8',354,'125','→1000']];
+ pairs.forEach(p=>{
+  s+=circ(p[0],54,20,'f-mint','class="s-main"')+txt(p[0],61,'tt',p[1]);
+  s+=circ(p[2],54,20,'f-sky','class="s-main"')+txt(p[2],61,'tt',p[3]);
+  s+=line(p[0]+24,54,p[2]-24,54,'s-red');
+  s+=txt((p[0]+p[2])/2,26,'tp',p[4]);
+ });
+ s+=txt(195,104,'tq','짝꿍을 먼저 만나게!');
+ s+=box(30,130,80,44,'f-gold','class="s-main"')+txt(70,158,'tt','24×5');
+ s+='<path class="arw" d="M 118 152 L 152 152" marker-end="url(#ar4)"/>';
+ s+=box(160,130,90,44,'f-gold','class="s-main"')+txt(205,158,'tq','12 (÷2)');
+ s+='<path class="arw" d="M 258 152 L 292 152" marker-end="url(#ar4)"/>';
+ s+=box(300,130,64,44,'f-gold','class="s-main"')+txt(332,158,'tt','120');
+ s+=box(30,196,80,44,'f-gold','class="s-main"')+txt(70,224,'tt','28×9');
+ s+=txt(255,224,'tp','28×10 − 28 = 252');
+ s+=txt(255,250,'tq','×9는 10배 하고 빼기!');
+ s+='<defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--quiet)"/></marker></defs>';
+ s+='</svg>'; return s;
+},
+u16(){ // digit sum
+ let s='<svg viewBox="0 0 390 220" role="img" aria-label="자릿수 합 판정법">';
+ const ds=['4','7','2','5'];
+ ds.forEach((d,i)=>{s+=box(40+i*56,50,46,52,'f-mint','class="s-main"')+txt(63+i*56,86,'tt',d);if(i<3)s+=txt(93+i*56,86,'tq','+')});
+ s+='<path class="arw" d="M 262 76 L 290 76" marker-end="url(#ar5)"/>';
+ s+=box(296,50,60,52,'f-sky','class="s-main"')+txt(326,86,'tt','18');
+ s+=txt(195,142,'tm','자릿수 합 18 → 3의 배수!');
+ s+=txt(195,170,'tp','18은 9의 배수 → 4725는 9의 배수!');
+ s+=txt(195,198,'tq','끝자리 5 → 5의 배수도 확정 (스캔 1초)');
+ s+='<defs><marker id="ar5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--quiet)"/></marker></defs>';
+ s+='</svg>'; return s;
+},
+u17(){ // butterfly cross
+ let s='<svg viewBox="0 0 390 260" role="img" aria-label="나비 크로스 공식과 L자 나누기">';
+ s+=txt(60,44,'tq','5/6')+txt(170,44,'tq','3/8');
+ s+=line(60,60,60,96,'s-main')+line(170,60,170,96,'s-main');
+ s+=txt(60,86,'tt','5')+txt(170,86,'tt','3');
+ s+=txt(60,122,'tt','6')+txt(170,122,'tt','8');
+ s+=line(76,70,154,110,'s-red')+line(154,70,76,110,'s-red');
+ s+=txt(115,148,'tp','분자: 5×8 + 3×6 = 58');
+ s+=txt(115,174,'ts','분모: 6×8 = 48');
+ s+=txt(115,200,'tm','→ 58/48 = 29/24');
+ // L division right
+ s+=line(278,60,278,150,'s-main')+line(278,60,296,60,'s-main');
+ s+=txt(264,92,'tt','2')+txt(308,92,'tt','6')+txt(362,92,'tt','8');
+ s+=txt(264,136,'tq','')+txt(308,136,'tt','3')+txt(362,136,'tt','4');
+ s+=txt(115,232,'tq','분모 = 2×3×4 = 24');
+ s+=txt(195,256,'tp','곱셈은 대각선 미리 약분: 4/9 × 3/8 = 1/6');
+ s+='</svg>'; return s;
+},
+qnet(){ // quiz svg: cross net with numbers
+ let s='<svg viewBox="0 0 390 400" role="img" aria-label="직육면체 전개도">';
+ const cells={'1':[123,20],'2':[41,102],'3':[123,102],'4':[205,102],'5':[123,184],'6':[123,266]};
+ Object.keys(cells).forEach(k=>{
+  const p=cells[k];
+  s+=box(p[0],p[1],82,82,'f-mint','class="s-main"');
+  s+=txt(p[0]+41,p[1]+56,'tt',k,34);
+ });
+ s+=txt(195,384,'tq','이 전개도를 접으면?');
+ s+='</svg>'; return s;
+}
+};
+
+/* ================= 저장 (항목별 개별 키) ================= */
+function sget(k,d){try{var v=localStorage.getItem('hg.'+k);return v===null?d:v}catch(e){return d}}
+function sset(k,v){try{localStorage.setItem('hg.'+k,String(v))}catch(e){}}
+function sdel(k){try{localStorage.removeItem('hg.'+k)}catch(e){}}
+function wrongKeys(){var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('hg.w.')===0)out.push(k.slice(5))}}catch(e){}return out}
+function bestOf(uid){return parseInt(sget('best.'+uid,'0'),10)||0}
+function totalStars(){var t=0;UNITS.forEach(function(u){t+=bestOf(u.id)});return t}
+function doneCount(){var t=0;UNITS.forEach(function(u){if(sget('done.'+u.id,'')==='1')t++});return t}
+
+/* ================= 상태 ================= */
+var view={name:'home',filter:'all',unit:null};
+var qz=null; // {mode:'unit'|'wrong', list:[{u,i}], idx, correct, picked, revealed}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function lvName(l){return l==='s'?'🌱 기초':(l==='m'?'🌿 보통':'🔥 도전')}
+function lvCls(l){return l==='s'?'s':(l==='m'?'m':'h')}
+function unumCls(u){return u.cat==='비법'?'gz':(u.g==='5'?'g5':'g6')}
+
+/* ================= 렌더 ================= */
+var app=document.getElementById('app'), bnav=document.getElementById('bnav');
+
+function renderNav(){
+  var n=wrongKeys().length;
+  bnav.innerHTML=
+   '<div class="in">'+
+   '<button id="nav-home" class="'+(view.name!=='wrong'?'on':'')+'"><span class="ico">🏠</span>홈</button>'+
+   '<button id="nav-wrong" class="'+(view.name==='wrong'?'on':'')+'"><span class="ico">📓</span>오답노트'+(n?'<span class="nb">'+n+'</span>':'')+'</button>'+
+   '<a class="hubexit" href="../"><span class="ico">📚</span>공부방</a>'+
+   '</div>';
+  document.getElementById('nav-home').onclick=function(){view={name:'home',filter:view.filter||'all',unit:null};qz=null;render()};
+  document.getElementById('nav-wrong').onclick=function(){view={name:'wrong'};qz=null;render()};
+}
+
+function homeHTML(){
+  var filters=[['all','전체'],['g5','초5 핵심'],['g6','초6 핵심'],['geo','도형'],['calc','연산·비율'],['tip','⚡ 계산 비법']];
+  function match(u){
+    if(view.filter==='g5')return u.g==='5';
+    if(view.filter==='g6')return u.g==='6';
+    if(view.filter==='geo')return u.cat==='도형';
+    if(view.filter==='calc')return u.cat==='연산·비율';
+    if(view.filter==='tip')return u.cat==='비법';
+    return true;
+  }
+  var counts={all:UNITS.length,g5:0,g6:0,geo:0,calc:0,tip:0};
+  UNITS.forEach(function(u){
+    if(u.g==='5')counts.g5++;else counts.g6++;
+    if(u.cat==='도형')counts.geo++;else if(u.cat==='연산·비율')counts.calc++;else counts.tip++;
+  });
+  var chips=filters.map(function(f){
+    var c=f[0]==='all'?counts.all:counts[f[0]];
+    return '<button class="chip'+(view.filter===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+' ('+c+')</button>';
+  }).join('');
+  var list=UNITS.filter(match).map(function(u,i){
+    var num=UNITS.indexOf(u)+1;
+    var b=bestOf(u.id), dn=sget('done.'+u.id,'')==='1';
+    return '<button class="ucard" data-u="'+u.id+'">'+
+      '<span class="unum '+unumCls(u)+'">'+num+'</span>'+
+      '<span class="utit"><span class="t">'+esc(u.title)+'</span>'+
+      '<span class="m">[초'+u.g+'] '+u.cat+' · 퀴즈 4문항</span></span>'+
+      '<span class="ustate">'+(b?'<span class="st">⭐ '+b+'/4</span>':'')+(dn?'<br><span class="done">🏁 완료 스탬프</span>':'')+'</span>'+
+      '</button>';
+  }).join('');
+  return '<header class="mast"><div class="mast-row"><div>'+
+    '<div class="sub jua">초5·6 겨울방학 특훈</div>'+
+    '<h1 class="jua">📐 초5·6<br>수학 탐험대</h1>'+
+    '</div><div class="starpill">⭐ <span class="jua">'+totalStars()+'</span> / 68</div></div>'+
+    '<p class="sub">17단원 개념 + 난이도별 퀴즈 68문제 + 오답노트</p></header>'+
+    '<div class="chips">'+chips+'</div>'+
+    '<div class="plist">'+list+'</div>';
+}
+
+function lessonHTML(u){
+  var num=UNITS.indexOf(u)+1;
+  var h='<header class="lhead">'+
+    '<button class="lback" id="lback">‹ 홈으로</button>'+
+    '<div class="badges"><span class="badge mint">초'+u.g+'학년</span><span class="badge sky">'+u.cat+'</span><span class="badge gold">'+num+'번째 단원</span></div>'+
+    '<h2 class="jua">'+esc(u.title)+'</h2></header>';
+  h+='<section class="card"><h3 class="jua">한 줄 비유</h3><div class="analogy">'+esc(u.analogy)+'</div></section>';
+  h+='<section class="card"><h3 class="jua">그림으로 쏙쏙</h3><div class="hero">'+SVGS[u.id]()+'</div></section>';
+  h+='<section class="card"><h3 class="jua">단계별 따라하기</h3><div class="steps">'+
+    u.steps.map(function(st,i){return '<div class="step"><span class="n">'+(i+1)+'</span><p>'+esc(st)+'</p></div>'}).join('')+
+    '</div></section>';
+  h+='<section class="gotcha"><span class="gt">✋ 자주 헷갈리는 포인트!</span><p>'+esc(u.confuse)+'</p></section>';
+  var b=bestOf(u.id), dn=sget('done.'+u.id,'')==='1';
+  h+='<section class="card" id="quizzone"><h3 class="jua">퀴즈 3단계</h3>'+
+    '<p class="sub" style="margin:0 0 4px;color:var(--quiet);font-size:14px">🌱 기초 2문항 · 🌿 보통 1문항 · 🔥 도전 1문항</p>'+
+    (b?'<p class="sub" style="color:var(--gold);font-weight:700;font-size:14px">최고 기록: ⭐ '+b+'/4</p>':'')+
+    '<button class="next" id="qstart">'+(b?'다시 도전하기':'퀴즈 풀기')+'</button>'+
+    (dn?'<div style="text-align:center"><span class="stamp">🏁 단원 완료!</span></div>':'')+
+    '</section>';
+  return h;
+}
+
+function wrongHTML(){
+  var keys=wrongKeys();
+  var h='<header class="lhead"><div class="badges"><span class="badge gold">오답노트</span></div>'+
+    '<h2 class="jua">📓 틀린 문제 모음</h2>'+
+    '<p class="sub" style="color:var(--quiet);font-size:14px;margin:4px 0 0">맞히면 자동으로 사라져요!</p></header>';
+  if(!keys.length){
+    return h+'<div class="empty">아직 틀린 문제가 없어요.<br>퀴즈를 풀다가 틀리면 여기에 모여요!</div>';
+  }
+  h+='<section class="card" style="padding:12px 16px"><button class="next" id="wstart" style="margin-top:0">오답만 다시 풀기 ('+keys.length+'문제)</button></section>';
+  h+=keys.map(function(k){
+    var p=k.split('.'), u=UNITS.find(function(x){return x.id===p[0]}), qi=parseInt(p[1],10);
+    if(!u||!u.quiz[qi])return '';
+    return '<button class="wrow" data-u="'+u.id+'" data-i="'+qi+'"><span class="wt">'+esc(u.quiz[qi].q)+'</span><span class="wu">[초'+u.g+'] '+esc(u.title)+'</span></button>';
+  }).join('');
+  return h;
+}
+
+function quizHTML(){
+  var item=qz.list[qz.idx], u=UNITS.find(function(x){return x.id===item.u}), Q=u.quiz[item.i];
+  var h='<header class="lhead"><button class="lback" id="qback">‹ 나가기</button>'+
+    '<div class="qmeta"><span class="lvl '+lvCls(Q.lv)+'">'+lvName(Q.lv)+'</span>'+
+    '<span class="qcount">'+(qz.idx+1)+' / '+qz.list.length+'</span></div>';
+  h+='<div class="card"><p class="qq">'+esc(Q.q)+'</p>';
+  if(Q.svg)h+='<div class="qsvg">'+SVGS[Q.svg]()+'</div>';
+  var picked=qz.picked;
+  h+='<div>';
+  Q.o.forEach(function(op,oi){
+    var cls='qbtn';
+    if(picked!==null){
+      if(oi===Q.a)cls+=picked===oi?' sel-ok':' reveal-ok';
+      else if(oi===picked)cls+=' sel-no';
+    }
+    h+='<button class="'+cls+'" data-o="'+oi+'"'+(picked!==null?' disabled':'')+'>'+esc(op)+'</button>';
+  });
+  h+='</div>';
+  if(picked!==null){
+    var ok=picked===Q.a;
+    h+='<div class="expl"><span class="et">'+(ok?'⭐ 정답이에요!':'💔 아쉬워요! 정답: '+esc(Q.o[Q.a]))+'</span><p>'+esc(Q.ex)+'</p></div>';
+    h+='<button class="next" id="qnext">'+(qz.idx+1<qz.list.length?'다음 문제 →':'결과 보기')+'</button>';
+  }
+  h+='<div class="dots">'+qz.list.map(function(_,di){
+    var m=qz.marks[di], c='dot';
+    if(m===true)c+=' ok'; else if(m===false)c+=' no';
+    else if(di===qz.idx)c+=' now';
+    return '<span class="'+c+'"></span>';
+  }).join('')+'</div>';
+  h+='</div></header>';
+  return h;
+}
+
+function quizResultHTML(){
+  var total=qz.list.length, c=qz.correct;
+  var h='<header class="lhead"><button class="lback" id="qback">‹ 나가기</button></header>';
+  h+='<section class="card result">'+
+    '<div class="big jua">'+(c===total?'완벽해요! 🎉':(c*2>=total?'잘했어요! 👍':'다시 한번! 💪'))+'</div>'+
+    '<div class="jua big" style="font-size:40px;color:var(--gold)">⭐ '+c+' / '+total+'</div>'+
+    '<p class="sub2">'+(c===total?'모두 맞혔으니 단원 완료 스탬프 획득!':'틀린 문제는 오답노트로 이동했어요.')+'</p>';
+  if(qz.mode==='unit'&&c===total)h+='<span class="stamp">🏁 단원 완료!</span>';
+  h+='<button class="next" id="qback2">돌아가기</button></section>';
+  return h;
+}
+
+function render(){
+  renderNav();
+  if(qz){
+    app.innerHTML=(qz.finished?quizResultHTML():quizHTML());
+    bindQuiz();
+  }else if(view.name==='home'&&view.unit){
+    app.innerHTML=lessonHTML(view.unit);
+    document.getElementById('lback').onclick=function(){view.unit=null;window.scrollTo(0,0);render()};
+    document.getElementById('qstart').onclick=function(){
+      var list=view.unit.quiz.map(function(_,i){return {u:view.unit.id,i:i}});
+      qz={mode:'unit',list:list,idx:0,correct:0,picked:null,finished:false,marks:[]};
+      render();
+    };
+  }else if(view.name==='home'){
+    app.innerHTML=homeHTML();
+    document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){view.filter=c.getAttribute('data-f');render()}});
+    document.querySelectorAll('.ucard').forEach(function(c){c.onclick=function(){
+      view.unit=UNITS.find(function(x){return x.id===c.getAttribute('data-u')});window.scrollTo(0,0);render()}});
+  }else if(view.name==='wrong'&&qz!==null){
+  }else{
+    app.innerHTML=wrongHTML();
+    var ws=document.getElementById('wstart');
+    if(ws)ws.onclick=function(){
+      var list=wrongKeys().map(function(k){var p=k.split('.');return {u:p[0],i:parseInt(p[1],10)}});
+      if(!list.length)return;
+      qz={mode:'wrong',list:list,idx:0,correct:0,picked:null,finished:false,marks:[]};
+      render();
+    };
+    document.querySelectorAll('.wrow').forEach(function(c){c.onclick=function(){
+      var uid=c.getAttribute('data-u'), qi=parseInt(c.getAttribute('data-i'),10);
+      view={name:'home',filter:view.filter,unit:UNITS.find(function(x){return x.id===uid})};
+      var list=view.unit.quiz.map(function(_,i){return {u:uid,i:i}});
+      qz={mode:'unit',list:list,idx:qi,correct:0,picked:null,finished:false,marks:[]};
+      render();
+    }});
+  }
+}
+
+function bindQuiz(){
+  var back=document.getElementById('qback');
+  if(back)back.onclick=function(){qz=null;window.scrollTo(0,0);render()};
+  var back2=document.getElementById('qback2');
+  if(back2)back2.onclick=function(){qz=null;window.scrollTo(0,0);render()};
+  document.querySelectorAll('.qbtn').forEach(function(b){
+    b.onclick=function(){
+      if(qz.picked!==null)return;
+      var oi=parseInt(b.getAttribute('data-o'),10);
+      var item=qz.list[qz.idx], u=UNITS.find(function(x){return x.id===item.u}), Q=u.quiz[item.i];
+      qz.picked=oi;
+      var ok=oi===Q.a;
+      qz.marks[qz.idx]=ok;
+      if(ok)qz.correct++;
+      qz.okFlag=ok;
+      if(!ok)sset('w.'+u.id+'.'+item.i,'1');
+      if(qz.mode==='wrong'&&ok)sdel('w.'+u.id+'.'+item.i);
+      render();
+    };
+  });
+  var nx=document.getElementById('qnext');
+  if(nx)nx.onclick=function(){
+    var item=qz.list[qz.idx];
+    if(qz.idx+1<qz.list.length){qz.idx++;qz.picked=null;qz.okFlag=false;render();window.scrollTo(0,0)}
+    else{
+      // record results
+      if(qz.mode==='unit'){
+        var b=bestOf(item.u);
+        if(qz.correct>b)sset('best.'+item.u,qz.correct);
+        if(qz.correct===qz.list.length)sset('done.'+item.u,'1');
+      }
+      qz.finished=true;render();
+    }
+  };
+}
+
+render();
+window.__QA__=function(){
+  return {units:UNITS.map(function(u){return {id:u.id,g:u.g,cat:u.cat,title:u.title,
+    quiz:u.quiz.map(function(Q){return {lv:Q.lv,q:Q.q,o:Q.o,a:Q.a,ex:Q.ex,svg:Q.svg||null}})}})};
+};
+</script>
+</body>
+</html>

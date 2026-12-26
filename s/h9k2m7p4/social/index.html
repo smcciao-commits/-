@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f2e7">
+<title>사회·역사 암기방</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="사회·역사 암기방">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{
+  --ground:#f7f2e7; --card:#fffdf8; --fill:#f2ecdd;
+  --ink:#3a3222; --quiet:#6b6352; --faint:#938a78;
+  --mint:#1b6f56; --mint-soft:#d9efe6; --on-mint:#ffffff;
+  --sky:#2a6299; --sky-soft:#dbe9f6;
+  --peach:#a04e2b; --peach-soft:#f8e0d4;
+  --gold:#84601a; --gold-soft:#f5ecd2;
+  --red:#b3382c; --red-soft:#f7dfd9;
+  --hist:#8a4718; --hist-soft:#f7e2d0; --on-hist:#ffffff;
+  --soc:#155e6b; --soc-soft:#d8eef2; --on-soc:#ffffff;
+  --line:rgba(58,50,34,.13);
+  --skybg:#e5f2fa; --seabg:#bfe0f2; --land:#cfe3b4; --mtn:#9cb98b; --mtn2:#86a878;
+  --on-acc:#ffffff;
+  --r:20px; --r2:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#161410; --card:#211e17; --fill:#2a261d;
+    --ink:#f0e9da; --quiet:#b5ac98; --faint:#857d6b;
+    --mint:#5cc7a6; --mint-soft:rgba(92,199,166,.16); --on-mint:#12241d;
+    --sky:#7fb3e3; --sky-soft:rgba(127,179,227,.16);
+    --peach:#eb9a76; --peach-soft:rgba(235,154,118,.16);
+    --gold:#dfba6a; --gold-soft:rgba(223,186,106,.15);
+    --red:#f0907f; --red-soft:rgba(240,144,127,.15);
+    --hist:#f2b27a; --hist-soft:rgba(242,178,122,.16); --on-hist:#1d130a;
+    --soc:#7fd0dc; --soc-soft:rgba(127,208,220,.16); --on-soc:#0c1d20;
+    --line:rgba(240,233,218,.14);
+    --skybg:#1b2936; --seabg:#163a52; --land:#2c4132; --mtn:#3a5a48; --mtn2:#2f4b3b;
+    --on-acc:#141a1e;
+  }
+}
+.acc-mint{--acc:#1b6f56;--acc-soft:#d9efe6}
+.acc-sky{--acc:#2a6299;--acc-soft:#dbe9f6}
+.acc-leaf{--acc:#3b7628;--acc-soft:#e2f0d8}
+.acc-lilac{--acc:#624a9c;--acc-soft:#ece4f7}
+.acc-gold{--acc:#84601a;--acc-soft:#f5ecd2}
+.acc-peach{--acc:#a04e2b;--acc-soft:#f8e0d4}
+.acc-teal{--acc:#1a6f7e;--acc-soft:#d8eef2}
+.acc-rose{--acc:#a03a5f;--acc-soft:#f6dfe8}
+@media (prefers-color-scheme: dark){
+  .acc-mint{--acc:#5cc7a6;--acc-soft:rgba(92,199,166,.16)}
+  .acc-sky{--acc:#7fb3e3;--acc-soft:rgba(127,179,227,.16)}
+  .acc-leaf{--acc:#8ccb70;--acc-soft:rgba(140,203,112,.16)}
+  .acc-lilac{--acc:#b39ce8;--acc-soft:rgba(179,156,232,.16)}
+  .acc-gold{--acc:#dfba6a;--acc-soft:rgba(223,186,106,.15)}
+  .acc-peach{--acc:#eb9a76;--acc-soft:rgba(235,154,118,.16)}
+  .acc-teal{--acc:#62c0d0;--acc-soft:rgba(98,192,208,.16)}
+  .acc-rose{--acc:#eb9ab4;--acc-soft:rgba(235,154,180,.16)}
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px; line-height:1.55; word-break:keep-all; overflow-wrap:break-word;
+  min-height:100%; overflow-x:hidden;
+}
+.jua{font-family:Jua,Pretendard,system-ui,sans-serif; font-weight:400; letter-spacing:-.01em}
+.wrap{max-width:620px; margin:0 auto; padding:18px 16px calc(92px + env(safe-area-inset-bottom)); overflow-x:hidden}
+button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; transition:transform .12s ease-out}
+button:active{transform:scale(.97)}
+button[disabled]{cursor:default}
+input,select{font:inherit; color:inherit}
+
+/* header */
+.mast{padding:8px 2px 4px}
+.mast-row{display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.mast h1{margin:2px 0 0; font-size:27px; line-height:1.2; color:var(--ink); text-wrap:balance}
+.mast .sub{margin:2px 0 0; color:var(--quiet); font-size:13.5px}
+.starpill{display:flex; align-items:center; gap:6px; white-space:nowrap; background:var(--gold-soft); color:var(--gold); border-radius:999px; padding:7px 13px; font-size:15px; font-weight:700}
+.starpill .jua{font-size:17px}
+
+/* halls */
+.halls{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+.hall{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-height:86px; padding:10px 8px; border-radius:var(--r); background:var(--card); color:var(--quiet); border:2px solid var(--line); line-height:1.15; text-align:center}
+.hall .hi{font-size:26px; line-height:1.1}
+.hall .hn{font-family:Jua,Pretendard,sans-serif; font-size:22px}
+.hall .hc{font-size:12px; font-weight:800; opacity:.85}
+.hall.on.hist{background:var(--hist); color:var(--on-hist); border-color:var(--hist)}
+.hall.on.soc{background:var(--soc); color:var(--on-soc); border-color:var(--soc)}
+.hallsub{margin:8px 2px 0; font-size:13.5px; font-weight:700; color:var(--quiet)}
+
+/* utils */
+.utils{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px}
+.util{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:58px; border-radius:14px; background:var(--card); border:1.5px solid var(--line); font-size:13.5px; font-weight:800; color:var(--ink); line-height:1.2}
+.util .ui{font-size:19px; line-height:1}
+.util .ubadge{position:absolute; top:5px; right:8px; min-width:19px; height:19px; padding:0 5px; border-radius:999px; background:var(--red); color:#ffffff; font-size:11.5px; display:flex; align-items:center; justify-content:center}
+@media (prefers-color-scheme: dark){ .util .ubadge,.bnav .nb{color:#2a1410} }
+
+/* unit list */
+.plist{display:flex; flex-direction:column; gap:10px; padding:12px 0 0}
+.ucard{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--card); border-radius:var(--r); padding:14px 14px; min-height:74px}
+.unum{flex:0 0 auto; width:48px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-family:Jua,Pretendard,sans-serif; font-size:19px; background:var(--acc-soft); color:var(--acc)}
+.utit{flex:1 1 auto; min-width:0}
+.utit .t{display:block; font-size:17px; font-weight:800; line-height:1.3}
+.utit .m{display:block; margin-top:2px; color:var(--quiet); font-size:12.5px; font-weight:600}
+.ustate{flex:0 0 auto; text-align:right}
+.ustate .st{font-size:13px; font-weight:800; color:var(--gold); white-space:nowrap}
+.ustate .done{display:inline-block; margin-top:3px; font-size:12px; font-weight:800; color:var(--mint); white-space:nowrap}
+
+/* lesson */
+.lback{display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 6px; color:var(--quiet); font-size:14.5px; font-weight:800}
+.lhead{padding:2px 2px 6px}
+.lhead h2{margin:2px 0 0; font-size:25px; line-height:1.25; text-wrap:balance}
+.lhead .sub{color:var(--quiet); font-size:14px; margin:4px 0 0}
+.badges{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap}
+.badge{font-size:12.5px; font-weight:800; border-radius:999px; padding:3px 10px; background:var(--acc-soft,var(--mint-soft)); color:var(--acc,var(--mint))}
+.badge.gold{background:var(--gold-soft); color:var(--gold)}
+.badge.sky{background:var(--sky-soft); color:var(--sky)}
+
+/* tabs (4) */
+.ltabs{display:flex; gap:6px; margin:12px 0 2px; min-width:0}
+.ltab{flex:1 1 0; min-width:0; min-height:56px; padding:5px 2px; border-radius:14px; background:var(--card); color:var(--quiet); font-size:13px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border:1.5px solid var(--line); line-height:1.2; text-align:center}
+.ltab .li{font-size:19px; line-height:1.1}
+.ltab.on{background:var(--acc); color:var(--on-acc); border-color:var(--acc)}
+
+.card{background:var(--card); border-radius:var(--r); padding:14px 14px; margin-top:12px}
+.card h3{margin:0 0 4px; font-size:18px}
+.card .sub{color:var(--quiet); font-size:14px; margin:2px 0 0; font-weight:600}
+.labsvg{width:100%; height:auto; display:block; touch-action:manipulation; user-select:none; -webkit-user-select:none}
+.hint{margin:8px 0 0; font-size:14.5px; color:var(--quiet); font-weight:700}
+
+/* segmented */
+.seg{display:flex; gap:8px; margin-top:10px; min-width:0}
+.seg button{flex:1 1 0; min-width:0; min-height:46px; padding:6px 4px; border-radius:14px; background:var(--fill); font-size:14.5px; font-weight:800; color:var(--quiet); display:flex; align-items:center; justify-content:center; gap:3px; line-height:1.25; text-align:center; border:1.5px solid transparent}
+.seg button.on{background:var(--acc,var(--mint)); color:var(--on-acc,#fff)}
+.seg.mapm{margin-top:0; margin-bottom:10px}
+
+/* map info */
+.minfo{margin-top:10px; background:var(--acc-soft); border-radius:14px; padding:12px 14px}
+.minfo b{font-size:17.5px; display:block; font-family:Jua,Pretendard,sans-serif; font-weight:400; line-height:1.3}
+.minfo p{margin:4px 0 0; font-size:15.5px; line-height:1.55; font-weight:600}
+.chips2{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.chips2 span{font-size:12.5px; font-weight:800; background:var(--card); color:var(--acc); border-radius:999px; padding:3px 10px}
+
+.core3 ol{margin:6px 0 0; padding-left:22px; font-size:15.5px; line-height:1.6; font-weight:600}
+.core3 li{margin-top:4px}
+
+/* buttons */
+.next{width:100%; min-height:52px; margin-top:12px; border-radius:14px; background:var(--mint); color:var(--on-mint); font-size:16.5px; font-weight:800}
+.next.acc{background:var(--acc); color:var(--on-acc)}
+
+/* terms */
+.tgroup{margin-top:14px}
+.tgroup h3{margin:0 0 2px; font-size:17px; display:flex; align-items:center; gap:8px}
+.tgroup h3 .unum{width:44px; height:34px; font-size:15px; border-radius:10px}
+.tcard{display:block; width:100%; text-align:left; background:var(--card); border-radius:var(--r2); padding:12px 14px; margin-top:8px}
+.tword{font-family:Jua,Pretendard,sans-serif; font-size:21px; line-height:1.25; color:var(--ink)}
+.hchars{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+.ch{display:inline-flex; flex-direction:column; align-items:center; background:var(--acc-soft); border-radius:10px; padding:4px 9px; line-height:1.15}
+.ch b{font-size:19px; color:var(--acc); font-weight:800}
+.ch i{font-style:normal; font-size:11.5px; color:var(--quiet); font-weight:700; margin-top:2px; white-space:nowrap}
+.tmean{margin-top:8px; font-size:15.5px; line-height:1.5; font-weight:600}
+.tfun{margin-top:6px; font-size:14px; line-height:1.5; color:var(--quiet); font-weight:600}
+.reveal{display:none; margin-top:8px; font-size:14px; font-weight:800; color:var(--acc)}
+.thide .tcard:not(.open) .tmean,.thide .tcard:not(.open) .tfun{display:none}
+.thide .tcard:not(.open) .reveal{display:block}
+.tbtn-row{display:flex; gap:8px; align-items:center; margin-top:12px; flex-wrap:wrap}
+.chip{flex:0 0 auto; min-height:44px; padding:7px 15px; border-radius:999px; background:var(--card); color:var(--quiet); font-size:14.5px; font-weight:800; border:1.5px solid var(--line); white-space:nowrap}
+.chip.on{background:var(--mint); color:var(--on-mint); border-color:var(--mint)}
+
+/* mem phrase cards */
+.mcard{background:var(--card); border-radius:var(--r2); padding:12px 14px; margin-top:8px}
+.msent{font-size:16.5px; line-height:2; font-weight:700; color:var(--ink)}
+.msent.hide{cursor:pointer}
+.msent.fill{line-height:2.3}
+.kw{color:var(--acc); font-weight:800; border-bottom:2.5px solid var(--acc); padding:0 1px}
+.kwb{display:inline-flex; align-items:center; justify-content:center; min-width:58px; min-height:34px; padding:0 8px; margin:0 2px; border-radius:8px; background:var(--acc-soft); color:var(--acc); border:1.5px dashed var(--acc); font-weight:800; font-size:14px; vertical-align:middle; letter-spacing:1px; line-height:1.2}
+.kwblank{display:inline-flex; align-items:center; justify-content:center; min-width:62px; min-height:44px; padding:0 10px; margin:2px 3px; border-radius:10px; border:1.5px dashed var(--acc); background:var(--fill); color:var(--quiet); font-weight:800; font-size:15px; vertical-align:middle; line-height:1.2}
+.kwblank.sel{border-style:solid; background:var(--acc-soft); color:var(--acc)}
+.mfoot{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:8px}
+.mhint{font-size:12.5px; font-weight:700; color:var(--quiet); flex:1 1 auto; min-width:0}
+.mbtnrow{display:flex; gap:6px; flex:0 0 auto}
+.membtn{min-height:44px; padding:6px 14px; border-radius:999px; background:var(--fill); color:var(--ink); font-size:14px; font-weight:800; white-space:nowrap}
+.membtn.on{background:var(--mint); color:var(--on-mint)}
+.mredo{min-height:44px; padding:6px 12px; border-radius:999px; background:var(--fill); color:var(--quiet); font-size:14px; font-weight:800; white-space:nowrap}
+.opts{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+.opt{min-height:46px; padding:8px 14px; border-radius:12px; background:var(--fill); color:var(--ink); font-size:15.5px; font-weight:800; line-height:1.25; border:1.5px solid transparent}
+.opt.no{background:var(--red-soft); color:var(--red); text-decoration:line-through}
+.mmsg{margin-top:6px; font-size:13.5px; font-weight:800; color:var(--red)}
+.mdone{margin-top:8px; background:var(--mint-soft); color:var(--mint); border-radius:12px; padding:9px 12px; font-size:14.5px; font-weight:800}
+.mprog{font-size:13.5px; font-weight:800; color:var(--acc)}
+
+/* quiz */
+.qbtn{width:100%; min-height:54px; border-radius:var(--r2); margin-top:8px; padding:12px 14px; background:var(--fill); font-size:16px; font-weight:700; text-align:left; line-height:1.4}
+.qbtn.sel-ok{background:var(--mint); color:var(--on-mint)}
+.qbtn.sel-no{background:var(--red); color:#ffffff}
+.qbtn.reveal-ok{background:var(--mint-soft); color:var(--mint); font-weight:800}
+.qmeta{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px}
+.lvl{font-size:13px; font-weight:800; border-radius:999px; padding:4px 11px}
+.lvl.s{background:var(--mint-soft); color:var(--mint)}
+.lvl.m{background:var(--sky-soft); color:var(--sky)}
+.lvl.h{background:var(--peach-soft); color:var(--peach)}
+.qcount{color:var(--quiet); font-size:13.5px; font-weight:800}
+.qq{font-size:17.5px; font-weight:800; line-height:1.5; margin:4px 0 2px}
+.qunit{font-size:13px; font-weight:800; color:var(--acc,var(--mint)); margin:2px 0 0}
+.expl{margin-top:12px; background:var(--sky-soft); border-radius:var(--r2); padding:12px 13px; font-size:15px; line-height:1.6}
+.expl .et{font-weight:800; color:var(--sky); font-size:14px}
+.expl.good{background:var(--mint-soft)} .expl.good .et{color:var(--mint)}
+.expl p{margin:3px 0 0}
+.result{text-align:center; padding:10px 0 4px}
+.result .big{font-family:Jua,Pretendard,sans-serif; font-size:34px; line-height:1.2}
+.result .sub2{color:var(--quiet); margin:6px 0 2px; font-size:15px; font-weight:600}
+.stamp{display:inline-block; margin-top:10px; border:2.5px solid var(--gold); color:var(--gold); border-radius:14px; padding:7px 16px; font-family:Jua,Pretendard,sans-serif; font-size:18px; transform:rotate(-4deg); background:var(--gold-soft)}
+.dots{display:flex; gap:6px; justify-content:center; margin-top:12px}
+.dot{width:9px; height:9px; border-radius:50%; background:var(--line)}
+.dot.ok{background:var(--mint)} .dot.no{background:var(--red)} .dot.now{background:var(--ink)}
+
+/* bottom nav */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:10; background:var(--card); border-top:1px solid var(--line); padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.bnav .in{max-width:620px; margin:0 auto; display:flex}
+.bnav button{flex:1; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--quiet); font-size:12.5px; font-weight:800; position:relative}
+.bnav button.on{color:var(--mint)}
+.bnav .hubexit{flex:.85; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--quiet); font-size:12.5px; font-weight:800; text-decoration:none; position:relative}
+.bnav .ico{font-size:20px; line-height:1}
+.bnav .nb{position:absolute; top:2px; right:calc(50% - 34px); min-width:19px; height:19px; border-radius:999px; background:var(--red); color:#ffffff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 5px}
+
+.wrow{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--card); border-radius:var(--r2); padding:12px 14px; min-height:58px; margin-top:8px}
+.wrow .wt{flex:1; min-width:0; font-size:15px; font-weight:700; line-height:1.45}
+.wrow .wu{flex:0 0 auto; color:var(--quiet); font-size:12.5px; font-weight:800}
+.empty{margin-top:16px; text-align:center; color:var(--quiet); padding:26px 12px; background:var(--card); border-radius:var(--r); font-size:15px; font-weight:600; line-height:1.6}
+.hidden{display:none}
+
+/* svg */
+svg text{font-family:Pretendard,system-ui,sans-serif; font-weight:700}
+.sv-sea{fill:var(--seabg)}
+.sv-land{fill:var(--land)}
+.sv-mtn{fill:var(--mtn)}
+.sv-mtn2{fill:var(--mtn2)}
+.sv-river{fill:none; stroke:#6cb0dc; stroke-width:4; stroke-linecap:round}
+.sv-snow{fill:#ffffff}
+.sv-lbl{fill:var(--ink); font-size:13px; font-weight:800}
+.sv-lbl2{fill:var(--acc); font-size:14.5px; font-weight:800}
+.sv-sub{fill:var(--quiet); font-size:12.5px; font-weight:800}
+.sv-acc{fill:var(--acc); font-weight:800}
+.h-card{paint-order:stroke; stroke:var(--card); stroke-width:5px; stroke-linejoin:round}
+.h-fill{paint-order:stroke; stroke:var(--fill); stroke-width:5px; stroke-linejoin:round}
+.h-sea{paint-order:stroke; stroke:var(--seabg); stroke-width:5px; stroke-linejoin:round}
+.h-land{paint-order:stroke; stroke:var(--land); stroke-width:5px; stroke-linejoin:round}
+/* timeline */
+.tlrow{cursor:pointer}
+.tlbg{fill:var(--fill)}
+.tlrow.on .tlbg{fill:var(--acc-soft); stroke:var(--acc); stroke-width:2}
+.tl-dot{fill:var(--card); stroke:var(--acc); stroke-width:2.5}
+.tlrow.on .tl-dot{fill:var(--acc)}
+.tl-n{fill:var(--acc); font-size:12.5px; font-weight:800}
+.tlrow.on .tl-n{fill:var(--on-acc)}
+.tl-y{fill:var(--quiet); font-size:13px; font-weight:800}
+.tl-l{fill:var(--ink); font-size:14.5px; font-weight:800}
+/* pick groups */
+.pick{cursor:pointer}
+.pk-bg{fill:var(--fill); stroke:transparent; stroke-width:2}
+.pick.on .pk-bg{fill:var(--acc-soft); stroke:var(--acc)}
+.pk-t{fill:var(--ink); font-family:Jua,Pretendard,sans-serif; font-size:17px; font-weight:400}
+.pick.on .pk-t{fill:var(--acc)}
+.pk-s{fill:var(--quiet); font-size:12px; font-weight:800}
+.pk-bg2{fill:var(--fill); stroke:transparent; stroke-width:2}
+.pick.on .pk-bg2{fill:var(--acc); stroke:var(--acc)}
+.pk2-t{fill:var(--ink); font-size:15px; font-weight:800}
+.pick.on .pk2-t{fill:var(--on-acc)}
+.hit{fill:transparent; cursor:pointer}
+.hit.on{fill:var(--acc); fill-opacity:.18; stroke:var(--acc); stroke-width:2.5}
+/* icons */
+.f-stone{fill:#bfb194} .f-stone-d{fill:#8d7d61} .f-cave{fill:#3f3728}
+.f-bronze{fill:#cf9f42} .f-bronze-d{fill:#9a7426}
+.f-pot{fill:#d08a58} .f-pot-d{stroke:#9c5a32; fill:none; stroke-width:2.4; stroke-linecap:round}
+.f-dirt{fill:#dcc9a4} .f-roof{fill:#b8734a}
+.f-trunk{fill:#9a6b3f} .f-leaf{fill:#7cb262} .f-leaf2{fill:#5d9a4c}
+.f-water{fill:#8cc4e4} .f-sun{fill:#f4c24f}
+.f-dune{fill:#e2c37e} .f-pine{fill:#4f8f6a} .f-ice{fill:#d7ecf6}
+.f-fact{fill:var(--card)} .f-house{fill:#c98d62} .f-firm{fill:#7d9fd0}
+.ar-d{stroke:var(--acc); fill:none; stroke-linecap:round}
+.ar-d-h{fill:var(--acc)}
+.ar-u{stroke:var(--sky); fill:none; stroke-linecap:round}
+.ar-u-h{fill:var(--sky)}
+.ar-bg{fill:var(--card)}
+.ar-t{fill:var(--ink); font-size:14.5px; font-weight:800}
+.pick.on .ar-bg{fill:var(--acc)} .pick.on .ar-t{fill:var(--on-acc)}
+.globe-bg{fill:var(--fill); stroke:var(--acc); stroke-width:2.5}
+.lat-line{stroke:var(--quiet); stroke-width:1.8; stroke-dasharray:5 5; opacity:.7}
+.lat-eq{stroke:var(--acc); stroke-width:4; stroke-linecap:round}
+.lat-eq-dash{stroke:var(--quiet); stroke-width:2.2; stroke-dasharray:6 5}
+.globe-t{fill:var(--ink); font-size:13.5px; font-weight:800}
+.globe-ta{fill:var(--acc); font-size:14.5px; font-weight:800}
+.globe-side{fill:var(--quiet); font-size:13px; font-weight:800}
+.node-line{stroke:var(--quiet); stroke-width:2; opacity:.55}
+.s5-band{cursor:pointer}
+.cgrid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:10px}
+.cbtn{min-height:46px; border-radius:12px; background:var(--fill); font-weight:800; font-size:14.5px; color:var(--ink); border:1.5px solid transparent}
+.cbtn.on{background:var(--acc); color:var(--on-acc)}
+.s4h{fill:var(--quiet)}
+.s3c{fill:var(--acc); font-family:Jua,Pretendard,sans-serif; font-size:21px}
+.ar-w{stroke:var(--peach); fill:none; stroke-linecap:round}
+.ar-w-h{fill:var(--peach)}
+.f-trunk-s{stroke:#9a6b3f; fill:none; stroke-width:5; stroke-linecap:round}
+.f-leaf-s{stroke:#5d9a4c; fill:none; stroke-width:4.5; stroke-linecap:round}
+.f-snowline{stroke:#8fbfdc; fill:none; stroke-width:2.5; stroke-linecap:round}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav class="bnav" id="bnav"></nav>
+<script>
+/* ================= 데이터: 2022 개정 초5·초6 사회·역사 12챕터 ================= */
+const HALLS={
+ hist:{key:'hist', name:'역사관', icon:'🏛️', sub:'초5-2 전체 + 초6-1 1단원 · 연대기 순으로 배워요'},
+ soc:{key:'soc', name:'사회관', icon:'🌍', sub:'초5-1 전체 + 초6-1 2·3단원 + 초6-2 전체 · 영역별로 배워요'}
+};
+
+const UNITS=[
+/* ---------- 🏛️ 역사관 ---------- */
+{id:'H1', hall:'hist', num:'H1', emoji:'🪨', acc:'gold', sem:'초5-2', code:'6사04-01', title:'선사 시대 & 고조선',
+ core:[
+  '도구와 생활: 구석기(뗀석기·이동) → 신석기(간석기·농경·정착) → 청동기(고인돌·계급)',
+  '고조선: 단군왕검이 세운 우리 역사 최초의 나라. 제정일치 사회!',
+  '8조법: 사람의 생명·노동·사유재산을 중요하게 여겼어요.'
+ ],
+ terms:[
+  {w:'선사', h:[['先','먼저 선'],['史','역사 사']], m:'글로 기록을 남기기 전 옛날 시대.', f:'💡 연상: 먼저(先) 있던 역사(史)!'},
+  {w:'제정일치', h:[['祭','제사 제'],['政','정치 정'],['一','한 일'],['致','이를 치']], m:'제사(종교)와 정치를 한 사람이 함께 맡은 것. 단군왕검이 대표예요.', f:'💡 연상: 제사(祭)와 정치(政)가 하나(一致)로!'},
+  {w:'농경', h:[['農','농사 농'],['耕','밭 갈 경']], m:'땅을 갈아 곡식을 기르는 것. 신석기 시대에 시작했어요.', f:'💡 연상: 농사(農) 지으며 밭을 갈기(耕)!'},
+  {w:'계급', h:[['階','섬돌 계'],['級','등급 급']], m:'청동기 시대에 사람들이 높은 사람과 낮은 사람으로 나뉜 것.', f:'💡 연상: 계단(階)처럼 높낮이가 나뉜 등급(級)!'},
+  {w:'사유재산', h:[['私','사사로울 사'],['有','있을 유'],['財','재물 재'],['産','낳을 산']], m:'개인이 자기 것으로 가질 수 있는 재산. 8조법에서 중요하게 지켰어요.', f:'💡 연상: 나만의(私) 있는(有) 재물(財産)!'}
+ ],
+ mem:[
+  {id:'m-h1-1', t:'구석기 시대는 [뗀석기]를 쓰고 [이동]하며 살았으며, 신석기 시대는 [간석기]를 쓰고 농경을 하며 정착했어요.'},
+  {id:'m-h1-2', t:'청동기 시대에는 [고인돌]·[비파형 동검]·반달 돌칼이 만들어졌고, [계급]이 생겼어요.'},
+  {id:'m-h1-3', t:'고조선은 [단군왕검]이 세웠고, [제정일치] 사회였으며, [8조법]으로 생명·노동·사유재산을 지켰어요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'신석기 시대 사람들이 빗살무늬 토기와 함께 사용한 도구는?', o:['뗀석기','간석기','비파형 동검','철제 농기구'], a:1,
+   ex:'신석기 시대에는 돌을 갈아 만든 간석기를 썼어요. 빗살무늬 토기로 곡식을 저장하고, 농경을 하며 정착했지요.'},
+  {lv:'s', q:'고조선의 사회 모습으로 옳은 것은?', o:['제정일치 사회였다','아무런 법이 없었다','뗀석기만 사용하였다','이동 생활만 하였다'], a:0,
+   ex:'고조선은 제정일치 사회로, 단군왕검이 제사와 정치를 함께 맡았어요. 8조법으로 사람들의 질서를 지키게 했지요.'},
+  {lv:'m', q:'고조선의 8조법 중 "남의 물건을 훔친 사람은 노예가 된다"는 조항이 보여 주는 것은?', o:['사유재산의 중요함','농경의 시작','제정일치','신분의 평등'], a:0,
+   ex:'8조법은 사람의 생명, 노동, 사유재산을 중요하게 여겼어요. 남의 재산을 훔치면 노예가 된다는 조항이 사유재산을 지키는 예시예요.'},
+  {lv:'m', q:'청동기 시대의 대표 유물이 아닌 것은?', o:['비파형 동검','반달 돌칼','고인돌','빗살무늬 토기'], a:3,
+   ex:'빗살무늬 토기는 신석기 시대 대표 유물이에요! 청동기 시대에는 비파형 동검, 반달 돌칼, 고인돌이 만들어졌어요.'},
+  {lv:'h', q:'구석기 → 신석기 → 청동기 순서로 바르게 짝지은 것은?', o:['간석기·농경 → 뗀석기·이동 → 청동기·고인돌','뗀석기·이동 → 간석기·농경 → 청동기·고인돌','청동기·고인돌 → 뗀석기·이동 → 간석기·농경','뗀석기·이동 → 청동기·고인돌 → 간석기·농경'], a:1,
+   ex:'구석기는 뗀석기를 쓰며 이동 생활, 신석기는 간석기·농경·정착, 청동기는 고인돌·비파형 동검의 순서예요!'}
+ ]},
+
+{id:'H2', hall:'hist', num:'H2', emoji:'🏯', acc:'peach', sem:'초5-2', code:'6사04-02', title:'삼국·남북국 시대',
+ core:[
+  '한강 유역은 백제 → 고구려 → 신라 순으로 차지했어요. (백→고→신!)',
+  '고구려 광개토대왕·장수왕, 백제 근초고왕, 신라 진흥왕 때 나라가 가장 힘셌어요.',
+  '신라가 삼국을 통일하고, 북쪽에는 대조영이 발해를 세워 \'남북국 시대\'!'
+ ],
+ terms:[
+  {w:'삼국', h:[['三','석 삼'],['國','나라 국']], m:'고구려·백제·신라 세 나라.', f:'💡 연상: 세(三) 나라(國)!'},
+  {w:'율령', h:[['律','법칙 률'],['令','명령 령']], m:'나라를 다스리는 법과 명령. 고구려 소수림왕이 율령을 반포했어요.', f:'💡 연상: 법률(律)과 명령(令)으로 나라를 다스려요!'},
+  {w:'남북국', h:[['南','남녘 남'],['北','북녘 북'],['國','나라 국']], m:'통일 신라(남쪽)와 발해(북쪽)가 함께 있던 시대.', f:'💡 연상: 남쪽(南)과 북쪽(北)에 나라(國)가 둘!'},
+  {w:'통일', h:[['統','거느릴 통'],['一','한 일']], m:'나뉜 것을 하나로 합치는 것. 신라가 백제·고구려를 차례로 정복하고 삼국 통일을 이뤘어요.', f:'💡 연상: 한 줄로(統) 하나(一)로!'}
+ ],
+ mem:[
+  {id:'m-h2-1', t:'고구려는 [광개토대왕]이 영토를 크게 넓혔고, [장수왕]은 수도를 [평양]으로 옮기며 남쪽으로 뻗어 나갔어요.'},
+  {id:'m-h2-2', t:'백제는 [근초고왕] 때 가장 번성해 해상 무역을 활발히 했고, 신라는 [진흥왕] 때 [한강] 유역을 차지했어요.'},
+  {id:'m-h2-3', t:'한강 유역을 차지한 순서는 [백제] → [고구려] → [신라]예요.'},
+  {id:'m-h2-4', t:'발해는 [대조영]이 세웠으며, [고구려]를 계승한 나라예요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'고구려의 영토를 크게 넓히고 "영락"이라는 연호를 사용한 왕은?', o:['광개토대왕','장수왕','근초고왕','대조영'], a:0,
+   ex:'광개토대왕은 영락이라는 연호를 쓰며 고구려 영토를 크게 넓혔어요. 장수왕은 수도를 평양으로 옮겨 남진했지요.'},
+  {lv:'s', q:'백제가 가장 번성했던 시기의 왕은?', o:['근초고왕','장수왕','진흥왕','광개토대왕'], a:0,
+   ex:'근초고왕 때 백제는 가장 번성했어요. 중국과 일본에 문화를 전하고 해상 무역을 활발히 했지요.'},
+  {lv:'m', q:'한강 유역을 차지한 순서로 알맞은 것은?', o:['백제 → 고구려 → 신라','신라 → 백제 → 고구려','고구려 → 신라 → 백제','백제 → 신라 → 고구려'], a:0,
+   ex:'4세기 백제 근초고왕이 한강 유역을 차지하고, 5세기 고구려 장수왕이 남진해 빼앗고, 6세기 신라 진흥왕이 차지해요. \'백→고→신\'!'},
+  {lv:'m', q:'발해에 대한 설명으로 옳은 것은?', o:['대조영이 고구려 유민과 함께 세웠다','신라 사람들이 세웠다','백제를 계승한 나라이다','한강 유역에 세워졌다'], a:0,
+   ex:'발해는 고구려 멸망 후 대조영이 고구려 유민과 말갈인을 이끌고 세웠어요. 고구려를 계승했기에 \'남북국 시대\'라 불러요.'},
+  {lv:'h', q:'신라가 삼국 통일을 이룬 뒤의 모습으로 알맞은 것은?', o:['통일 신라와 발해가 남북으로 함께 있었다','고구려·백제·신라가 계속 다투었다','발해가 신라를 정복했다','고구려가 한강 유역을 차지했다'], a:0,
+   ex:'신라가 삼국을 통일한 뒤, 북쪽에는 대조영이 세운 발해가 자리 잡았어요. 그래서 이 시대를 남북국 시대라 불러요!'}
+ ]},
+
+{id:'H3', hall:'hist', num:'H3', emoji:'📜', acc:'rose', sem:'초5-2', code:'6사04-03', title:'고려 시대',
+ core:[
+  '태조 왕건이 고려를 세웠고, 광종이 과거제를 시행했어요.',
+  '팔만대장경(목판)·청자·직지심체요절(세계 최초 금속활자)이 고려의 자랑!',
+  '서희는 외교 담판으로 거란을 막아 강동 6주를 얻었어요.'
+ ],
+ terms:[
+  {w:'과거제', h:[['科','과목 과'],['擧','들 거'],['制','제도 제']], m:'시험을 보아 관리(벼슬아치)를 뽑는 제도. 고려 광종이 시행했어요.', f:'💡 연상: 과목(科) 시험을 봐서(擧) 뽑는 제도(制)!'},
+  {w:'팔만대장경', h:[['八','여덟 팔'],['萬','일만 만'],['大','큰 대'],['藏','감출 장'],['經','글 경']], m:'몽골 침입을 부처의 힘으로 막으려고 나무판에 새긴 불교 경전. 합천 해인사에 보관돼 있어요.', f:'💡 연상: 팔만(八萬) 개의 큰(大) 경전(經)을 나무에 새겼어요!'},
+  {w:'직지심체요절', h:[['直','곧을 직'],['指','가리킬 지'],['心','마음 심'],['體','몸 체'],['要','요긴할 요'],['節','마디 절']], m:'고려 청주 흥덕사에서 만든 세계 최초의 금속 활자 인쇄물.', f:'💡 연상: 올곧은(直) 마음(心)을 바로 가리키는(指) 책!'},
+  {w:'금속활자', h:[['金','쇠 금'],['屬','속할 속'],['活','살 활'],['字','글자 자']], m:'쇠붙이로 만든 글자. 고려가 세계에서 처음 만들었어요.', f:'💡 연상: 쇠(金)로 만든 살아 있는(活) 글자(字)!'},
+  {w:'청자', h:[['靑','푸를 청'],['瓷','사기 그릇 자']], m:'고려의 대표 도자기. 하늘 같은 푸른빛과 상감 무늬가 아름다워요.', f:'💡 연상: 푸른(靑) 빛 그릇(瓷)!'}
+ ],
+ mem:[
+  {id:'m-h3-1', t:'고려는 [태조 왕건]이 세웠고, [광종]이 [과거제]를 시행해 관리들을 시험으로 뽑았어요.'},
+  {id:'m-h3-2', t:'고려는 몽골의 침입을 막으려고 [팔만대장경]을 만들었고, [청자] 같은 뛰어난 문화를 남겼어요.'},
+  {id:'m-h3-3', t:'[직지심체요절]은 고려에서 만든 세계 최초의 [금속활자] 인쇄물이에요.'},
+  {id:'m-h3-4', t:'고려는 거란의 침입을 [서희]의 외교 담판으로 막아 [강동 6주]를 얻었어요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'시험을 보아 관리(벼슬아치)를 뽑는 제도는?', o:['과거제','골품제','탕평책','훈민정음'], a:0,
+   ex:'과거제! 고려 광종이 시행했어요. 공부를 잘하면 신분이 낮아도 관리가 될 수 있었지요.'},
+  {lv:'s', q:'고려의 대표 도자기로, 푸른빛과 상감 무늬가 아름다운 것은?', o:['청자','백자','빗살무늬 토기','청동 거울'], a:0,
+   ex:'고려 청자는 푸른빛이 은은하고 상감 무늬가 아름다워 \'비색 청자\'라 불려요.'},
+  {lv:'m', q:'세계에서 가장 오래된 금속 활자 인쇄물은?', o:['직지심체요절','팔만대장경','훈민정음','무구정광대다라니경'], a:0,
+   ex:'직지심체요절은 고려 시대 청주 흥덕사에서 만든 세계 최초의 금속 활자 인쇄물이에요. (무구정광대다라니경은 목판 인쇄물!)'},
+  {lv:'m', q:'몽골 침입을 부처의 힘으로 막으려고 만든 문화재는?', o:['팔만대장경','직지심체요절','청자','첨성대'], a:0,
+   ex:'팔만대장경은 몽골이 침입했을 때 부처의 힘으로 나라를 지키려는 마음으로 나무판에 새긴 불교 경전이에요. 지금 합천 해인사에 보관돼 있어요.'},
+  {lv:'h', q:'거란의 침입을 외교 담판으로 막아 강동 6주를 얻은 사람은?', o:['서희','강감찬','이순신','정약용'], a:0,
+   ex:'서희는 거란의 장수 소손녕과 담판을 벌여 강동 6주를 얻었어요. 말 한 마디로 싸움을 막은 멋진 외교!'}
+ ]},
+
+{id:'H4', hall:'hist', num:'H4', emoji:'👑', acc:'lilac', sem:'초5-2', code:'6사05-01 · 6사05-02', title:'조선 전기·후기·개항기',
+ core:[
+  '조선은 유교(충·효)를 바탕으로 한 나라였어요.',
+  '세종(훈민정음·집현전) → 영조(탕평책) → 정조(수원 화성) → 실학(정약용 거중기)',
+  '개항기: 강화도 조약(최초 불평등 조약) → 동학 농민 운동 → 독립협회'
+ ],
+ terms:[
+  {w:'유교', h:[['儒','선비 유'],['敎','가르칠 교']], m:'조선의 기본 생각. \'충\'과 \'효\'를 중요하게 여겼어요.', f:'💡 연상: 선비(儒)가 가르침(敎)!'},
+  {w:'훈민정음', h:[['訓','가르칠 훈'],['民','백성 민'],['正','바를 정'],['音','소리 음']], m:'세종이 만든 우리나라 고유 문자. \'백성을 가르치는 바른 소리\'라는 뜻이에요.', f:'💡 연상: 백성(民)을 가르치는(訓) 바른(正) 소리(音)!'},
+  {w:'탕평책', h:[['蕩','쓸어버릴 탕'],['平','평평할 평'],['策','꾀 책']], m:'붕당의 다툼을 없애기 위해 영조가 펼친 정책. 인재를 고루 뽑았어요.', f:'💡 연상: 다툼을 쓸어 내려(蕩) 평평하게(平) 하는 꾀(策)!'},
+  {w:'실학', h:[['實','열매 실'],['學','배울 학']], m:'실생활에 도움이 되는 학문. 정약용이 거중기를 만들었어요.', f:'💡 연상: 실제(實)로 쓸 수 있는 학문(學)!'},
+  {w:'불평등', h:[['不','아닐 불'],['平','평평할 평'],['等','같을 등']], m:'서로 차별하여 고르지 못한 것. 강화도 조약은 우리나라 최초의 불평등 조약이에요.', f:'💡 연상: 평평(平)하지 않고 같지(等) 않은 불(不)!'}
+ ],
+ mem:[
+  {id:'m-h4-1', t:'조선은 [유교]를 기본 생각으로 삼아 [충]과 [효]를 중요하게 여겼어요.'},
+  {id:'m-h4-2', t:'세종은 [훈민정음]을 만들고, [집현전] 학자들과 함께 책을 펴냈어요.'},
+  {id:'m-h4-3', t:'임진왜란 때 [이순신] 장군이 [거북선]으로 왜군을 물리쳤고, [병자호란]으로 청과 전쟁이 일어났어요.'},
+  {id:'m-h4-4', t:'영조는 [탕평책]으로 붕당의 다툼을 줄였고, 정조는 [수원 화성]을 지었어요.'},
+  {id:'m-h4-5', t:'실학자 [정약용]은 물의 힘으로 돌을 옮기는 [거중기]를 만들었어요.'},
+  {id:'m-h4-6', t:'[강화도 조약]은 우리나라 최초의 [불평등] 조약이에요.'},
+  {id:'m-h4-7', t:'[동학 농민 운동]과 [독립협회]는 나라를 지키려 한 개항기의 노력이에요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'조선이 나라의 기본 생각으로 삼은 것으로, 충과 효를 중시한 것은?', o:['유교','불교','이슬람교','도교'], a:0,
+   ex:'조선은 유교를 기본으로 삼아 임금에게 충성하고 부모에게 효도할 것을 중요하게 여겼어요.'},
+  {lv:'s', q:'세종이 백성을 위해 만든 우리나라 고유의 문자는?', o:['훈민정음','팔만대장경','직지심체요절','삼국사기'], a:0,
+   ex:'훈민정음은 \'백성을 가르치는 바른 소리\'라는 뜻으로, 세종이 백성이 쉽게 글을 읽고 쓰도록 만들었어요.'},
+  {lv:'m', q:'임진왜란 때 거북선을 이끌고 왜군을 물리친 장군은?', o:['이순신','서희','강감찬','정약용'], a:0,
+   ex:'이순신 장군은 거북선과 판옥선을 이끌고 한산도 대첩 등 큰 싸움에서 왜군을 물리쳤어요.'},
+  {lv:'m', q:'영조가 붕당의 다툼을 없애기 위해 펼친 정책은?', o:['탕평책','실학','과거제','훈민정음'], a:0,
+   ex:'탕평책! 어느 붕당에도 치우치지 않고 인재를 고루 뽑아 나라를 안정시켰어요. 정조도 이를 이어받았어요.'},
+  {lv:'h', q:'개항기의 모습으로 옳지 않은 것은?', o:['강화도 조약은 우리에게 유리한 평등 조약이었다','강화도 조약으로 부산이 개항되었다','동학 농민 운동 뒤 갑오개혁이 실시되었다','독립협회는 자주 독립을 주장하였다'], a:0,
+   ex:'강화도 조약은 우리나라 최초의 불평등 조약이에요! 일본 사람에게만 치외법권을 주는 등 우리에게 불리했지요.'}
+ ]},
+
+{id:'H5', hall:'hist', num:'H5', emoji:'🕊️', acc:'sky', sem:'초6-1', code:'6사06-01 · 6사06-02', title:'일제강점기·광복·6·25 전쟁',
+ core:[
+  '일제: 무단 통치 → 문화 통치 → 민족 말살 통치로 점점 더 억압했어요.',
+  '3·1 운동(1919) → 대한민국 임시정부(상하이) → 봉오동·청산리 전투 → 8·15 광복(1945)',
+  '6·25 전쟁(1950) → 인천 상륙 작전 → 1953 정전 협정'
+ ],
+ terms:[
+  {w:'무단', h:[['武','호반 무'],['斷','끊을 단']], m:'무력으로 강하게 다스린다는 뜻. 일제는 헌병 경찰과 태형으로 우리를 억압했어요.', f:'💡 연상: 칼(武)로 단호하게(斷)!'},
+  {w:'독립', h:[['獨','홀로 독'],['立','설 립']], m:'다른 나라에 지배받지 않고 홀로 바로 서는 것.', f:'💡 연상: 홀로(獨) 서다(立)!'},
+  {w:'임시정부', h:[['臨','임할 임'],['時','때 시'],['政','정사 정'],['府','마을 부']], m:'3·1 운동 뒤 중국 상하이에 세운 대한민국 임시정부.', f:'💡 연상: 잠시(臨時)라도 나라를 다스리자!'},
+  {w:'광복', h:[['光','빛 광'],['復','돌아올 복']], m:'1945년 8월 15일, 빼앗긴 나라의 빛을 되찾은 것.', f:'💡 연상: 빛(光)을 되찾아(復)!'},
+  {w:'분단', h:[['分','나눌 분'],['斷','끊을 단']], m:'하나였던 국토가 둘로 나뉜 것. 38도선을 경계로 남과 북으로 갈렸어요.', f:'💡 연상: 나누고(分) 끊어 버림(斷)!'},
+  {w:'정전', h:[['停','머무를 정'],['戰','싸움 전']], m:'전쟁을 잠시 멈춘 것. 1953년 정전 협정으로 전투가 멈췄어요.', f:'💡 연상: 싸움(戰)을 멈추다(停)!'}
+ ],
+ mem:[
+  {id:'m-h5-1', t:'일제는 [무단 통치] → [문화 통치] → [민족 말살 통치]로 우리를 점점 더 억압했어요.'},
+  {id:'m-h5-2', t:'[3·1 운동]은 1919년에 일어났고, 이어서 상하이에 [대한민국 임시정부]가 세워졌어요.'},
+  {id:'m-h5-3', t:'1920년 [봉오동 전투]와 [청산리 전투]에서 우리 독립군이 큰 승리를 거두었어요.'},
+  {id:'m-h5-4', t:'1945년 [8·15 광복]으로 일제의 지배에서 벗어났어요.'},
+  {id:'m-h5-5', t:'1950년 [6·25 전쟁]이 일어나 [인천 상륙 작전]으로 전세를 뒤집었고, 1953년 [정전 협정]으로 전투가 멈췄어요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'1919년 3월 1일에 일어난 독립운동은?', o:['3·1 운동','6·25 전쟁','4·19 혁명','동학 농민 운동'], a:0,
+   ex:'3·1 운동! 1919년 3월 1일, 우리 민족이 \'독립 만세\'를 외치며 일어났어요. 이 운동 뒤 상하이에 대한민국 임시정부가 세워졌어요.'},
+  {lv:'s', q:'1945년 8월 15일 우리나라에 있었던 일은?', o:['8·15 광복','6·25 전쟁 발발','정전 협정 체결','강화도 조약 체결'], a:0,
+   ex:'8·15 광복! 일제가 항복하면서 우리나라가 빼앗긴 나라를 되찾았어요.'},
+  {lv:'m', q:'대한민국 임시정부가 세워진 곳은?', o:['중국 상하이','서울','평양','봉오동'], a:0,
+   ex:'3·1 운동 뒤인 1919년, 중국 상하이에 대한민국 임시정부를 세워 나라를 다스릴 준비를 했어요.'},
+  {lv:'m', q:'6·25 전쟁 중 전세를 뒤집는 데 큰 역할을 한 작전은?', o:['인천 상륙 작전','청산리 전투','봉오동 전투','한산도 대첩'], a:0,
+   ex:'인천 상륙 작전! 맥아더 장군이 이끄는 유엔군이 인천에 상륙해 낙동강까지 밀렸던 전세를 뒤집었어요.'},
+  {lv:'h', q:'일제의 통치 방식이 바뀐 순서로 알맞은 것은?', o:['무단 통치 → 문화 통치 → 민족 말살 통치','문화 통치 → 무단 통치 → 민족 말살 통치','민족 말살 통치 → 문화 통치 → 무단 통치','무단 통치 → 민족 말살 통치 → 문화 통치'], a:0,
+   ex:'일제는 1910년대 무단 통치(헌병 경찰·태형) → 1920년대 문화 통치(3·1 운동 뒤 겉으로 회유) → 1930~40년대 민족 말살 통치(창씨개명·신사 참배) 순으로 바꿨어요.'}
+ ]},
+
+{id:'H6', hall:'hist', num:'H6', emoji:'🕯️', acc:'mint', sem:'초6-1', code:'6사07-01 · 6사07-02', title:'민주화·산업화·평화 통일',
+ core:[
+  '민주화: 4·19 혁명(1960) → 5·18 민주화 운동(1980) → 6월 민주 항쟁(1987) → 대통령 직선제',
+  '산업화: 새마을 운동과 \'한강의 기적\'으로 경제가 빠르게 성장했어요.',
+  '평화 통일: DMZ, 이산가족 문제를 풀고 남북이 함께 살아가려고 노력해요.'
+ ],
+ terms:[
+  {w:'민주화', h:[['民','백성 민'],['主','주인 주'],['化','될 화']], m:'국민이 나라의 주인이 되는 사회로 바뀌는 것.', f:'💡 연상: 백성(民)이 주인(主)이 되어 가는(化)!'},
+  {w:'혁명', h:[['革','가죽 혁'],['命','목숨 명']], m:'나라의 제도나 정치를 완전히 바꾸는 일. 4·19 혁명으로 대통령이 물러났어요.', f:'💡 연상: 낡은 가죽(革)을 벗기듯 목숨(命)을 새로!'},
+  {w:'항쟁', h:[['抗','막을 항'],['爭','다툴 쟁']], m:'맞서 싸우는 것. 6월 민주 항쟁으로 대통령 직선제가 이뤄졌어요.', f:'💡 연상: 막아서고(抗) 다투다(爭)!'},
+  {w:'산업화', h:[['産','낳을 산'],['業','일 업'],['化','될 화']], m:'공장이 늘고 상품을 많이 만드는 사회로 바뀌는 것.', f:'💡 연상: 일(業)을 많이 낳아(産) 가는(化)!'},
+  {w:'직선제', h:[['直','곧을 직'],['選','가릴 선'],['制','제도 제']], m:'국민이 대통령을 직접 투표로 뽑는 제도. 1987년 6월 민주 항쟁의 결과예요!', f:'💡 연상: 곧장(直) 뽑는(選) 제도(制)!'}
+ ],
+ mem:[
+  {id:'m-h6-1', t:'1960년 [4·19 혁명]으로 독재 정권이 무너지고 대통령이 물러났어요.'},
+  {id:'m-h6-2', t:'1980년 [5·18 민주화 운동]은 시민들이 민주주의를 지키려고 일어난 운동이에요.'},
+  {id:'m-h6-3', t:'1987년 [6월 민주 항쟁] 결과 국민이 대통령을 직접 뽑는 [대통령 직선제]가 이뤄졌어요.'},
+  {id:'m-h6-4', t:'[새마을 운동]과 [한강의 기적]은 산업화 시기의 대표 모습이에요.'},
+  {id:'m-h6-5', t:'우리나라는 [DMZ]와 [이산가족] 문제를 해결하고 [평화 통일]을 이루기 위해 노력하고 있어요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'1960년 부정 선거에 맞서 학생과 시민이 일어난 민주화 운동은?', o:['4·19 혁명','5·18 민주화 운동','6월 민주 항쟁','3·1 운동'], a:0,
+   ex:'4·19 혁명! 1960년 이승만 정권의 부정 선거에 맞서 학생과 시민이 일어나 대통령이 물러나게 했어요.'},
+  {lv:'s', q:'1987년 6월 민주 항쟁의 결과로 이뤄진 것은?', o:['대통령 직선제','삼권 분립','8·15 광복','정전 협정'], a:0,
+   ex:'6월 민주 항쟁으로 국민이 대통령을 직접 뽑는 대통령 직선제가 이뤄졌어요!'},
+  {lv:'m', q:'1980년 광주에서 시민들이 민주주의를 지키려 일어난 운동은?', o:['5·18 민주화 운동','4·19 혁명','동학 농민 운동','6월 민주 항쟁'], a:0,
+   ex:'5·18 민주화 운동은 1980년 광주에서 시민들이 계엄군의 폭력에 맞서 일어난 민주화 운동이에요.'},
+  {lv:'m', q:'1970년대 농촌 생활을 개선하려고 시작한 운동은?', o:['새마을 운동','독립협회','동학 농민 운동','6월 민주 항쟁'], a:0,
+   ex:'새마을 운동은 마을 길을 고치고 집을 새로 짓는 등 농촌을 살기 좋게 만든 운동이에요. 이 시기 경제가 빠르게 성장한 것을 \'한강의 기적\'이라 불러요.'},
+  {lv:'h', q:'분단된 우리나라의 모습과 평화 통일 노력으로 옳은 것은?', o:['DMZ는 남북을 가르는 비무장 지대이다','이산가족은 남북을 자유롭게 오갈 수 있다','평화 통일을 위해 노력한 적이 없다','휴전선은 남한과 중국의 경계이다'], a:0,
+   ex:'DMZ(비무장 지대)는 남과 북이 무기를 두지 않기로 한 경계 지역이에요. 이산가족은 헤어진 가족을 만나지 못하고 있으며, 우리는 남북 정상 회담 등 평화 통일을 위해 계속 노력하고 있어요.'}
+ ]},
+
+/* ---------- 🌍 사회관 ---------- */
+{id:'S1', hall:'soc', num:'S1', emoji:'🗺️', acc:'leaf', sem:'초5-1', code:'6사01-01 · 6사01-02', title:'우리나라 국토·지형·독도',
+ core:[
+  '대한민국 영토 = 한반도 + 제주도·독도 등 섬, 그리고 영해(바다)·영공(하늘)까지!',
+  '지형은 동고서저: 동쪽은 태백산맥 등 높은 산, 서쪽은 넓은 평야.',
+  '독도: 울릉도 동남쪽, 동도·서도, 천연기념물 제336호, 우리 영토!'
+ ],
+ terms:[
+  {w:'국토', h:[['國','나라 국'],['土','흙 토']], m:'한 나라의 땅. 우리나라 국토는 한반도와 주변 섬들로 이루어져 있어요.', f:'💡 연상: 나라(國)의 땅(土)!'},
+  {w:'동고서저', h:[['東','동녘 동'],['高','높을 고'],['西','서녘 서'],['低','낮을 저']], m:'동쪽은 높고 서쪽은 낮은 우리나라 지형. 기준은 동쪽의 태백산맥이에요.', f:'💡 연상: 동(東)쪽 높(高)고 서(西)쪽 낮(低)은!'},
+  {w:'영토', h:[['領','거느릴 령'],['土','흙 토']], m:'우리나라의 땅. 한반도와 제주도, 독도 등이 모두 영토예요.', f:'💡 연상: 거느리는(領) 땅(土)!'},
+  {w:'영해', h:[['領','거느릴 령'],['海','바다 해']], m:'영토에 붙은 바다. 해안에서 12해리까지를 영해로 정해요.', f:'💡 연상: 거느리는(領) 바다(海)!'},
+  {w:'영공', h:[['領','거느릴 령'],['空','빌 공']], m:'영토와 영해 위의 하늘.', f:'💡 연상: 거느리는(領) 하늘(空)!'},
+  {w:'분지', h:[['盆','동이 분'],['地','땅 지']], m:'산으로 둘러싸여 동이처럼 움푹한 평평한 땅. 대구, 춘천이 대표적이에요.', f:'💡 연상: 동이(盆)처럼 생긴 땅(地)!'}
+ ],
+ mem:[
+  {id:'m-s1-1', t:'우리나라는 [동고서저] 지형으로, 동쪽의 [태백산맥]이 높고 서쪽의 평야가 낮아요.'},
+  {id:'m-s1-2', t:'우리나라 [영토]는 한반도와 [제주도], [독도] 등으로 이루어져 있어요.'},
+  {id:'m-s1-3', t:'독도는 울릉도에서 [동남쪽]에 있는 섬으로, [동도]와 [서도] 2개의 큰 섬으로 이루어져 있어요.'},
+  {id:'m-s1-4', t:'독도는 행정 구역상 [경상북도 울릉군]에 속하고, [천연기념물] 제336호로 지정되어 있어요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'우리나라 지형을 바르게 설명한 것은?', o:['동쪽이 높고 서쪽이 낮다','서쪽이 높고 동쪽이 낮다','남쪽이 높고 북쪽이 낮다','어디나 똑같이 평평하다'], a:0,
+   ex:'\'동고서저\'! 동쪽에는 태백산맥 같은 높은 산이, 서쪽에는 넓은 평야와 낮은 해안이 있어요.'},
+  {lv:'s', q:'독도가 속한 행정 구역은?', o:['경상북도 울릉군','제주특별자치도','강원특별자치도','전라남도 신안군'], a:0,
+   ex:'독도는 경상북도 울릉군 울릉읍 독도리에 속한 우리나라 영토예요.'},
+  {lv:'m', q:'독도에 대한 설명으로 옳은 것은?', o:['동도와 서도 2개의 큰 섬과 작은 부속 섬들로 이루어져 있다','울릉도의 서쪽에 있다','제주도와 가깝다','우리나라 영토가 아니다'], a:0,
+   ex:'독도는 울릉도에서 동남쪽으로 약 87.4km 떨어져 있어요. 동도와 서도 2개의 큰 섬과 89개의 작은 부속 섬으로 이루어져 있답니다.'},
+  {lv:'m', q:'독도가 천연기념물로 지정된 까닭으로 알맞은 것은?', o:['독특한 자연환경과 생태계, 역사·지리적 가치가 커서','사람이 많이 살아서','농사를 많이 지어서','큰 산이 있어서'], a:0,
+   ex:'독도는 천연기념물 제336호로 지정되어 있어요. 해양 생물과 식물 등 자연생태계가 잘 보존되어 있고, 역사·지리적으로도 가치가 크기 때문이에요.'},
+  {lv:'h', q:'독도가 우리나라 영토라는 근거로 옳지 않은 것은?', o:['일본이 1905년 독도를 자기 땅이라고 선언했다','신라 지증왕 때 이사부가 우산국(울릉도)을 정벌했다','대한제국 칙령 제41호에 독도가 울릉도의 관할로 적혀 있다','조선의 안용복이 일본에 가서 독도가 조선 땅임을 주장했다'], a:0,
+   ex:'1905년 일본이 독도를 \'다케시마\'라 부르며 선언한 것은 우리 땅을 빼앗으려 한 거예요. 우리는 신라 때부터 독도를 기록했고, 대한제국 칙령 제41호와 안용복의 활약 등 우리 영토임을 보여 주는 근거가 많아요.'}
+ ]},
+
+{id:'S2', hall:'soc', num:'S2', emoji:'🌦️', acc:'sky', sem:'초5-1', code:'6사02-01 · 6사02-02', title:'우리나라 기후·자연재해·인구',
+ core:[
+  '기후: 사계절이 뚜렷하고, 여름은 남동 계절풍·겨울은 북서 계절풍!',
+  '자연재해: 태풍·홍수·가뭄·폭설 등 → 미리 대비해요.',
+  '인구: 수도권에 집중, 저출산·고령화로 일할 사람이 줄고 있어요.'
+ ],
+ terms:[
+  {w:'기후', h:[['氣','기운 기'],['候','살필 후']], m:'어느 지역에서 여러 해 동안 나타나는 날씨의 평균적인 모습.', f:'💡 연상: 공기(氣)의 흐름을 살피는(候) 날씨!'},
+  {w:'계절풍', h:[['季','계절 계'],['節','마디 절'],['風','바람 풍']], m:'계절에 따라 방향이 바뀌는 큰 바람. 여름은 남동, 겨울은 북서!', f:'💡 연상: 계절(季節)마다 부는 바람(風)!'},
+  {w:'저출산', h:[['低','낮을 저'],['出','날 출'],['産','낳을 산']], m:'아이를 적게 낳는 것. 우리나라는 아이가 점점 줄고 있어요.', f:'💡 연상: 낳는(産) 아이 수가 낮아(低)!'},
+  {w:'고령화', h:[['高','높을 고'],['齡','나이 령'],['化','될 화']], m:'노인 인구 비율이 높아지는 것.', f:'💡 연상: 나이(齡)가 높아(高) 가는(化)!'},
+  {w:'자연재해', h:[['自','스스로 자'],['然','그럴 연'],['災','재앙 재'],['害','해할 해']], m:'태풍·홍수·가뭄처럼 자연에서 일어나는 재앙.', f:'💡 연상: 스스로(自然) 일어나는 재앙(災害)!'}
+ ],
+ mem:[
+  {id:'m-s2-1', t:'여름에는 [남동 계절풍]이 바다에서 습한 바람을 불어와 비가 많고, 겨울에는 [북서 계절풍]이 대륙에서 차고 건조한 바람을 불어와요.'},
+  {id:'m-s2-2', t:'사람들이 수도권(서울·경기·인천)에 몰려 [인구 집중]이 심해졌고, 지방은 인구가 줄어요.'},
+  {id:'m-s2-3', t:'우리나라는 [저출산]과 [고령화]로 일할 수 있는 인구가 줄고 있어요.'},
+  {id:'m-s2-4', t:'태풍·홍수·가뭄 같은 [자연재해]는 미리 대비하고, [기후 변화]에 맞게 준비해야 해요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'우리나라에 여름에 부는 계절풍의 방향은?', o:['남동쪽에서 북서쪽으로','북서쪽에서 남동쪽으로','동쪽에서 서쪽으로','서쪽에서 동쪽으로'], a:0,
+   ex:'여름에는 바다 쪽인 남동쪽에서 북서쪽으로 계절풍이 불어요. 습한 바람이 와서 덥고 비가 많이 내려요.'},
+  {lv:'s', q:'겨울 계절풍의 특징으로 옳은 것은?', o:['대륙에서 와서 차고 건조하다','바다에서 와서 덥고 습하다','항상 봄처럼 따뜻하다','비를 많이 몰고 온다'], a:0,
+   ex:'겨울 계절풍은 북서쪽의 대륙에서 불어와 차고 건조해요. 그래서 겨울 날씨가 춥고 눈이 가끔 내려요.'},
+  {lv:'m', q:'우리나라 인구 분포의 특징으로 알맞은 것은?', o:['수도권에 인구가 많이 집중되어 있다','인구가 전국에 똑같이 퍼져 있다','섬 지역에 인구가 가장 많다','강원도에 인구가 가장 많다'], a:0,
+   ex:'서울·경기·인천인 수도권에 전체 인구의 절반 가까이가 모여 있어요. 일자리와 편리한 시설이 많기 때문이에요.'},
+  {lv:'m', q:'저출산·고령화로 생길 수 있는 문제로 알맞은 것은?', o:['일할 수 있는 사람이 줄어든다','아이들이 너무 많아진다','도시가 사라진다','농사가 쉬워진다'], a:0,
+   ex:'아이가 적게 태어나고 노인이 많아지면 일할 수 있는 사람이 줄어들어요. 그래서 아이를 키우기 좋은 환경과 노인 돌봄이 중요해요.'},
+  {lv:'h', q:'여름에 내리는 많은 비와 관련 있는 계절풍은?', o:['남동 계절풍','북서 계절풍','황사 바람','무역풍'], a:0,
+   ex:'여름에는 남동 계절풍이 바다의 습한 공기를 실어 와 장마와 많은 비를 내려요. 그래서 여름철 홍수·태풍에 대비해야 해요!'}
+ ]},
+
+{id:'S3', hall:'soc', num:'S3', emoji:'⚖️', acc:'lilac', sem:'초5-1', code:'6사03-01 · 6사03-02', title:'법과 인권의 보장',
+ core:[
+  '헌법: 나라의 최고 법! 모든 법의 바탕이에요.',
+  '인권: 누구나 태어날 때부터 누리는 소중한 권리.',
+  '다섯 권리: 자유권·평등권·참정권·사회권·청구권!'
+ ],
+ terms:[
+  {w:'헌법', h:[['憲','법 헌'],['法','법 법']], m:'나라의 가장 기본이 되는 법이자 최고의 법. 국민의 권리와 나라의 기본 질서를 정해요.', f:'💡 연상: 나라의 근본(憲)이 되는 법(法)!'},
+  {w:'인권', h:[['人','사람 인'],['權','권리 권']], m:'사람이 사람으로서 당연히 누려야 할 권리. 태어날 때부터 가지는 거예요.', f:'💡 연상: 사람(人)의 권리(權)!'},
+  {w:'자유권', h:[['自','스스로 자'],['由','말미암을 유'],['權','권리 권']], m:'마음대로 생각하고 표현하고 행동할 자유를 가질 권리.', f:'💡 연상: 스스로(自) 마음대로(由) 하는 권리(權)!'},
+  {w:'평등권', h:[['平','평평할 평'],['等','같을 등'],['權','권리 권']], m:'성별·나이·장애 등으로 차별받지 않고 똑같이 대우받을 권리.', f:'💡 연상: 평평하고(平) 같은(等) 권리(權)!'},
+  {w:'참정권', h:[['參','참여할 참'],['政','정치 정'],['權','권리 권']], m:'선거로 투표하는 등 정치에 참여할 권리. 만 18세부터 가져요!', f:'💡 연상: 정치(政)에 참여(參)하는 권리(權)!'},
+  {w:'사회권', h:[['社','모일 사'],['會','모일 회'],['權','권리 권']], m:'사람답게 살 수 있도록 교육·의료·복지 등을 누릴 권리.', f:'💡 연상: 사회(社會) 속에서 누리는 권리(權)!'},
+  {w:'청구권', h:[['請','청할 청'],['求','구할 구'],['權','권리 권']], m:'국가에 잘못을 바로잡거나 필요한 것을 요구할 권리. 재판을 받을 권리 등이에요.', f:'💡 연상: 청하고(請) 구하는(求) 권리(權)!'}
+ ],
+ mem:[
+  {id:'m-s3-1', t:'[헌법]은 나라의 최고의 법으로, 모든 법의 바탕이 되는 기본 법이에요.'},
+  {id:'m-s3-2', t:'인권은 나라나 신분, 성별과 관계없이 [누구나] [태어날 때부터] 누리는 권리예요.'},
+  {id:'m-s3-3', t:'[자유권]은 마음대로 생각하고 표현할 권리, [평등권]은 차별받지 않고 똑같이 대우받을 권리예요.'},
+  {id:'m-s3-4', t:'투표할 수 있는 권리는 [참정권], 교육·의료 등을 누릴 권리는 [사회권], 국가에 요구할 수 있는 권리는 [청구권]이에요.'},
+  {id:'m-s3-5', t:'모든 국민은 법 앞에 [평등]하고, 권리와 함께 [의무]도 지켜야 해요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'우리나라에서 가장 최고의 법은?', o:['헌법','교통법','민법','어린이 보호법'], a:0,
+   ex:'헌법! 헌법은 국민의 기본 권리와 나라의 기본 질서를 정한 최고의 법이에요. 다른 법은 헌법에 어긋날 수 없어요.'},
+  {lv:'s', q:'인권에 대한 설명으로 알맞은 것은?', o:['태어날 때부터 누구나 가지는 권리다','돈을 낸 사람만 가진다','어른만 가진다','나라에서 준 것만 가진다'], a:0,
+   ex:'인권은 사람이라면 누구나 태어날 때부터 가지는 소중한 권리예요. 나이, 성별, 국적과 상관없이요!'},
+  {lv:'m', q:'선거로 대통령을 뽑는 등 정치에 참여할 권리는?', o:['참정권','자유권','사회권','청구권'], a:0,
+   ex:'참정권! 투표를 통해 정치에 참여하는 권리예요. 만 18세 이상 국민이 가져요.'},
+  {lv:'m', q:'장애가 있어도 차별받지 않고 똑같은 교육을 받을 권리는 주로 어느 권리와 관련이 있을까요?', o:['평등권','참정권','청구권','자유권'], a:0,
+   ex:'평등권은 성별·장애·나이 등을 이유로 차별받지 않고 똑같은 대우를 받을 권리예요.'},
+  {lv:'h', q:'국가가 잘못을 바로잡아 달라는 요구를 들어주지 않았을 때 국민이 할 수 있는 일로 알맞은 것은?', o:['법원에 재판을 청구한다','투표를 하지 않는다','학교에 가지 않는다','참정권을 포기한다'], a:0,
+   ex:'청구권은 국가에 대해 일정한 행위를 요구할 수 있는 권리예요. 재판을 받을 권리, 손해를 배상받을 권리 등이 여기에 해당해요.'}
+ ]},
+
+{id:'S4', hall:'soc', num:'S4', emoji:'🏛️', acc:'peach', sem:'초6-1', code:'6사08-01 ~ 03', title:'민주주의와 시민 참여',
+ core:[
+  '민주주의: 국민이 나라의 주인!',
+  '삼권 분립: 국회(입법부)·정부(행정부)·법원(사법부)이 서로 견제해요.',
+  '선거 4원칙(보통·평등·직접·비밀), 미디어는 비판적으로 읽어요.'
+ ],
+ terms:[
+  {w:'민주주의', h:[['民','백성 민'],['主','주인 주'],['主','주인 주'],['義','뜻 의']], m:'국민이 나라의 주인이 되어 스스로 결정하는 정치.', f:'💡 연상: 백성(民)이 주인(主)이 되는 뜻(義)!'},
+  {w:'삼권분립', h:[['三','석 삼'],['權','권리 권'],['分','나눌 분'],['立','설 립']], m:'나라의 권력을 입법·행정·사법 세 가지로 나누어 서로 견제하게 한 것.', f:'💡 연상: 세(三) 권력(權)을 나누어(分) 세우다(立)!'},
+  {w:'입법', h:[['立','설 립'],['法','법 법']], m:'법을 만드는 것. 국회가 맡아요.', f:'💡 연상: 법(法)을 세우다(立)!'},
+  {w:'행정', h:[['行','다닐 행'],['政','정사 정']], m:'법에 따라 나라 일을 실제로 하는 것. 정부가 맡아요.', f:'💡 연상: 정치(政)를 실행(行)!'},
+  {w:'사법', h:[['司','맡을 사'],['法','법 법']], m:'법에 따라 잘잘못을 가리고 재판하는 것. 법원이 맡아요.', f:'💡 연상: 법(法)을 맡아(司) 재판!'},
+  {w:'선거', h:[['選','가릴 선'],['擧','들 거']], m:'국민이 대표를 뽑는 일. 보통·평등·직접·비밀 선거가 원칙이에요!', f:'💡 연상: 사람을 가려(選) 뽑아 올리다(擧)!'}
+ ],
+ mem:[
+  {id:'m-s4-1', t:'민주주의는 [국민]이 나라의 [주인]이 되는 정치예요.'},
+  {id:'m-s4-2', t:'[삼권 분립]은 나라의 권력을 셋으로 나누어 서로 견제하게 한 것이에요.'},
+  {id:'m-s4-3', t:'국회는 [입법부]로 법을 만들고, 정부는 [행정부]로 법을 집행하며, 법원은 [사법부]로 재판해요.'},
+  {id:'m-s4-4', t:'선거는 [보통]·[평등]·[직접]·[비밀] 선거가 원칙이에요.'},
+  {id:'m-s4-5', t:'미디어의 정보는 [비판적]으로 읽고, 여러 [출처]를 비교해 사실을 확인해야 해요.'},
+  {id:'m-s4-6', t:'시민은 [투표]와 [의견 제시], [시민 단체 활동] 등으로 정치에 참여해요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'법을 만드는 일을 하는 기관은?', o:['국회','정부','법원','경찰'], a:0,
+   ex:'국회는 국민이 뽑은 국회의원이 모여 법을 만드는 입법부예요.'},
+  {lv:'s', q:'선거의 4대 원칙이 아닌 것은?', o:['비공개 선거','보통 선거','평등 선거','비밀 선거'], a:0,
+   ex:'선거의 4대 원칙은 보통·평등·직접·비밀 선거예요. 투표 내용은 누구에게도 알리지 않는 것이 비밀 선거예요!'},
+  {lv:'m', q:'삼권 분립에서 법원이 맡는 일은?', o:['법에 따라 재판하는 사법부','법을 만드는 입법부','나라 살림을 하는 행정부','선거를 관리하는 일'], a:0,
+   ex:'법원은 사법부로, 법에 따라 잘잘못을 가리고 재판해요. 국회는 입법부, 정부는 행정부의 일을 맡아요.'},
+  {lv:'m', q:'국회가 정부의 일을 견제하는 방법으로 알맞은 것은?', o:['예산을 심의하고 국정을 감사한다','대통령을 직접 임명한다','법을 집행한다','재판을 한다'], a:0,
+   ex:'국회는 정부의 예산안을 심의·확정하고 국정 감사를 해요. 이렇게 세 기관이 서로 견제하며 균형을 이뤄요.'},
+  {lv:'h', q:'뉴스나 인터넷 정보를 읽을 때 바람직한 태도는?', o:['여러 곳의 정보를 비교하고 근거를 확인한다','제목만 보고 바로 믿는다','친구가 보낸 것이니 그대로 퍼뜨린다','내 생각과 다르면 틀린 것이다'], a:0,
+   ex:'미디어 정보는 만든 사람의 의도가 있을 수 있어요. 여러 출처를 비교하고, 사실인지 근거를 확인하는 비판적 태도가 중요해요!'}
+ ]},
+
+{id:'S5', hall:'soc', num:'S5', emoji:'🌐', acc:'teal', sem:'초6-1 · 6-2', code:'6사09-01 ~ 6사10-02', title:'지구본·세계지도·세계의 자연환경',
+ core:[
+  '위도(가로선·적도 0°) vs 경도(세로선·본초 자오선 0°)!',
+  '6대주: 아시아·유럽·아프리카·북아메리카·남아메리카·오세아니아 / 5대양: 태평양·대서양·인도양·북극해·남극해',
+  '기후: 열대·건조·온대·냉대·한대 — 기후마다 사람들의 생활 모습이 달라요.'
+ ],
+ terms:[
+  {w:'위도', h:[['緯','씨 위'],['度','정도 도']], m:'적도를 기준(0°)으로 남북의 위치를 나타내는 가로선.', f:'💡 연상: 가로선(緯)으로 재는 정도(度)!'},
+  {w:'경도', h:[['經','지날 경'],['度','정도 도']], m:'본초 자오선을 기준(0°)으로 동서의 위치를 나타내는 세로선.', f:'💡 연상: 세로로 지나가는(經) 선으로 재는 정도(度)!'},
+  {w:'적도', h:[['赤','붉을 적'],['道','길 도']], m:'지구 한가운데를 가로지르는 위도 0° 선. 햇빛을 많이 받아 더워요.', f:'💡 연상: 지구를 붉게 달구는 길(道)!'},
+  {w:'본초자오선', h:[['本','근본 본'],['初','처음 초'],['子','아들 자'],['午','낮 오'],['線','줄 선']], m:'경도 0°가 되는 세로선. 영국 런던의 그리니치 천문대를 지나요.', f:'💡 연상: 처음(初)의 기준(本)이 되는 선(線)!'},
+  {w:'대륙', h:[['大','큰 대'],['陸','뭍 륙']], m:'바다보다 큰 땅 덩어리. 지구에는 6대주가 있어요.', f:'💡 연상: 크게(大) 넓은 뭍(陸)!'},
+  {w:'대양', h:[['大','큰 대'],['洋','큰바다 양']], m:'대륙 사이를 채우는 큰 바다. 5대양이 있어요.', f:'💡 연상: 크고(大) 넓은 바다(洋)!'}
+ ],
+ mem:[
+  {id:'m-s5-1', t:'[위도]는 가로선으로 남북 위치를, [경도]는 세로선으로 동서 위치를 나타내요.'},
+  {id:'m-s5-2', t:'[적도]는 위도 0°로 지구를 남반구와 북반구로 나누고, [본초 자오선]은 경도 0°로 동반구와 서반구를 나눠요.'},
+  {id:'m-s5-3', t:'6대주는 아시아·유럽·[아프리카]·북아메리카·남아메리카·[오세아니아]예요.'},
+  {id:'m-s5-4', t:'5대양은 태평양·대서양·인도양·[북극해]·[남극해]예요.'},
+  {id:'m-s5-5', t:'기후는 열대·건조·[온대]·냉대·[한대] 기후로 나뉘고, 적도 근처는 [열대] 기후예요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'지구본에서 가로선으로 남북 위치를 나타내는 것은?', o:['위도','경도','적도','본초 자오선'], a:0,
+   ex:'위도는 가로선으로 남북 위치를 나타내요. 기준은 적도(위도 0°)예요.'},
+  {lv:'s', q:'경도 0°인 세로선의 이름은?', o:['본초 자오선','적도','회귀선','날짜 변경선'], a:0,
+   ex:'본초 자오선은 경도 0°로, 영국 런던의 그리니치 천문대를 지나요.'},
+  {lv:'m', q:'다음 중 6대주에 속하지 않는 것은?', o:['태평양','아시아','아프리카','오세아니아'], a:0,
+   ex:'태평양은 바다(5대양)예요! 6대주는 아시아·유럽·아프리카·북아메리카·남아메리카·오세아니아예요.'},
+  {lv:'m', q:'적도 근처에서 1년 내내 덥고 비가 많은 기후는?', o:['열대 기후','냉대 기후','한대 기후','건조 기후'], a:0,
+   ex:'열대 기후는 적도 근처에서 1년 내내 덥고 비가 많이 내려요. 벼, 바나나, 커피 등을 재배해요.'},
+  {lv:'h', q:'건조 기후 지역의 생활 모습으로 알맞은 것은?', o:['낙타를 타고 온몸을 감싸는 옷을 입는다','스키를 타며 지낸다','정글에서 큰 나무를 베어 낸다','침엽수림에서 순록을 키운다'], a:0,
+   ex:'건조 기후는 비가 아주 적고 낮과 밤의 기온 차가 커요. 사하라 같은 사막에서는 낙타를 타고, 긴 옷으로 몸을 가리는 생활을 해요.'}
+ ]},
+
+{id:'S6', hall:'soc', num:'S6', emoji:'💰', acc:'gold', sem:'초6-2', code:'6사11-01 ~ 6사12-02', title:'시장경제·무역·지구촌 사람들',
+ core:[
+  '시장경제: 가계(소비·노동) ↔ 기업(생산·월급)이 맞물려 돌아가요.',
+  '가격은 수요와 공급에 따라 달라지고, 무역(수출·수입)으로 나라끼리 물건을 주고받아요.',
+  '지구촌 문제(기후 변화·빈곤·기아)를 해결하려면 지속 가능한 발전이 필요해요.'
+ ],
+ terms:[
+  {w:'시장경제', h:[['市','저자 시'],['場','마당 장'],['經','지날 경'],['濟','건널 제']], m:'생산과 소비가 시장에서 수요와 공급에 따라 이루어지는 경제.', f:'💡 연상: 저자(市) 마당(場)에서 이뤄지는 살림(經濟)!'},
+  {w:'수요', h:[['需','구할 수'],['要','요할 요']], m:'사람들이 물건을 사려고 하는 것.', f:'💡 연상: 꼭 구하고(需) 요구하는(要) 마음!'},
+  {w:'공급', h:[['供','이바지할 공'],['給','줄 급']], m:'물건을 팔려고 시장에 내놓는 것.', f:'💡 연상: 이바지하고(供) 내어 주는(給)!'},
+  {w:'무역', h:[['貿','무역할 무'],['易','바꿀 역']], m:'나라와 나라 사이에 물건을 팔고 사는 것.', f:'💡 연상: 서로 바꾸는(易) 장사!'},
+  {w:'수출', h:[['輸','보낼 수'],['出','날 출']], m:'다른 나라에 물건을 팔아 내보내는 것.', f:'💡 연상: 밖으로(出) 보내는(輸)!'},
+  {w:'수입', h:[['輸','보낼 수'],['入','들 입']], m:'다른 나라에서 물건을 사 오는 것.', f:'💡 연상: 안으로(入) 들여오는(輸)!'},
+  {w:'지속', h:[['持','가질 지'],['續','이을 속']], m:'오래오래 이어 가는 것. \'지속 가능한 발전\'은 다음 세대도 살기 좋게 발전하는 거예요.', f:'💡 연상: 가질(持) 이어(續) 가기!'}
+ ],
+ mem:[
+  {id:'m-s6-1', t:'경제 활동에서 [가계]는 소비하고 노동을 하며, [기업]은 물건을 생산하고 월급을 줘요.'},
+  {id:'m-s6-2', t:'물건의 값은 [수요]와 [공급]에 따라 달라져요.'},
+  {id:'m-s6-3', t:'[수출]은 다른 나라에 물건을 팔아 내보내는 것, [수입]은 다른 나라에서 물건을 사 오는 것이에요.'},
+  {id:'m-s6-4', t:'지구촌은 [기후 변화], [빈곤], 기아 같은 문제를 함께 해결해야 해요.'},
+  {id:'m-s6-5', t:'[지속 가능한 발전]은 미래 세대도 살기 좋도록 지금의 자원을 아껴 쓰는 발전이에요.'}
+ ],
+ quiz:[
+  {lv:'s', q:'다른 나라에 물건을 팔아 내보내는 것은?', o:['수출','수입','수요','공급'], a:0,
+   ex:'수출! 우리나라는 반도체, 자동차, 배 등을 많이 수출해요.'},
+  {lv:'s', q:'가계가 기업에 하는 일로 알맞은 것은?', o:['노동을 제공하고 소비한다','물건을 생산한다','이윤을 남긴다','월급을 지급한다'], a:0,
+   ex:'가계는 일터에서 노동을 제공하고, 기업이 만든 물건을 소비해요. 기업은 물건을 생산하고 가계에 월급을 지급해요.'},
+  {lv:'m', q:'어떤 물건의 수요가 갑자기 늘고 공급이 그대로일 때 물건의 값은?', o:['오른다','내린다','변하지 않는다','없어진다'], a:0,
+   ex:'수요가 늘면 물건이 더 팔릴 수 있어 값이 올라요. 반대로 공급이 많아지면 값이 내려요.'},
+  {lv:'m', q:'지구촌 문제를 해결하기 위한 노력으로 알맞은 것은?', o:['공정 무역과 지속 가능한 발전을 실천한다','자원을 마음껏 써 버린다','이웃 나라와 교류하지 않는다','환경 문제는 한 나라만 해결한다'], a:0,
+   ex:'기후 변화·빈곤·기아는 여러 나라가 힘을 모아야 해결할 수 있어요. 공정 무역으로 가난한 나라 생산자에게 정당한 값을 주고, 지속 가능한 발전을 위해 자원을 아껴 써요.'},
+  {lv:'h', q:'다음 중 지구촌의 문제로 보기 어려운 것은?', o:['나라 안에서만 물건을 사고파는 것','지구 온난화로 빙하가 녹는 것','이웃 나라의 전쟁으로 피난민이 생기는 것','가난으로 굶는 아이들이 생기는 것'], a:0,
+   ex:'나라 안에서 물건을 사고파는 것은 정상적인 경제 활동이에요! 지구촌 문제로는 기후 변화, 빈곤·기아, 분쟁, 질병 등이 있어 여러 나라가 함께 해결하려고 노력해요.'}
+ ]}
+];
+/* ================= 12챕터 한눈에 보기: 인터랙티브 SVG 도식 ================= */
+function infoBox(o){
+  if(!o) return '';
+  return '<div class="minfo"><b>'+o.t+'</b><p>'+o.d+'</p>'
+    +(o.c?'<div class="chips2">'+o.c.map(function(c){ return '<span>'+c+'</span>'; }).join('')+'</div>':'')
+    +'</div>';
+}
+function tlSVG(items, sel){
+  var rowH=50, y0=4;
+  var H=y0*2 + items.length*rowH - 6;
+  var h='<svg class="labsvg" viewBox="0 0 340 '+H+'" role="img">';
+  items.forEach(function(it,i){
+    var y=y0+i*rowH;
+    var on=sel===it.k;
+    var ly=it.lx||112;
+    h+='<g class="tlrow'+(on?' on':'')+'" data-p="'+it.k+'">'
+      +'<rect class="tlbg" x="4" y="'+y+'" width="332" height="44" rx="12"/>'
+      +'<circle class="tl-dot" cx="26" cy="'+(y+22)+'" r="12"/>'
+      +'<text class="tl-n" x="26" y="'+(y+27)+'" text-anchor="middle">'+(i+1)+'</text>'
+      +'<text class="tl-y" x="46" y="'+(y+27)+'">'+it.y+'</text>'
+      +'<text class="tl-l" x="'+ly+'" y="'+(y+27)+'">'+it.l+'</text>'
+      +'</g>';
+  });
+  h+='</svg>';
+  return h;
+}
+function arrowHead(x1,y1,x2,y2,cls,size){
+  var L=size||11, W=(size||11)*0.52;
+  var ang=Math.atan2(y2-y1,x2-x1);
+  var bx=x2-L*Math.cos(ang), by=y2-L*Math.sin(ang);
+  var p1x=bx+W*Math.sin(ang), p1y=by-W*Math.cos(ang);
+  var p2x=bx-W*Math.sin(ang), p2y=by+W*Math.cos(ang);
+  return '<polygon class="'+cls+'" points="'+x2.toFixed(1)+','+y2.toFixed(1)+' '+p1x.toFixed(1)+','+p1y.toFixed(1)+' '+p2x.toFixed(1)+','+p2y.toFixed(1)+'"/>';
+}
+function svgArrow(x1,y1,x2,y2,cls,sw){
+  var ang=Math.atan2(y2-y1,x2-x1);
+  var L=11;
+  var bx=x2-L*Math.cos(ang), by=y2-L*Math.sin(ang);
+  return '<line class="'+cls+'" x1="'+x1+'" y1="'+y1+'" x2="'+bx.toFixed(1)+'" y2="'+by.toFixed(1)+'" stroke-width="'+(sw||5)+'"/>'
+    +arrowHead(x1,y1,x2,y2,cls+'-h',12);
+}
+
+const MAPS={
+/* ---------- H1 ---------- */
+H1:{
+ init:function(){ return {sel:'stone'}; },
+ html:function(st){
+  var cols=[
+   {k:'stone', x:6, name:'구석기', sub:'뗀석기 · 이동'},
+   {k:'new', x:118, name:'신석기', sub:'간석기 · 농경'},
+   {k:'bronze', x:230, name:'청동기', sub:'고인돌 · 계급'}
+  ];
+  var h='<svg class="labsvg" viewBox="0 0 340 208" role="img"><title>선사 시대 비교</title>';
+  cols.forEach(function(c){
+   var on=st.sel===c.k, cx=c.x+52;
+   h+='<g class="pick'+(on?' on':'')+'" data-p="'+c.k+'">';
+   h+='<rect class="pk-bg" x="'+c.x+'" y="4" width="104" height="200" rx="16"/>';
+   h+='<text class="pk-s" x="'+cx+'" y="27" text-anchor="middle">'+c.sub+'</text>';
+   if(c.k==='stone'){
+    h+='<path class="f-stone" d="M'+(cx-42)+' 168 Q'+(cx-16)+' 100 '+(cx+4)+' 124 Q'+(cx+20)+' 94 '+(cx+42)+' 168 Z"/>'
+     +'<path class="f-cave" d="M'+(cx-16)+' 168 Q'+(cx-14)+' 140 '+cx+' 140 Q'+(cx+14)+' 140 '+(cx+16)+' 168 Z"/>'
+     +'<path class="f-stone-d" d="M'+(cx-2)+' 50 Q'+(cx+14)+' 66 '+(cx+4)+' 90 Q'+(cx-8)+' 98 '+(cx-12)+' 84 Q'+(cx-14)+' 66 '+(cx-2)+' 50 Z"/>';
+   } else if(c.k==='new'){
+    h+='<path class="f-roof" d="M'+(cx-36)+' 112 L'+cx+' 78 L'+(cx+36)+' 112 Z"/>'
+     +'<rect class="f-dirt" x="'+(cx-28)+'" y="112" width="56" height="32" rx="3"/>'
+     +'<rect class="f-cave" x="'+(cx-8)+'" y="122" width="16" height="22" rx="3"/>'
+     +'<path class="f-pot" d="M'+(cx-27)+' 148 Q'+(cx-32)+' 174 '+cx+' 174 Q'+(cx+32)+' 174 '+(cx+27)+' 148 L'+(cx+19)+' 144 L'+(cx-19)+' 145 Z"/>'
+     +'<path class="f-pot-d" d="M'+(cx-22)+' 158 l6 -5 6 5 6 -5 6 5 6 -5 6 5"/>'
+     +'<path class="f-pot-d" d="M'+(cx-24)+' 166 l6 -5 6 5 6 -5 6 5 6 -5 6 5"/>';
+   } else {
+    h+='<rect class="f-stone-d" x="'+(cx-26)+'" y="126" width="14" height="42" rx="3"/>'
+     +'<rect class="f-stone-d" x="'+(cx+12)+'" y="126" width="14" height="42" rx="3"/>'
+     +'<path class="f-stone" d="M'+(cx-40)+' 128 L'+(cx-33)+' 106 L'+(cx+33)+' 106 L'+(cx+40)+' 128 Z"/>'
+     +'<path class="f-bronze" d="M'+(cx-4)+' 46 L'+(cx+4)+' 46 L'+(cx+2)+' 82 L'+(cx-2)+' 82 Z"/>'
+     +'<rect class="f-bronze-d" x="'+(cx-10)+'" y="82" width="20" height="5" rx="2"/>'
+     +'<rect class="f-bronze-d" x="'+(cx-3)+'" y="87" width="6" height="14" rx="2"/>';
+   }
+   h+='<text class="pk-t" x="'+cx+'" y="193" text-anchor="middle">'+c.name+'</text>';
+   h+='</g>';
+  });
+  h+='</svg>';
+  return h;
+ },
+ info:function(st){
+  var I={
+   stone:{t:'구석기 시대', d:'뗀석기로 사냥하고 채집하며 살았어요. 동굴이나 바위 그늘에서 머물고, 먹을 것을 찾아 이동했어요.', c:['뗀석기','사냥·채집','이동 생활','동굴']},
+   'new':{t:'신석기 시대', d:'간석기와 빗살무늬 토기를 만들고, 농경과 목축을 하며 강가에 정착했어요.', c:['간석기','농경·목축','정착','빗살무늬 토기']},
+   bronze:{t:'청동기 시대', d:'비파형 동검·반달 돌칼·고인돌을 만들었어요. 농사가 늘고 계급이 생겼어요.', c:['비파형 동검','반달 돌칼','고인돌','계급']}
+  };
+  return infoBox(I[st.sel]||I.stone);
+ }
+},
+
+/* ---------- H2 ---------- */
+H2:{
+ init:function(){ return {sel:'s0'}; },
+ html:function(st){
+  var rows=[
+   {k:'s0', y:'4세기', l:'백제 근초고왕 · 한강 차지'},
+   {k:'s1', y:'5세기', l:'고구려 장수왕 · 한성 함락'},
+   {k:'s2', y:'6세기', l:'신라 진흥왕 · 한강 차지'}
+  ];
+  var h=tlSVG(rows, st.sel);
+  h+='<div class="cgrid">'+[['gog','고구려'],['baek','백제'],['sin','신라'],['bal','발해']].map(function(c){
+   return '<button class="cbtn'+(st.sel===c[0]?' on':'')+'" data-c="'+c[0]+'">'+c[1]+'</button>';
+  }).join('')+'</div>';
+  return h;
+ },
+ info:function(st){
+  var I={
+   s0:{t:'4세기 · 백제 근초고왕', d:'한강 유역을 차지하고 중국·일본과 해상 무역을 활발히 했어요.', c:['백제','근초고왕','한강']},
+   s1:{t:'5세기 · 고구려 장수왕', d:'수도를 평양으로 옮기고 한성을 빼앗았어요(남진 정책).', c:['고구려','장수왕','남진 정책']},
+   s2:{t:'6세기 · 신라 진흥왕', d:'한강 유역을 차지하고 영토를 크게 넓혔어요. 신라의 전성기!', c:['신라','진흥왕','한강']},
+   gog:{t:'고구려', d:'광개토대왕은 영토를 크게 넓혔고(영락 연호), 장수왕은 평양으로 수도를 옮겨 남쪽으로 뻗어 나갔어요.', c:['광개토대왕','장수왕','평양 천도']},
+   baek:{t:'백제', d:'근초고왕 때 가장 번성했어요. 해상 무역이 활발하고 중국·일본에 문화를 전했어요.', c:['근초고왕','해상 무역','문화 전파']},
+   sin:{t:'신라', d:'진흥왕 때 한강 유역을 차지한 전성기였어요. 이후 백제·고구려를 이겨 삼국 통일을 이뤘어요.', c:['진흥왕','한강','삼국 통일']},
+   bal:{t:'발해', d:'대조영이 고구려 유민과 함께 세웠어요. 고구려를 계승한 나라예요.', c:['대조영','고구려 계승','남북국']}
+  };
+  return infoBox(I[st.sel]||I.s0);
+ }
+},
+
+/* ---------- H3 ---------- */
+H3:{
+ init:function(){ return {sel:'h3-1'}; },
+ html:function(st){
+  var rows=[
+   {k:'h3-1', y:'918', l:'고려 건국 · 태조 왕건'},
+   {k:'h3-2', y:'958', l:'광종 · 과거제 시행'},
+   {k:'h3-3', y:'993', l:'서희 · 강동 6주 외교'},
+   {k:'h3-4', y:'12세기', l:'고려 청자 · 상감 무늬'},
+   {k:'h3-5', y:'13세기', l:'팔만대장경 제작'},
+   {k:'h3-6', y:'1377', l:'직지심체요절 (금속활자)'}
+  ];
+  return tlSVG(rows, st.sel);
+ },
+ info:function(st){
+  var I={
+   'h3-1':{t:'918년 · 태조 왕건', d:'후고구려를 이은 왕건이 고려를 세우고, 뒤에 후삼국을 하나로 통일했어요.', c:['태조 왕건','고려 건국']},
+   'h3-2':{t:'광종 · 과거제', d:'시험을 보아 관리(벼슬아치)를 뽑는 과거제를 시행했어요.', c:['광종','과거제']},
+   'h3-3':{t:'993년 · 서희 · 강동 6주', d:'거란이 침입했을 때 서희가 외교 담판을 벌여 강동 6주를 얻었어요.', c:['서희','강동 6주','외교 담판']},
+   'h3-4':{t:'12세기 · 고려 청자', d:'하늘 같은 푸른빛에 상감 무늬를 새긴 청자는 고려의 자랑이에요.', c:['청자','상감 무늬','비색']},
+   'h3-5':{t:'13세기 · 팔만대장경', d:'몽골 침입을 부처의 힘으로 막으려고 나무판에 불교 경전을 새겼어요. 합천 해인사에 보관돼 있어요.', c:['몽골','목판','해인사']},
+   'h3-6':{t:'1377년 · 직지심체요절', d:'청주 흥덕사에서 만든 세계 최초의 금속 활자 인쇄물이에요.', c:['세계 최초','금속활자','흥덕사']}
+  };
+  return infoBox(I[st.sel]||I['h3-1']);
+ }
+},
+
+/* ---------- H4 ---------- */
+H4:{
+ init:function(){ return {sel:'h4-1'}; },
+ html:function(st){
+  var rows=[
+   {k:'h4-1', y:'1443', l:'훈민정음 창제 · 세종'},
+   {k:'h4-2', y:'1592', l:'임진왜란 · 이순신'},
+   {k:'h4-3', y:'1636', l:'병자호란 · 청의 침입'},
+   {k:'h4-4', y:'18세기', l:'영조 탕평책 · 정조 화성'},
+   {k:'h4-5', y:'실학', l:'정약용 · 거중기'},
+   {k:'h4-6', y:'1876', l:'강화도 조약 · 개항'},
+   {k:'h4-7', y:'1894', l:'동학 농민 운동'},
+   {k:'h4-8', y:'1896', l:'독립협회 · 만민공동회'}
+  ];
+  return tlSVG(rows, st.sel);
+ },
+ info:function(st){
+  var I={
+   'h4-1':{t:'세종 · 훈민정음', d:'세종은 백성을 위해 훈민정음을 만들고, 집현전 학자들과 함께 많은 책을 펴냈어요.', c:['세종','훈민정음','집현전']},
+   'h4-2':{t:'1592년 · 임진왜란', d:'일본의 침입으로 임진왜란이 일어났어요. 이순신 장군이 거북선으로 왜군을 크게 물리쳤어요.', c:['이순신','거북선','한산도']},
+   'h4-3':{t:'1636년 · 병자호란', d:'청이 침입해 일어난 전쟁. 조선은 청에 항복하고 큰 어려움을 겪었어요.', c:['청','병자호란']},
+   'h4-4':{t:'18세기 · 영조와 정조', d:'영조는 탕평책으로 붕당의 다툼을 줄였고, 정조는 수원 화성을 지었어요.', c:['탕평책','수원 화성']},
+   'h4-5':{t:'실학 · 정약용', d:'실학자 정약용은 물의 힘으로 무거운 돌을 옮기는 거중기를 만들었어요.', c:['실학','정약용','거중기']},
+   'h4-6':{t:'1876년 · 강화도 조약', d:'우리나라 최초의 불평등 조약. 일본에 부산을 열어 주며 개항이 시작됐어요.', c:['개항','불평등 조약']},
+   'h4-7':{t:'1894년 · 동학 농민 운동', d:'동학 농민군이 탐관오리를 몰아내고 나라를 지키려 일어났어요. 정부는 갑오개혁을 실시했어요.', c:['동학 농민군','갑오개혁']},
+   'h4-8':{t:'1896년 · 독립협회', d:'독립협회는 자주 독립과 국민의 권리를 주장하며 독립문을 세우고 만민공동회를 열었어요.', c:['독립협회','독립문','만민공동회']}
+  };
+  return infoBox(I[st.sel]||I['h4-1']);
+ }
+},
+
+/* ---------- H5 ---------- */
+H5:{
+ init:function(){ return {sel:'h5-1'}; },
+ html:function(st){
+  var rows=[
+   {k:'h5-1', y:'1910', l:'국권 피탈 · 무단 통치'},
+   {k:'h5-2', y:'1919', l:'3·1 운동'},
+   {k:'h5-3', y:'1919', l:'대한민국 임시정부 (상하이)'},
+   {k:'h5-4', y:'1920', l:'봉오동 · 청산리 전투'},
+   {k:'h5-5', y:'1945', l:'8·15 광복'},
+   {k:'h5-6', y:'1950', l:'6·25 전쟁 · 인천 상륙'},
+   {k:'h5-7', y:'1953', l:'정전 협정 체결'}
+  ];
+  return tlSVG(rows, st.sel);
+ },
+ info:function(st){
+  var I={
+   'h5-1':{t:'1910년 · 국권 피탈', d:'일제는 나라의 주권을 빼앗고 헌병 경찰과 태형으로 엄하게 다스리며(무단 통치) 억압했어요.', c:['무단 통치','헌병 경찰']},
+   'h5-2':{t:'1919년 · 3·1 운동', d:'3월 1일, 우리 민족이 독립 만세를 외치며 전국에서 일어났어요.', c:['1919','독립 만세']},
+   'h5-3':{t:'1919년 · 대한민국 임시정부', d:'3·1 운동 뒤 중국 상하이에 세운 임시정부. 독립운동을 이끌었어요.', c:['상하이','임시정부']},
+   'h5-4':{t:'1920년 · 봉오동·청산리 전투', d:'홍범도·김좌진이 이끄는 독립군이 큰 승리를 거두었어요.', c:['봉오동','청산리','홍범도','김좌진']},
+   'h5-5':{t:'1945년 · 8·15 광복', d:'일제가 항복하면서 우리나라가 빼앗긴 나라를 되찾았어요.', c:['광복','8월 15일']},
+   'h5-6':{t:'1950년 · 6·25 전쟁', d:'북한의 남침으로 전쟁이 일어났어요. 유엔군의 인천 상륙 작전으로 전세를 뒤집었어요.', c:['6·25 전쟁','인천 상륙 작전']},
+   'h5-7':{t:'1953년 · 정전 협정', d:'정전 협정으로 전투가 멈추고, 38도선 부근에 휴전선이 생겼어요.', c:['정전 협정','휴전선']}
+  };
+  return infoBox(I[st.sel]||I['h5-1']);
+ }
+},
+
+/* ---------- H6 ---------- */
+H6:{
+ init:function(){ return {mode:'dem', sel:'d0'}; },
+ html:function(st){
+  var mode=st.mode||'dem';
+  var segs=[['dem','🕊️ 민주화'],['ind','🏭 산업화'],['uni','🤝 평화 통일']];
+  var h='<div class="seg mapm">'+segs.map(function(s){
+   return '<button class="'+(mode===s[0]?' on':'')+'" data-mm="'+s[0]+'" data-def="'+(s[0]==='dem'?'d0':s[0]==='ind'?'i0':'u0')+'">'+s[1]+'</button>';
+  }).join('')+'</div>';
+  if(mode==='dem'){
+   h+=tlSVG([
+    {k:'d0', y:'1960', l:'4·19 혁명'},
+    {k:'d1', y:'1980', l:'5·18 민주화 운동'},
+    {k:'d2', y:'1987', l:'6월 민주 항쟁'},
+    {k:'d3', y:'1987', l:'대통령 직선제 실시'}
+   ], st.sel);
+  } else if(mode==='ind'){
+   h+=tlSVG([
+    {k:'i0', y:'1960년대', l:'한강의 기적 · 경제 성장'},
+    {k:'i1', y:'1970년대', l:'새마을 운동 · 농촌 개선'}
+   ], st.sel);
+  } else {
+   h+=tlSVG([
+    {k:'u0', y:'DMZ', l:'비무장 지대 · 군사 분계선'},
+    {k:'u1', y:'가족', l:'이산가족 · 상봉 노력'},
+    {k:'u2', y:'약속', l:'남북 정상 회담 · 평화 통일'}
+   ], st.sel);
+  }
+  return h;
+ },
+ info:function(st){
+  var I={
+   d0:{t:'1960년 · 4·19 혁명', d:'이승만 정권의 부정 선거에 맞서 학생과 시민이 일어났어요. 대통령이 물러났어요.', c:['4·19 혁명','부정 선거']},
+   d1:{t:'1980년 · 5·18 민주화 운동', d:'광주에서 시민들이 계엄군에 맞서 민주주의를 지키려 싸웠어요.', c:['5·18','광주','민주주의']},
+   d2:{t:'1987년 · 6월 민주 항쟁', d:'박종철 고문 치사 사건과 4·13 호헌 조치에 맞서 전국에서 시민들이 일어났어요.', c:['6월 민주 항쟁','호헌 조치']},
+   d3:{t:'1987년 · 대통령 직선제', d:'6월 민주 항쟁의 결과, 국민이 대통령을 직접 뽑는 대통령 직선제가 이뤄졌어요!', c:['직선제','국민의 투표']},
+   i0:{t:'1960년대 · 한강의 기적', d:'공장이 늘고 수출이 늘면서 경제가 빠르게 성장했어요. 이 빠른 성장을 한강의 기적이라 불러요.', c:['경제 성장','수출 증가','공장·일자리']},
+   i1:{t:'1970년대 · 새마을 운동', d:'마을 사람들이 함께 길을 고치고 집을 새로 지으며 농촌을 살기 좋게 바꿨어요.', c:['농촌 개선','함께 하기']},
+   u0:{t:'DMZ · 비무장 지대', d:'남과 북이 무기를 두지 않기로 한 경계 지역이에요. 군사분계선을 사이에 두고 남북이 마주 보고 있어요.', c:['비무장 지대','군사분계선']},
+   u1:{t:'이산가족', d:'전쟁과 분단 때문에 헤어진 가족이에요. 남북이 만나 상봉할 수 있도록 계속 노력하고 있어요.', c:['헤어진 가족','상봉']},
+   u2:{t:'평화 통일 노력', d:'남북 정상 회담과 판문점 선언 등으로 대화를 이어 가며 평화롭게 하나 되는 날을 준비하고 있어요.', c:['남북 정상 회담','판문점 선언','평화']}
+  };
+  return infoBox(I[st.sel]||I.d0);
+ }
+},
+
+/* ---------- S1 ---------- */
+S1:{
+ init:function(){ return {mode:'land', sel:'plain'}; },
+ html:function(st){
+  var mode=st.mode||'land';
+  var h='<div class="seg mapm">'
+   +'<button class="'+(mode==='land'?'on':'')+'" data-mm="land" data-def="plain">🏞️ 지형</button>'
+   +'<button class="'+(mode==='dokdo'?'on':'')+'" data-mm="dokdo" data-def="ull">🏝️ 독도</button>'
+   +'</div>';
+  if(mode==='land'){
+   var sel=st.sel||'plain';
+   h+='<svg class="labsvg" viewBox="0 0 340 216" role="img"><title>동고서저 지형 단면</title>';
+   h+='<rect x="0" y="0" width="340" height="216" fill="var(--skybg)"/>';
+   h+='<rect class="sv-sea" x="0" y="132" width="82" height="84"/>';
+   h+='<rect class="sv-sea" x="292" y="150" width="48" height="66"/>';
+   h+='<path class="sv-land" d="M82 176 L150 172 L190 156 L214 128 L238 96 L252 72 L268 90 L284 130 L292 182 L292 216 L82 216 Z"/>';
+   h+='<path class="sv-mtn2" d="M212 128 L250 70 L288 128 Z"/>';
+   h+='<path class="sv-snow" d="M241 86 L250 70 L259 86 L253 82 L248 88 Z"/>';
+   h+='<path class="sv-river" d="M236 124 Q206 150 176 160 Q150 170 118 172 Q96 174 84 172"/>';
+   h+='<text class="sv-lbl" x="36" y="186" text-anchor="middle">서해</text>';
+   h+='<text class="sv-lbl" x="316" y="188" text-anchor="middle">동해</text>';
+   h+='<text class="sv-lbl2" x="106" y="36" text-anchor="middle">서쪽은 낮아요 ↓</text>';
+   h+='<text class="sv-lbl2" x="252" y="30" text-anchor="middle">동쪽은 높아요 ↑</text>';
+   h+='<text class="sv-sub" x="110" y="204" text-anchor="middle">평야</text>';
+   h+='<text class="sv-sub" x="250" y="148" text-anchor="middle">태백산맥</text>';
+   h+='<text class="sv-sub" x="160" y="190" text-anchor="middle">하천</text>';
+   h+='<rect class="hit'+(sel==='plain'?' on':'')+'" data-p="plain" x="82" y="150" width="96" height="64" rx="10"/>';
+   h+='<rect class="hit'+(sel==='mtn'?' on':'')+'" data-p="mtn" x="190" y="60" width="102" height="100" rx="10"/>';
+   h+='<rect class="hit'+(sel==='east'?' on':'')+'" data-p="east" x="292" y="140" width="48" height="76" rx="10"/>';
+   h+='</svg>';
+  } else {
+   var sel2=st.sel||'ull';
+   h+='<svg class="labsvg" viewBox="0 0 340 206" role="img"><title>울릉도와 독도</title>';
+   h+='<rect class="sv-sea" x="0" y="0" width="340" height="206"/>';
+   h+='<path class="sv-land" d="M34 124 Q32 96 66 94 Q100 92 104 118 Q104 144 72 146 Q40 146 34 124 Z"/>';
+   h+='<text class="pk-t" x="70" y="172" text-anchor="middle">울릉도</text>';
+   h+='<text class="pk-t" x="256" y="70" text-anchor="middle">독도</text>';
+   h+='<path class="sv-land" d="M220 124 Q220 104 236 104 Q250 106 250 122 Q248 138 234 138 Q222 136 220 124 Z"/>';
+   h+='<path class="sv-land" d="M262 128 Q262 112 276 112 Q290 114 288 128 Q286 140 272 140 Q262 138 262 128 Z"/>';
+   h+='<text class="sv-lbl" x="236" y="164" text-anchor="middle">서도</text>';
+   h+='<text class="sv-lbl" x="276" y="164" text-anchor="middle">동도</text>';
+   h+=svgArrow(112,124,214,124,'ar-d',4);
+   h+='<text class="sv-lbl" x="163" y="80" text-anchor="middle">동남쪽 약 87.4km</text>';
+   h+='<text class="sv-sub" x="170" y="196" text-anchor="middle">우리 영토 · 천연기념물 제336호</text>';
+   h+='<rect class="hit'+(sel2==='ull'?' on':'')+'" data-p="ull" x="30" y="88" width="84" height="60" rx="10"/>';
+   h+='<rect class="hit'+(sel2==='seo'?' on':'')+'" data-p="seo" x="212" y="96" width="44" height="50" rx="10"/>';
+   h+='<rect class="hit'+(sel2==='dong'?' on':'')+'" data-p="dong" x="256" y="104" width="44" height="42" rx="10"/>';
+   h+='</svg>';
+  }
+  return h;
+ },
+ info:function(st){
+  var mode=st.mode||'land';
+  var I={
+   plain:{t:'서쪽 평야와 갯벌', d:'서쪽은 낮고 평평해요. 넓은 평야에서 농사를 짓고, 바닷물이 드나드는 갯벌이 있어요.', c:['서해','평야','갯벌']},
+   mtn:{t:'동쪽 산지 (태백산맥)', d:'동쪽은 높은 산이 많아요. 태백산맥을 중심으로 백두대간이 이어져요.', c:['태백산맥','백두대간','높은 산']},
+   east:{t:'동해안', d:'동해안은 산이 바다에 바짝 붙어 경사가 급하고, 해안선이 비교적 단조로워요.', c:['동해','급한 경사']},
+   ull:{t:'울릉도', d:'독도는 울릉도에서 동남쪽으로 약 87.4km 떨어져 있어요. 날씨가 맑으면 울릉도에서도 독도를 볼 수 있답니다.', c:['동남쪽 87.4km']},
+   seo:{t:'독도 · 서도', d:'독도의 서쪽에 있는 큰 섬이에요. 동도보다 조금 더 커요.', c:['서도','동도보다 큼']},
+   dong:{t:'독도 · 동도', d:'독도의 동쪽에 있는 섬이에요. 독도 등대가 있어 밤바다를 밝혀 줘요.', c:['동도','독도 등대']}
+  };
+  return infoBox(I[st.sel]||(mode==='land'?I.plain:I.ull));
+ }
+},
+
+/* ---------- S2 ---------- */
+S2:{
+ init:function(){ return {mode:'summer', sel:null}; },
+ html:function(st){
+  var summer=st.mode!=='winter';
+  var h='<div class="seg mapm">'
+   +'<button class="'+(summer?'on':'')+'" data-mm="summer">☀️ 여름</button>'
+   +'<button class="'+(!summer?'on':'')+'" data-mm="winter">❄️ 겨울</button>'
+   +'</div>';
+  h+='<svg class="labsvg" viewBox="0 0 340 236" role="img"><title>계절풍</title>';
+  h+='<rect class="sv-sea" x="0" y="0" width="340" height="236"/>';
+  h+='<path class="sv-land" d="M112 52 Q146 34 188 44 Q210 58 200 90 Q218 110 198 140 Q190 172 164 194 Q146 206 136 178 Q116 150 106 118 Q100 90 112 52 Z"/>';
+  h+='<text class="sv-lbl" x="152" y="122" text-anchor="middle">우리나라</text>';
+  if(summer){
+   h+=svgArrow(308,186,214,130,'ar-w',5);
+   h+=svgArrow(316,146,226,106,'ar-w',5);
+   h+='<text class="sv-lbl2" x="262" y="222" text-anchor="middle">남동 계절풍</text>';
+   h+='<text class="sv-sub" x="70" y="222" text-anchor="middle">덥고 비가 많아요</text>';
+  } else {
+   h+=svgArrow(18,46,104,102,'ar-u',5);
+   h+=svgArrow(34,12,124,76,'ar-u',5);
+   h+='<text class="sv-lbl2" x="70" y="222" text-anchor="middle">북서 계절풍</text>';
+   h+='<text class="sv-sub" x="262" y="222" text-anchor="middle">춥고 건조해요</text>';
+  }
+  h+='</svg>';
+  return h;
+ },
+ info:function(st){
+  var I={
+   summer:{t:'여름 계절풍 (남동 계절풍)', d:'남동쪽 바다에서 습한 바람이 불어와요. 그래서 여름에는 덥고 비가 많이 내려요.', c:['남동쪽','바다','덥고 비 많음']},
+   winter:{t:'겨울 계절풍 (북서 계절풍)', d:'북서쪽 대륙에서 차고 건조한 바람이 불어와요. 그래서 겨울에는 춥고 눈이 적어요.', c:['북서쪽','대륙','춥고 건조']}
+  };
+  return infoBox(I[st.mode==='winter'?'winter':'summer']);
+ }
+},
+
+/* ---------- S3 ---------- */
+S3:{
+ init:function(){ return {sel:'free'}; },
+ html:function(st){
+  var nodes=[
+   {k:'free', x:132, y:12, label:'자유권', cx:170, cy:34},
+   {k:'equal', x:226, y:70, label:'평등권', cx:264, cy:92},
+   {k:'vote', x:186, y:174, label:'참정권', cx:224, cy:196},
+   {k:'social', x:78, y:174, label:'사회권', cx:116, cy:196},
+   {k:'claim', x:38, y:70, label:'청구권', cx:76, cy:92}
+  ];
+  var h='<svg class="labsvg" viewBox="0 0 340 228" role="img"><title>인권의 다섯 권리</title>';
+  nodes.forEach(function(n){
+   h+='<line class="node-line" x1="170" y1="120" x2="'+n.cx+'" y2="'+n.cy+'"/>';
+  });
+  nodes.forEach(function(n){
+   h+='<g class="pick'+(st.sel===n.k?' on':'')+'" data-p="'+n.k+'">'
+     +'<rect class="pk-bg2" x="'+n.x+'" y="'+n.y+'" width="76" height="44" rx="16"/>'
+     +'<text class="pk2-t" x="'+n.cx+'" y="'+(n.y+28)+'" text-anchor="middle">'+n.label+'</text>'
+     +'</g>';
+  });
+  h+='<circle cx="170" cy="120" r="34" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2.5"/>';
+  h+='<text class="s3c" x="170" y="128" text-anchor="middle">인권</text>';
+  h+='</svg>';
+  return h;
+ },
+ info:function(st){
+  var I={
+   free:{t:'자유권', d:'마음대로 생각하고, 표현하고, 행동할 자유를 가질 권리예요. (예: 종교를 고를 자유, 생각을 알릴 자유)', c:['생각·표현·행동의 자유']},
+   equal:{t:'평등권', d:'성별·나이·장애 등으로 차별받지 않고 똑같이 대우받을 권리예요.', c:['차별 금지','똑같은 대우']},
+   vote:{t:'참정권', d:'선거로 투표하는 등 정치에 참여할 권리예요. 만 18세부터 가져요!', c:['투표','만 18세부터']},
+   social:{t:'사회권', d:'사람답게 살 수 있도록 교육·의료·복지 등을 누릴 권리예요.', c:['교육','의료·복지']},
+   claim:{t:'청구권', d:'국가에 잘못을 바로잡거나 필요한 것을 요구할 권리예요. (예: 재판을 받을 권리)', c:['국가에 요구','재판 받을 권리']}
+  };
+  return infoBox(I[st.sel]||I.free);
+ }
+},
+
+/* ---------- S4 ---------- */
+S4:{
+ init:function(){ return {sel:'nat'}; },
+ html:function(st){
+  var sel=st.sel||'nat';
+  var h='<svg class="labsvg" viewBox="0 0 340 244" role="img"><title>삼권 분립</title>';
+  h+='<line class="node-line" x1="154" y1="70" x2="102" y2="166"/>';
+  h+='<line class="node-line" x1="186" y1="70" x2="238" y2="166"/>';
+  h+='<line class="node-line" x1="160" y1="197" x2="180" y2="197"/>';
+  h+=arrowHead(102,166,154,70,'s4h');
+  h+=arrowHead(154,70,102,166,'s4h');
+  h+=arrowHead(238,166,186,70,'s4h');
+  h+=arrowHead(186,70,238,166,'s4h');
+  h+=arrowHead(180,197,160,197,'s4h');
+  h+=arrowHead(160,197,180,197,'s4h');
+  h+='<text class="sv-lbl2" x="170" y="130" text-anchor="middle">서로 견제</text>';
+  h+='<g class="pick'+(sel==='nat'?' on':'')+'" data-p="nat">'
+    +'<rect class="pk-bg" x="102" y="10" width="136" height="60" rx="16"/>'
+    +'<text class="pk-t" x="170" y="40" text-anchor="middle">국회</text>'
+    +'<text class="pk-s" x="170" y="59" text-anchor="middle">입법부 · 법 만들기</text></g>';
+  h+='<g class="pick'+(sel==='gov'?' on':'')+'" data-p="gov">'
+    +'<rect class="pk-bg" x="8" y="166" width="152" height="62" rx="16"/>'
+    +'<text class="pk-t" x="84" y="196" text-anchor="middle">정부</text>'
+    +'<text class="pk-s" x="84" y="215" text-anchor="middle">행정부 · 나라 일</text></g>';
+  h+='<g class="pick'+(sel==='court'?' on':'')+'" data-p="court">'
+    +'<rect class="pk-bg" x="180" y="166" width="152" height="62" rx="16"/>'
+    +'<text class="pk-t" x="256" y="196" text-anchor="middle">법원</text>'
+    +'<text class="pk-s" x="256" y="215" text-anchor="middle">사법부 · 재판</text></g>';
+  h+='</svg>';
+  return h;
+ },
+ info:function(st){
+  var I={
+   nat:{t:'국회 (입법부)', d:'국민이 뽑은 국회의원이 모여 법을 만들어요. [견제] 정부의 예산안을 심의·확정하고 국정 감사를 해요.', c:['입법부','법 만들기','견제: 예산 심의·국정 감사']},
+   gov:{t:'정부 (행정부)', d:'대통령을 중심으로 법에 따라 나라 일을 해요. [견제] 국회에 법률안을 낼 수 있고, 대통령은 법률안에 거부권을 행사할 수 있어요.', c:['행정부','나라 일','견제: 법률안 제출·거부권']},
+   court:{t:'법원 (사법부)', d:'법에 따라 재판을 해요. [견제] 법이 헌법에 어긋나면 무효로 하는 위헌 법률 심판을 해요.', c:['사법부','재판','견제: 위헌 법률 심판']}
+  };
+  return infoBox(I[st.sel]||I.nat);
+ }
+},
+
+/* ---------- S5 ---------- */
+S5:{
+ init:function(){ return {mode:'lat', sel:null}; },
+ html:function(st){
+  var mode=st.mode||'lat';
+  var h='<div class="seg mapm">'
+   +'<button class="'+(mode==='lat'?'on':'')+'" data-mm="lat">➖ 위도</button>'
+   +'<button class="'+(mode==='lon'?'on':'')+'" data-mm="lon">❘ 경도</button>'
+   +'<button class="'+(mode==='cli'?'on':'')+'" data-mm="cli" data-def="trop">🌡️ 기후대</button>'
+   +'</div>';
+  if(mode==='lat'){
+   h+='<svg class="labsvg" viewBox="0 0 340 240" role="img"><title>위도</title>';
+   h+='<circle class="globe-bg" cx="170" cy="118" r="96"/>';
+   [58,88,148,178].forEach(function(y){
+    var hw=Math.sqrt(96*96-(y-118)*(y-118));
+    h+='<line class="lat-line" x1="'+(170-hw).toFixed(1)+'" y1="'+y+'" x2="'+(170+hw).toFixed(1)+'" y2="'+y+'"/>';
+   });
+   h+='<line class="lat-eq" x1="74" y1="118" x2="266" y2="118"/>';
+   h+='<text class="globe-ta h-fill" x="170" y="111" text-anchor="middle">적도 0°</text>';
+   h+='<text class="globe-t" x="170" y="42" text-anchor="middle">북극</text>';
+   h+='<text class="globe-t" x="170" y="206" text-anchor="middle">남극</text>';
+   h+='<text class="globe-side" x="38" y="64" text-anchor="middle">북쪽</text>';
+   h+='<text class="globe-side" x="38" y="182" text-anchor="middle">남쪽</text>';
+   h+='</svg>';
+  } else if(mode==='lon'){
+   h+='<svg class="labsvg" viewBox="0 0 340 240" role="img"><title>경도</title>';
+   h+='<circle class="globe-bg" cx="170" cy="118" r="96"/>';
+   [-2,-1,1,2].forEach(function(k){
+    var x=170+k*28, hh=Math.sqrt(96*96-(k*28)*(k*28));
+    h+='<line class="lat-line" x1="'+x+'" y1="'+(118-hh).toFixed(1)+'" x2="'+x+'" y2="'+(118+hh).toFixed(1)+'"/>';
+   });
+   h+='<line class="lat-eq" x1="170" y1="22" x2="170" y2="214"/>';
+   h+='<text class="globe-ta h-fill" x="170" y="106" text-anchor="middle">본초 자오선</text>';
+   h+='<text class="globe-ta h-fill" x="170" y="128" text-anchor="middle">0°</text>';
+   h+='<text class="globe-side" x="40" y="123" text-anchor="middle">서쪽</text>';
+   h+='<text class="globe-side" x="300" y="123" text-anchor="middle">동쪽</text>';
+   h+='</svg>';
+  } else {
+   var sel=st.sel||'trop';
+   var cols=[
+    {k:'trop', x:4, name:'열대'},
+    {k:'dry', x:70, name:'건조'},
+    {k:'temp', x:136, name:'온대'},
+    {k:'cool', x:202, name:'냉대'},
+    {k:'frigid', x:268, name:'한대'}
+   ];
+   h+='<svg class="labsvg" viewBox="0 0 340 190" role="img"><title>기후대</title>';
+   cols.forEach(function(c){
+    var on=sel===c.k, cx=c.x+31;
+    h+='<g class="pick'+(on?' on':'')+'" data-p="'+c.k+'">';
+    h+='<rect class="pk-bg" x="'+c.x+'" y="6" width="62" height="150" rx="14"/>';
+    if(c.k==='trop'){
+     h+='<circle class="f-sun" cx="'+(cx+12)+'" cy="44" r="10"/>';
+     h+='<path class="f-trunk-s" d="M'+cx+' 134 Q'+(cx+4)+' 106 '+(cx+10)+' 84"/>';
+     h+='<path class="f-leaf-s" d="M'+(cx+10)+' 84 Q'+(cx-4)+' 70 '+(cx-18)+' 84"/>';
+     h+='<path class="f-leaf-s" d="M'+(cx+10)+' 84 Q'+(cx+24)+' 70 '+(cx+28)+' 88"/>';
+     h+='<path class="f-leaf-s" d="M'+(cx+10)+' 84 Q'+(cx+8)+' 66 '+(cx+14)+' 62"/>';
+    } else if(c.k==='dry'){
+     h+='<circle class="f-sun" cx="'+(cx+10)+'" cy="52" r="11"/>';
+     h+='<path class="f-dune" d="M'+(cx-30)+' 134 Q'+(cx-10)+' 106 '+(cx+10)+' 134 Z"/>';
+     h+='<path class="f-dune" d="M'+(cx-6)+' 134 Q'+(cx+14)+' 112 '+(cx+30)+' 134 Z"/>';
+     h+='<rect class="f-leaf2" x="'+(cx-8)+'" y="74" width="8" height="38" rx="4"/>';
+     h+='<rect class="f-leaf2" x="'+(cx-16)+'" y="86" width="8" height="16" rx="4"/>';
+    } else if(c.k==='temp'){
+     h+='<circle class="f-sun" cx="'+(cx+18)+'" cy="44" r="8"/>';
+     h+='<circle class="f-leaf" cx="'+cx+'" cy="92" r="24"/>';
+     h+='<rect class="f-trunk" x="'+(cx-4)+'" y="106" width="8" height="28" rx="3"/>';
+     h+='<ellipse class="f-leaf2" cx="'+cx+'" cy="136" rx="28" ry="6"/>';
+    } else if(c.k==='cool'){
+     h+='<path class="f-pine" d="M'+cx+' 52 L'+(cx+22)+' 92 L'+(cx-22)+' 92 Z"/>';
+     h+='<path class="f-pine" d="M'+cx+' 80 L'+(cx+28)+' 124 L'+(cx-28)+' 124 Z"/>';
+     h+='<rect class="f-trunk" x="'+(cx-3)+'" y="122" width="6" height="14" rx="2"/>';
+     h+='<ellipse class="f-ice" cx="'+cx+'" cy="136" rx="28" ry="6"/>';
+    } else {
+     h+='<path class="f-snowline" d="M'+(cx-10)+' 46 L'+(cx+10)+' 46 M'+cx+' 36 L'+cx+' 56 M'+(cx-7)+' 39 L'+(cx+7)+' 53 M'+(cx+7)+' 39 L'+(cx-7)+' 53"/>';
+     h+='<path class="f-ice" d="M'+(cx-26)+' 126 L'+(cx-8)+' 82 L'+(cx+6)+' 108 L'+(cx+16)+' 92 L'+(cx+28)+' 126 Z"/>';
+     h+='<rect class="f-water" x="'+(cx-28)+'" y="126" width="56" height="10" rx="5"/>';
+    }
+    h+='<text class="pk-t" x="'+cx+'" y="178" text-anchor="middle">'+c.name+'</text>';
+    h+='</g>';
+   });
+   h+='</svg>';
+  }
+  return h;
+ },
+ info:function(st){
+  var mode=st.mode||'lat';
+  if(mode==='lat') return infoBox({t:'위도 (가로선)', d:'적도를 기준(0°)으로 남북의 위치를 나타내는 가로선이에요. 적도에서 멀어질수록 위도가 높아져요.', c:['가로선','적도 0°','남북 위치']});
+  if(mode==='lon') return infoBox({t:'경도 (세로선)', d:'본초 자오선(영국 런던 그리니치 천문대, 0°)을 기준으로 동서의 위치를 나타내는 세로선이에요.', c:['세로선','본초 자오선 0°','동서 위치']});
+  var I={
+   trop:{t:'열대 기후', d:'1년 내내 덥고 비가 많이 내려요. 벼·바나나·커피를 기르고, 적도 근처(동남아시아·남아메리카)에 있어요.', c:['덥다','비 많음','벼·바나나·커피']},
+   dry:{t:'건조 기후', d:'비가 거의 오지 않고 낮과 밤의 기온 차가 커요. 낙타를 타고 온몸을 감싸는 옷을 입어요(사하라 사막 등).', c:['비 적음','낙타','긴 옷']},
+   temp:{t:'온대 기후', d:'4계절이 비교적 뚜렷하고 살기 좋아 사람이 많이 모여 살아요. 우리나라와 유럽 등이 여기에 속해요.', c:['4계절','사람 많음']},
+   cool:{t:'냉대 기후', d:'겨울이 길고 추워요. 침엽수 숲이 넓고 사냥과 임업을 해요(러시아 시베리아 등).', c:['긴 겨울','침엽수']},
+   frigid:{t:'한대 기후', d:'1년 내내 매우 추워요. 짧은 여름에 이끼만 자라고, 사람이 거의 살지 않아요(북극·남극).', c:['얼음·눈','이끼']}
+  };
+  return infoBox(I[st.sel]||I.trop);
+ }
+},
+
+/* ---------- S6 ---------- */
+S6:{
+ init:function(){ return {sel:'labor'}; },
+ html:function(st){
+  var sel=st.sel||'labor';
+  var h='<svg class="labsvg" viewBox="0 0 340 240" role="img"><title>가계와 기업의 순환</title>';
+  h+='<g class="pick'+(sel==='house'?' on':'')+'" data-p="house">'
+    +'<rect class="pk-bg" x="48" y="8" width="244" height="56" rx="16"/>'
+    +'<text class="pk-t" x="170" y="37" text-anchor="middle">가계</text>'
+    +'<text class="pk-s" x="170" y="55" text-anchor="middle">소비 · 노동</text></g>';
+  h+='<g class="pick'+(sel==='firm'?' on':'')+'" data-p="firm">'
+    +'<rect class="pk-bg" x="48" y="176" width="244" height="56" rx="16"/>'
+    +'<text class="pk-t" x="170" y="205" text-anchor="middle">기업</text>'
+    +'<text class="pk-s" x="170" y="223" text-anchor="middle">생산 · 월급</text></g>';
+  var arrows=[
+   {k:'labor', x:80, down:true, label:'노동'},
+   {k:'consume', x:140, down:true, label:'소비'},
+   {k:'wage', x:200, down:false, label:'월급'},
+   {k:'goods', x:260, down:false, label:'상품'}
+  ];
+  arrows.forEach(function(a){
+   var on=sel===a.k;
+   h+='<g class="pick'+(on?' on':'')+'" data-p="'+a.k+'">';
+   if(a.down){
+    h+='<line class="ar-d" x1="'+a.x+'" y1="68" x2="'+a.x+'" y2="158" stroke-width="5"/>';
+    h+=arrowHead(a.x,68,a.x,172,'ar-d-h',12);
+   } else {
+    h+='<line class="ar-u" x1="'+a.x+'" y1="172" x2="'+a.x+'" y2="82" stroke-width="5"/>';
+    h+=arrowHead(a.x,172,a.x,68,'ar-u-h',12);
+   }
+   h+='<rect class="ar-bg" x="'+(a.x-23)+'" y="107" width="46" height="26" rx="8"/>';
+   h+='<text class="ar-t" x="'+a.x+'" y="126" text-anchor="middle">'+a.label+'</text>';
+   h+='<rect class="hit" x="'+(a.x-24)+'" y="62" width="48" height="116"/>';
+   h+='</g>';
+  });
+  h+='</svg>';
+  return h;
+ },
+ info:function(st){
+  var I={
+   house:{t:'가계', d:'가족이 함께 사는 집단이에요. 기업에서 일하고(노동) 물건을 사요(소비).', c:['소비','노동']},
+   firm:{t:'기업', d:'물건이나 서비스를 만드는 곳이에요. 가계에서 일손을 얻고 월급을 줘요.', c:['생산','월급']},
+   labor:{t:'노동', d:'가계가 기업에 일손을 제공해요. 그 대가로 월급을 받아요.', c:['가계 → 기업']},
+   consume:{t:'소비', d:'가계가 기업이 만든 물건이나 서비스를 돈을 주고 사요.', c:['가계 → 기업']},
+   wage:{t:'월급', d:'기업이 노동의 대가로 가계에 돈을 줘요.', c:['기업 → 가계']},
+   goods:{t:'상품', d:'기업이 만든 물건과 서비스를 가계가 사요.', c:['기업 → 가계']}
+  };
+  return infoBox(I[st.sel]||I.labor);
+ }
+}
+};
+/* ================= 저장 (항목별 개별 키 hsh.*) ================= */
+function sget(k,d){try{var v=localStorage.getItem('hsh.'+k);return v===null?d:v}catch(e){return d}}
+function sset(k,v){try{localStorage.setItem('hsh.'+k,String(v))}catch(e){}}
+function sdel(k){try{localStorage.removeItem('hsh.'+k)}catch(e){}}
+function wrongKeys(){var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('hsh.w.')===0)out.push(k.slice(6))}}catch(e){}return out}
+function bestOf(uid){return parseInt(sget('best.'+uid,'0'),10)||0}
+function doneOf(uid){return sget('done.'+uid,'')==='1'}
+function memOf(pid){return sget('mem.'+pid,'')==='1'}
+function totalStars(){var t=0;UNITS.forEach(function(u){t+=bestOf(u.id)});return t}
+function doneCount(){var t=0;UNITS.forEach(function(u){if(doneOf(u.id))t++});return t}
+function totalQ(){var t=0;UNITS.forEach(function(u){t+=u.quiz.length});return t}
+function termTotal(){var t=0;UNITS.forEach(function(u){t+=u.terms.length});return t}
+function memTotal(){var t=0;UNITS.forEach(function(u){t+=u.mem.length});return t}
+function memDone(){var t=0;UNITS.forEach(function(u){u.mem.forEach(function(p){if(memOf(p.id))t++})});return t}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escAttr(s){return esc(s).replace(/"/g,'&quot;');}
+function U(id){for(var i=0;i<UNITS.length;i++)if(UNITS[i].id===id)return UNITS[i];return null;}
+function unitIndex(id){for(var i=0;i<UNITS.length;i++)if(UNITS[i].id===id)return i;return 0;}
+
+/* ================= 필수 암기 구문 도우미 ================= */
+const PHRASES={};
+UNITS.forEach(function(u){ u.mem.forEach(function(p){ PHRASES[p.id]={u:u, ph:p}; }); });
+const SEGS={};
+function kwWords(ph){
+  var out=[], m, re=/\[([^\]]+)\]/g;
+  while((m=re.exec(ph.t))) out.push(m[1]);
+  return out;
+}
+function segsOf(ph){
+  if(SEGS[ph.id]) return SEGS[ph.id];
+  var out=[], re=/\[([^\]]+)\]|([^\[]+)/g, m;
+  while((m=re.exec(ph.t))){
+    if(m[1]!==undefined) out.push({b:true, s:m[1]});
+    else if(m[2]) out.push({b:false, s:m[2]});
+  }
+  SEGS[ph.id]=out; return out;
+}
+function hashStr(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+const POOLS={};
+function chapterPool(u){
+  if(POOLS[u.id]) return POOLS[u.id];
+  var ws=[];
+  u.mem.forEach(function(p){ kwWords(p).forEach(function(w){ if(ws.indexOf(w)<0) ws.push(w); }); });
+  u.terms.forEach(function(t){ if(ws.indexOf(t.w)<0) ws.push(t.w); });
+  POOLS[u.id]=ws; return ws;
+}
+function optsFor(u, ph, bi){
+  var ws=kwWords(ph), correct=ws[bi];
+  var pool=chapterPool(u).filter(function(w){ return ws.indexOf(w)<0 && w!==correct; });
+  var start=hashStr(ph.id+'#'+bi);
+  var picks=[];
+  for(var i=0;i<pool.length && picks.length<2;i++){
+    var w=pool[(start + i*7) % pool.length];
+    if(picks.indexOf(w)<0) picks.push(w);
+  }
+  var arr=[correct].concat(picks);
+  arr.sort(function(a,b){ return (hashStr(a+'|'+start)%997)-(hashStr(b+'|'+start)%997); });
+  return arr;
+}
+
+/* ================= 보기 순서 섞기 (매번 같은 순서로, 정답 위치가 한쪽에 몰리지 않게) ================= */
+UNITS.forEach(function(u, ui){
+  u.quiz.forEach(function(Q, qi){
+    var seed=hashStr(u.id+'#'+qi+'#'+Q.q);
+    var order=Q.o.map(function(_,i){ return i; });
+    for(var i=order.length-1;i>0;i--){ seed=(Math.imul(seed,1664525)+1013904223)>>>0; var j=Math.floor(seed/4294967296*(i+1)); var t=order[i]; order[i]=order[j]; order[j]=t; }
+    Q.o=order.map(function(k){ return Q.o[k]; });
+    Q.a=order.indexOf(Q.a);
+    var target=((ui + qi*3 + 1) % 4 + 4) % 4;
+    var shift=((target - Q.a) % 4 + 4) % 4;
+    if(shift){ var rot=[]; for(var k=0;k<4;k++) rot.push(Q.o[(k - shift + 4) % 4]); Q.o=rot; Q.a=target; }
+  });
+});
+
+const MAPHEAD={
+ H1:{t:'🪨 선사 시대 비교', h:'세 시대를 콕 눌러 비교해 보세요!'},
+ H2:{t:'⏳ 한강 유역 차지 순서 (백 → 고 → 신)', h:'연표와 나라 버튼을 눌러 확인해요!'},
+ H3:{t:'⏳ 고려의 발자취', h:'연표를 눌러 고려의 대표 인물·문화재를 확인해요!'},
+ H4:{t:'⏳ 조선부터 개항기까지', h:'연표를 눌러 순서대로 흐름을 잡아요!'},
+ H5:{t:'⏳ 일제강점기 → 광복 → 6·25', h:'연표를 눌러 차례대로 외워요!'},
+ H6:{t:'⏳ 민주화·산업화·평화 통일', h:'세 갈래를 골라 눌러 보세요!'},
+ S1:{t:'🏞️ 동고서저 지형 & 독도', h:'지형과 독도를 눌러 확인해요!'},
+ S2:{t:'🌦️ 여름·겨울 계절풍', h:'여름과 겨울을 바꿔 보세요!'},
+ S3:{t:'⚖️ 인권의 다섯 권리', h:'권리를 콕 눌러 뜻을 확인해요!'},
+ S4:{t:'🏛️ 삼권 분립', h:'국회·정부·법원을 콕 눌러 견제 방법을 봐요!'},
+ S5:{t:'🌐 위도·경도·기후대', h:'위도·경도·기후대를 바꿔 보세요!'},
+ S6:{t:'🔄 가계와 기업의 순환', h:'화살표를 콕 눌러 흐름을 봐요!'}
+};
+
+/* ================= 상태 ================= */
+var view={name:'home', hall:'hist', unit:null, tab:'map', memMode:'hide', memFilter:'all', gMode:'hide', gFilter:'all', termHide:false, rev:{}, fill:{}, termOpen:{}};
+var mapStates={};
+var qz=null;
+var app=document.getElementById('app'), bnav=document.getElementById('bnav');
+function mstate(uid){ if(!mapStates[uid]) mapStates[uid]=MAPS[uid].init(); return mapStates[uid]; }
+function fillOf(pid){ if(!view.fill[pid]) view.fill[pid]={sel:null, vals:{}, wrong:null, done:false}; return view.fill[pid]; }
+
+/* ================= 내비게이션 ================= */
+function renderNav(){
+  var n=wrongKeys().length;
+  var cur=qz?(qz.mode==='wrong'?'wrong':'home'):view.name;
+  var items=[['home','🏛️','암기방'],['mem','📌','암기장'],['terms','📖','용어장'],['wrong','📓','오답']];
+  bnav.innerHTML='<div class="in">'+items.map(function(it){
+    return '<button id="nav-'+it[0]+'" class="'+(cur===it[0]?'on':'')+'"><span class="ico">'+it[1]+'</span>'+it[2]+(it[0]==='wrong'&&n?'<span class="nb">'+n+'</span>':'')+'</button>';
+  }).join('')+'<a class="hubexit" href="../"><span class="ico">📚</span>공부방</a></div>';
+  document.getElementById('nav-home').onclick=function(){ goHome(); };
+  document.getElementById('nav-mem').onclick=function(){ openMem(); };
+  document.getElementById('nav-terms').onclick=function(){ openTerms(); };
+  document.getElementById('nav-wrong').onclick=function(){ openWrong(); };
+}
+function goHome(hall){ qz=null; view.name='home'; view.unit=null; if(hall) view.hall=hall; window.scrollTo(0,0); render(); }
+function openUnit(uid, tab){ qz=null; view.name='home'; view.unit=U(uid); view.tab=tab||'map'; if(view.unit) view.hall=view.unit.hall; window.scrollTo(0,0); render(); }
+function openMem(){ qz=null; view.name='mem'; view.unit=null; window.scrollTo(0,0); render(); }
+function openTerms(){ qz=null; view.name='terms'; view.unit=null; window.scrollTo(0,0); render(); }
+function openWrong(){ qz=null; view.name='wrong'; view.unit=null; window.scrollTo(0,0); render(); }
+
+/* ================= 홈 ================= */
+function coreList(u){
+  return '<ol>'+u.core.map(function(c){ return '<li>'+esc(c)+'</li>'; }).join('')+'</ol>';
+}
+function homeHTML(){
+  var h=HALLS[view.hall]||HALLS.hist;
+  var list=UNITS.filter(function(u){ return u.hall===h.key; }).map(function(u){
+    var b=bestOf(u.id), dn=doneOf(u.id);
+    var mc=u.mem.filter(function(p){ return memOf(p.id); }).length;
+    return '<button class="ucard acc-'+u.acc+'" data-u="'+u.id+'">'
+      +'<span class="unum">'+u.num+'</span>'
+      +'<span class="utit"><span class="t">'+u.emoji+' '+esc(u.title)+'</span>'
+      +'<span class="m">'+u.sem+' · 용어 '+u.terms.length+' · 암기 '+mc+'/'+u.mem.length+' · 퀴즈 '+u.quiz.length+'</span></span>'
+      +'<span class="ustate">'+(b?'<span class="st">⭐ '+b+'/'+u.quiz.length+'</span>':'')+(dn?'<br><span class="done">🏁 완료</span>':'')+'</span>'
+      +'</button>';
+  }).join('');
+  var nw=wrongKeys().length;
+  return '<header class="mast"><div class="mast-row"><div>'
+    +'<div class="sub jua">초5·6 사회·역사 · 2022 개정</div>'
+    +'<h1 class="jua">🏛️ 사회·역사<br>암기방</h1>'
+    +'</div><div class="starpill">⭐ <span class="jua">'+totalStars()+'</span> / '+totalQ()+'</div></div>'
+    +'<p class="sub">역사 6챕터 · 사회 6챕터 · 한자 용어 '+termTotal()+'개 · 필수 암기 '+memTotal()+'구문 · 퀴즈 '+totalQ()+'문제</p></header>'
+    +'<div class="halls" role="tablist">'
+    +'<button class="hall hist'+(view.hall==='hist'?' on':'')+'" data-hall="hist"><span class="hi">🏛️</span><span class="hn">역사관</span><span class="hc">6챕터</span></button>'
+    +'<button class="hall soc'+(view.hall==='soc'?' on':'')+'" data-hall="soc"><span class="hi">🌍</span><span class="hn">사회관</span><span class="hc">6챕터</span></button>'
+    +'</div>'
+    +'<p class="hallsub">'+h.sub+'</p>'
+    +'<div class="utils">'
+    +'<button class="util" data-go="mem"><span class="ui">📌</span>필수 암기장</button>'
+    +'<button class="util" data-go="terms"><span class="ui">📖</span>한자 용어장</button>'
+    +'<button class="util" data-go="wrong"><span class="ui">📓</span>오답노트'+(nw?'<span class="ubadge">'+nw+'</span>':'')+'</button>'
+    +'</div>'
+    +'<div class="plist">'+list+'</div>';
+}
+function bindHome(){
+  document.querySelectorAll('.hall[data-hall]').forEach(function(b){
+    b.onclick=function(){ var hh=b.getAttribute('data-hall'); if(view.hall!==hh){ view.hall=hh; render(); window.scrollTo(0,0); } };
+  });
+  document.querySelectorAll('.util[data-go]').forEach(function(b){
+    b.onclick=function(){ var g=b.getAttribute('data-go'); if(g==='mem') openMem(); else if(g==='terms') openTerms(); else openWrong(); };
+  });
+  document.querySelectorAll('.ucard').forEach(function(c){
+    c.onclick=function(){ openUnit(c.getAttribute('data-u'),'map'); };
+  });
+}
+
+/* ================= 한자 용어 카드 ================= */
+function termCard(u,t,i){
+  var k=u.id+'.'+i;
+  var open=!view.termHide || !!view.termOpen[k];
+  var chars=(t.h&&t.h.length)?'<div class="hchars">'+t.h.map(function(h){ return '<span class="ch"><b>'+h[0]+'</b><i>'+h[1]+'</i></span>'; }).join('')+'</div>':'';
+  return '<button class="tcard'+(open?' open':'')+'" data-tk="'+k+'">'
+    +'<div class="tword">'+esc(t.w)+'</div>'+chars
+    +'<div class="tmean">'+esc(t.m)+'</div>'
+    +'<div class="tfun">'+esc(t.f)+'</div>'
+    +'<div class="reveal">👆 눌러서 뜻 보기</div>'
+    +'</button>';
+}
+
+/* ================= 필수 암기 구문 카드 ================= */
+function hideSentence(ph, rv){
+  return segsOf(ph).map(function(s){
+    if(!s.b) return esc(s.s);
+    return rv ? '<span class="kw">'+esc(s.s)+'</span>' : '<span class="kwb" aria-label="가린 단어">•••</span>';
+  }).join('');
+}
+function fillSentence(ph, fs){
+  var bi=-1;
+  return segsOf(ph).map(function(s){
+    if(!s.b) return esc(s.s);
+    bi++;
+    if(fs.vals[bi]) return '<span class="kw">'+esc(fs.vals[bi])+'</span>';
+    return '<button class="kwblank'+(fs.sel===bi?' sel':'')+'" data-blank="'+bi+'">'+(fs.sel===bi?'?':'빈칸')+'</button>';
+  }).join('');
+}
+function fillOpts(u, ph, fs){
+  var opts=optsFor(u, ph, fs.sel);
+  var h='<div class="opts">'+opts.map(function(w){
+    var wrong=fs.wrong===w;
+    return '<button class="opt'+(wrong?' no':'')+'" data-opt="'+escAttr(w)+'"'+(wrong?' disabled':'')+'>'+esc(w)+'</button>';
+  }).join('')+'</div>';
+  if(fs.wrong) h+='<div class="mmsg">아쉬워요! 다시 골라 봐요 💪</div>';
+  return h;
+}
+function memCardHTML(u, ph, mode){
+  var pid=ph.id, memd=memOf(pid);
+  var h='<div class="mcard" data-pid="'+pid+'" data-mode="'+mode+'">';
+  if(mode==='fill'){
+    var fs=fillOf(pid), ws=kwWords(ph), filled=0;
+    ws.forEach(function(_,i){ if(fs.vals[i]) filled++; });
+    h+='<div class="msent fill">'+fillSentence(ph, fs)+'</div>';
+    if(!fs.done){
+      if(fs.sel===null) h+='<div class="mhint">빈칸을 누르고 알맞은 말을 골라 보세요.</div>';
+      else h+=fillOpts(u, ph, fs);
+    } else {
+      h+='<div class="mdone">🎉 완성! 오늘 외운 구문에 저장했어요.</div>';
+    }
+    h+='<div class="mfoot"><span class="mhint">'+(fs.done?'한 번 더 읽어 보세요!':'빈칸 '+filled+'/'+ws.length)+'</span>'
+      +'<span class="mbtnrow"><button class="mredo" data-redo="'+pid+'">↺ 다시</button>'
+      +'<button class="membtn'+(memd?' on':'')+'" data-mem="'+pid+'">'+(memd?'✅ 외움':'오늘 외움!')+'</button></span></div>';
+  } else {
+    var rv=!!view.rev[pid];
+    h+='<div class="msent hide">'+hideSentence(ph, rv)+'</div>';
+    h+='<div class="mfoot"><span class="mhint">'+(rv?'톡 누르면 다시 가려요':'톡 눌러 가린 부분 확인')+'</span>'
+      +'<button class="membtn'+(memd?' on':'')+'" data-mem="'+pid+'">'+(memd?'✅ 오늘 외움!':'오늘 외움!')+'</button></div>';
+  }
+  h+='</div>';
+  return h;
+}
+function bindMem(root){
+  root.querySelectorAll('.mcard').forEach(function(card){
+    var pid=card.getAttribute('data-pid');
+    var mode=card.getAttribute('data-mode');
+    var info=PHRASES[pid]; if(!info) return;
+    if(mode==='hide'){
+      card.querySelector('.msent').onclick=function(){ view.rev[pid]=!view.rev[pid]; render(); };
+    } else {
+      card.querySelectorAll('[data-blank]').forEach(function(b){
+        b.onclick=function(){ var fs=fillOf(pid); if(fs.done) return; fs.sel=parseInt(b.getAttribute('data-blank'),10); fs.wrong=null; render(); };
+      });
+      card.querySelectorAll('[data-opt]').forEach(function(b){
+        b.onclick=function(){
+          var fs=fillOf(pid); if(fs.done||fs.sel===null) return;
+          var w=b.getAttribute('data-opt');
+          var ws=kwWords(info.ph), correct=ws[fs.sel];
+          if(w===correct){
+            fs.vals[fs.sel]=w; fs.wrong=null;
+            var next=-1;
+            for(var i=0;i<ws.length;i++){ if(!fs.vals[i]){ next=i; break; } }
+            fs.sel = next<0 ? null : next;
+            if(next<0){ fs.done=true; sset('mem.'+pid,'1'); }
+          } else { fs.wrong=w; }
+          render();
+        };
+      });
+      var rd=card.querySelector('[data-redo]');
+      if(rd) rd.onclick=function(){ view.fill[pid]={sel:null, vals:{}, wrong:null, done:false}; render(); };
+    }
+  });
+  root.querySelectorAll('.membtn').forEach(function(b){
+    b.onclick=function(e){
+      if(e&&e.stopPropagation) e.stopPropagation();
+      var pid=b.getAttribute('data-mem');
+      if(memOf(pid)) sdel('mem.'+pid); else sset('mem.'+pid,'1');
+      render();
+    };
+  });
+}
+
+/* ================= 한눈에 보기 (지도) ================= */
+function paintMap(uid){
+  var wrap=document.getElementById('mapwrap'); if(!wrap) return;
+  var st=mstate(uid), M=MAPS[uid];
+  wrap.innerHTML=M.html(st);
+  var inf=document.getElementById('mapinfo'); if(inf) inf.innerHTML=M.info(st);
+  wrap.querySelectorAll('[data-p]').forEach(function(el){
+    el.onclick=function(){ st.sel=el.getAttribute('data-p'); paintMap(uid); };
+  });
+  wrap.querySelectorAll('[data-c]').forEach(function(el){
+    el.onclick=function(){ st.sel=el.getAttribute('data-c'); paintMap(uid); };
+  });
+  wrap.querySelectorAll('[data-mm]').forEach(function(el){
+    el.onclick=function(){ st.mode=el.getAttribute('data-mm'); var d=el.getAttribute('data-def'); st.sel = d?d:null; paintMap(uid); };
+  });
+}
+
+/* ================= 챕터 화면 ================= */
+function renderLesson(){
+  var u=view.unit;
+  if(['map','term','mem','quiz'].indexOf(view.tab)<0) view.tab='map';
+  var h='<div class="lesson acc-'+u.acc+'">'
+    +'<header class="lhead"><button class="lback" id="lback">‹ '+HALLS[u.hall].name+'</button>'
+    +'<div class="badges"><span class="badge">'+u.sem+'</span><span class="badge gold">'+u.code+'</span></div>'
+    +'<h2 class="jua">'+u.emoji+' '+u.num+'. '+esc(u.title)+'</h2></header>'
+    +'<div class="ltabs" role="tablist">'
+    +'<button class="ltab'+(view.tab==='map'?' on':'')+'" data-tab="map"><span class="li">🗺️</span>한눈에</button>'
+    +'<button class="ltab'+(view.tab==='term'?' on':'')+'" data-tab="term"><span class="li">🧠</span>용어 '+u.terms.length+'</button>'
+    +'<button class="ltab'+(view.tab==='mem'?' on':'')+'" data-tab="mem"><span class="li">🔁</span>암기 '+u.mem.length+'</button>'
+    +'<button class="ltab'+(view.tab==='quiz'?' on':'')+'" data-tab="quiz"><span class="li">🎯</span>퀴즈 5</button>'
+    +'</div>';
+  if(view.tab==='map'){
+    var mh=MAPHEAD[u.id];
+    h+='<section class="card"><h3 class="jua">'+mh.t+'</h3>'
+      +'<p class="sub" style="margin-top:2px">'+mh.h+'</p>'
+      +'<div id="mapwrap" style="margin-top:8px"></div>'
+      +'<div id="mapinfo"></div></section>'
+      +'<section class="card core3"><h3 class="jua">🔑 3줄 핵심</h3>'+coreList(u)+'</section>';
+  } else if(view.tab==='term'){
+    h+='<header class="lhead" style="padding-top:12px"><h2 class="jua" style="font-size:20px">🧠 한자 용어 쏙쏙</h2>'
+      +'<p class="sub">한자 뜻으로 기억하면 안 잊어버려요!</p></header>'
+      +'<div class="'+(view.termHide?'thide':'')+'" id="chapter-terms">'
+      +u.terms.map(function(t,i){ return termCard(u,t,i); }).join('')+'</div>'
+      +'<button class="next acc" id="t-to-mem">🔁 필수 암기 구문으로 →</button>'
+      +'<button class="next" id="t-to-quiz">🎯 이 챕터 퀴즈 풀기</button>';
+  } else if(view.tab==='mem'){
+    var memDoneU=u.mem.filter(function(p){ return memOf(p.id); }).length;
+    var list=u.mem.filter(function(p){ return view.memFilter==='todo' ? !memOf(p.id) : true; });
+    h+='<section class="card"><h3 class="jua">🔁 필수 암기 구문</h3>'
+      +'<p class="sub">'+u.mem.length+'구문 · 오늘 외운 구문 '+memDoneU+'/'+u.mem.length+'</p>'
+      +'<div class="seg"><button class="'+(view.memMode==='hide'?'on':'')+'" data-mmode="hide">👀 가리기 확인</button><button class="'+(view.memMode==='fill'?'on':'')+'" data-mmode="fill">✏️ 빈칸 콕콕</button></div>'
+      +'<div class="seg"><button class="'+(view.memFilter==='all'?'on':'')+'" data-mfilter="all">전체 '+u.mem.length+'</button><button class="'+(view.memFilter==='todo'?'on':'')+'" data-mfilter="todo">아직 못 외움 '+(u.mem.length-memDoneU)+'</button></div>'
+      +'</section>';
+    if(!list.length){
+      h+='<div class="empty">이 챕터 구문을 다 외웠어요! 🎉<br>다시 보고 싶으면 전체를 눌러요.</div>';
+    } else {
+      h+=list.map(function(p){ return memCardHTML(u, p, view.memMode); }).join('');
+    }
+    h+='<button class="next" id="m-to-quiz">🎯 이 챕터 퀴즈 풀기</button>';
+  } else {
+    var b=bestOf(u.id), dn=doneOf(u.id);
+    h+='<section class="card"><h3 class="jua">🎯 확인 퀴즈 5문제</h3>'
+      +'<p class="sub">🌱 기초 2 · 🌿 보통 2 · 🔥 도전 1</p>'
+      +'<p class="sub" style="margin-top:8px">⭐ 최고 기록: '+b+' / '+u.quiz.length+' 별 · '+(dn?'🏁 완료 스탬프 획득!':'아직 완료 전')+'</p>'
+      +'<button class="next acc" id="qstart">'+(dn?'다시 도전하기':'퀴즈 시작하기')+'</button></section>'
+      +'<section class="card core3"><h3 class="jua">🔑 3줄 핵심 복습</h3>'+coreList(u)+'</section>';
+  }
+  h+='</div>';
+  app.innerHTML=h;
+  document.getElementById('lback').onclick=function(){ goHome(u.hall); };
+  document.querySelectorAll('.ltab').forEach(function(b){
+    b.onclick=function(){ view.tab=b.getAttribute('data-tab'); window.scrollTo(0,0); render(); };
+  });
+  if(view.tab==='map'){ paintMap(u.id); }
+  if(view.tab==='term'){
+    document.getElementById('t-to-mem').onclick=function(){ view.tab='mem'; window.scrollTo(0,0); render(); };
+    document.getElementById('t-to-quiz').onclick=function(){ view.tab='quiz'; window.scrollTo(0,0); render(); };
+    if(view.termHide){
+      document.querySelectorAll('#chapter-terms .tcard').forEach(function(c){
+        c.onclick=function(){ var k=c.getAttribute('data-tk'); view.termOpen[k]=!view.termOpen[k]; render(); };
+      });
+    }
+  }
+  if(view.tab==='mem'){
+    document.querySelectorAll('[data-mmode]').forEach(function(b){ b.onclick=function(){ view.memMode=b.getAttribute('data-mmode'); render(); }; });
+    document.querySelectorAll('[data-mfilter]').forEach(function(b){ b.onclick=function(){ view.memFilter=b.getAttribute('data-mfilter'); render(); }; });
+    document.getElementById('m-to-quiz').onclick=function(){ view.tab='quiz'; window.scrollTo(0,0); render(); };
+    bindMem(app);
+  }
+  if(view.tab==='quiz'){ document.getElementById('qstart').onclick=function(){ startUnitQuiz(u); }; }
+}
+
+/* ================= 퀴즈 ================= */
+const LVNAME={s:'🌱 기초', m:'🌿 보통', h:'🔥 도전'};
+function startUnitQuiz(u){
+  var list=u.quiz.map(function(_,i){ return {u:u.id, i:i}; });
+  qz={mode:'unit', list:list, idx:0, correct:0, picked:null, finished:false, marks:[], doneStamp:false};
+  window.scrollTo(0,0); render();
+}
+function startWrongQuiz(list){
+  qz={mode:'wrong', list:list, idx:0, correct:0, picked:null, finished:false, marks:[], doneStamp:false};
+  window.scrollTo(0,0); render();
+}
+function quizHTML(){
+  var item=qz.list[qz.idx], u=U(item.u), Q=u.quiz[item.i];
+  var h='<div class="lesson acc-'+u.acc+'">'
+    +'<header class="lhead"><button class="lback" id="qback">‹ 나가기</button>'
+    +'<div class="qmeta"><span class="lvl '+Q.lv+'">'+LVNAME[Q.lv]+'</span><span class="qcount">'+(qz.idx+1)+' / '+qz.list.length+'</span></div>'
+    +'<p class="qunit">'+u.emoji+' '+u.num+'. '+esc(u.title)+'</p></header>'
+    +'<div class="card"><p class="qq">'+esc(Q.q)+'</p>';
+  var picked=qz.picked;
+  h+='<div>'+Q.o.map(function(op,oi){
+    var cls='qbtn';
+    if(picked!==null){ if(oi===Q.a) cls+=picked===oi?' sel-ok':' reveal-ok'; else if(oi===picked) cls+=' sel-no'; }
+    return '<button class="'+cls+'" data-o="'+oi+'"'+(picked!==null?' disabled':'')+'>'+esc(op)+'</button>';
+  }).join('')+'</div>';
+  if(picked!==null){
+    var ok=picked===Q.a;
+    h+='<div class="expl'+(ok?' good':'')+'"><span class="et">'+(ok?'⭐ 정답! '+esc(Q.o[Q.a])+'!':'💪 아쉬워요! 정답은 '+esc(Q.o[Q.a])+'!')+'</span><p>'+esc(Q.ex)+'</p></div>';
+    h+='<button class="next" id="qnext">'+(qz.idx+1<qz.list.length?'다음 문제 →':'결과 보기')+'</button>';
+  }
+  h+='<div class="dots">'+qz.list.map(function(_,di){
+    var m=qz.marks[di], c='dot';
+    if(m===true) c+=' ok'; else if(m===false) c+=' no'; else if(di===qz.idx) c+=' now';
+    return '<span class="'+c+'"></span>';
+  }).join('')+'</div></div></div>';
+  return h;
+}
+function quizResultHTML(){
+  var total=qz.list.length, c=qz.correct;
+  var title = c===total ? '만점! 완벽해요! 🎉' : (c*2>=total ? '잘했어요! 👍' : '끝까지 해냈어요! 💪');
+  var h='<div class="lesson acc-mint"><header class="lhead"><button class="lback" id="qback">‹ 나가기</button></header>'
+   +'<section class="card result"><div class="big jua">'+title+'</div>'
+   +'<div class="jua big" style="font-size:40px;color:var(--gold)">⭐ '+c+' / '+total+'</div>'
+   +'<p class="sub2">'+(qz.mode==='wrong'?'맞힌 문제는 오답노트에서 저절로 사라져요!':(c===total?'모두 맞혔어요! 틀린 문제가 없어요.':'틀린 문제는 오답노트에 모여 있어요. 맞히면 저절로 사라져요!'))+'</p>';
+  if(qz.mode==='unit'&&qz.doneStamp) h+='<span class="stamp">🏁 챕터 완료!</span>';
+  h+='<button class="next" id="qback2">돌아가기</button></section></div>';
+  return h;
+}
+function bindQuiz(){
+  var back=document.getElementById('qback'); if(back) back.onclick=function(){ qz=null; window.scrollTo(0,0); render(); };
+  var back2=document.getElementById('qback2'); if(back2) back2.onclick=function(){ qz=null; window.scrollTo(0,0); render(); };
+  document.querySelectorAll('.qbtn').forEach(function(b){
+    b.onclick=function(){
+      if(qz.picked!==null) return;
+      var oi=parseInt(b.getAttribute('data-o'),10);
+      var item=qz.list[qz.idx], u=U(item.u), Q=u.quiz[item.i];
+      qz.picked=oi;
+      var ok=oi===Q.a;
+      qz.marks[qz.idx]=ok;
+      if(ok){ qz.correct++; sdel('w.'+u.id+'.'+item.i); }
+      else { sset('w.'+u.id+'.'+item.i,'1'); }
+      render();
+    };
+  });
+  var nx=document.getElementById('qnext');
+  if(nx) nx.onclick=function(){
+    var item=qz.list[qz.idx];
+    if(qz.idx+1<qz.list.length){ qz.idx++; qz.picked=null; window.scrollTo(0,0); render(); }
+    else{
+      if(qz.mode==='unit'){
+        var uid=item.u, b=bestOf(uid);
+        if(qz.correct>b) sset('best.'+uid, qz.correct);
+        sset('done.'+uid,'1'); qz.doneStamp=true;
+      }
+      qz.finished=true; window.scrollTo(0,0); render();
+    }
+  };
+}
+
+/* ================= 오답노트 ================= */
+function sortedWrongKeys(){
+  return wrongKeys().sort(function(a,b){
+    var pa=a.split('.'), pb=b.split('.');
+    return unitIndex(pa[0])-unitIndex(pb[0]) || (parseInt(pa[1],10)-parseInt(pb[1],10));
+  });
+}
+function wrongHTML(){
+  var keys=sortedWrongKeys();
+  var h='<header class="lhead"><div class="badges"><span class="badge gold">오답노트</span></div>'
+    +'<h2 class="jua">📓 틀린 문제 모음</h2>'
+    +'<p class="sub">맞히면 자동으로 사라져요!</p></header>';
+  if(!keys.length){
+    return h+'<div class="empty">아직 틀린 문제가 없어요.<br>퀴즈를 풀다가 틀리면 여기에 모여요!</div>';
+  }
+  h+='<section class="card" style="padding:12px 14px"><button class="next" id="wstart" style="margin-top:0">오답만 다시 풀기 ('+keys.length+'문제)</button></section>';
+  h+=keys.map(function(k){
+    var p=k.split('.'), u=U(p[0]), qi=parseInt(p[1],10);
+    if(!u||!u.quiz[qi]) return '';
+    return '<button class="wrow acc-'+u.acc+'" data-u="'+u.id+'" data-i="'+qi+'"><span class="wt">'+esc(u.quiz[qi].q)+'</span><span class="wu">'+u.num+'</span></button>';
+  }).join('');
+  return h;
+}
+function bindWrong(){
+  var ws=document.getElementById('wstart');
+  if(ws) ws.onclick=function(){
+    var list=sortedWrongKeys().map(function(k){ var p=k.split('.'); return {u:p[0], i:parseInt(p[1],10)}; });
+    if(list.length) startWrongQuiz(list);
+  };
+  document.querySelectorAll('.wrow').forEach(function(c){
+    c.onclick=function(){
+      var uid=c.getAttribute('data-u'), qi=parseInt(c.getAttribute('data-i'),10);
+      startWrongQuiz([{u:uid, i:qi}]);
+    };
+  });
+}
+
+/* ================= 필수 암기장 (전체) ================= */
+function memPageHTML(){
+  var total=memTotal(), done=memDone();
+  var h='<header class="lhead"><div class="badges"><span class="badge gold">필수 암기장</span><span class="badge">총 '+total+'구문</span></div>'
+    +'<h2 class="jua">📌 필수 암기장</h2>'
+    +'<p class="sub">중·고등까지 가져가는 핵심 구문 · 오늘 외움 '+done+'/'+total+'</p></header>'
+    +'<div class="tbtn-row" style="margin-top:8px">'
+    +'<button class="chip'+(view.gFilter==='all'?' on':'')+'" data-gfilter="all">전체</button>'
+    +'<button class="chip'+(view.gFilter==='hist'?' on':'')+'" data-gfilter="hist">🏛️ 역사</button>'
+    +'<button class="chip'+(view.gFilter==='soc'?' on':'')+'" data-gfilter="soc">🌍 사회</button>'
+    +'<button class="chip'+(view.gFilter==='todo'?' on':'')+'" data-gfilter="todo">아직 못 외움</button>'
+    +'</div>'
+    +'<div class="seg"><button class="'+(view.gMode==='hide'?'on':'')+'" data-gmode="hide">👀 가리기 확인</button><button class="'+(view.gMode==='fill'?'on':'')+'" data-gmode="fill">✏️ 빈칸 콕콕</button></div>';
+  var shown=0;
+  UNITS.forEach(function(u){
+    if(view.gFilter==='hist' && u.hall!=='hist') return;
+    if(view.gFilter==='soc' && u.hall!=='soc') return;
+    var list=u.mem.filter(function(p){ return view.gFilter==='todo' ? !memOf(p.id) : true; });
+    if(!list.length) return;
+    shown+=list.length;
+    h+='<section class="tgroup acc-'+u.acc+'"><h3><span class="unum">'+u.num+'</span>'+u.emoji+' '+esc(u.title)+'</h3>'
+      +list.map(function(p){ return memCardHTML(u, p, view.gMode); }).join('')+'</section>';
+  });
+  if(!shown) h+='<div class="empty">'+(view.gFilter==='todo'?'아직 못 외운 구문이 없어요! 🎉<br>모든 구문을 외웠어요.':'구문이 없어요.')+'</div>';
+  return h;
+}
+function bindMemPage(){
+  document.querySelectorAll('[data-gfilter]').forEach(function(b){ b.onclick=function(){ view.gFilter=b.getAttribute('data-gfilter'); window.scrollTo(0,0); render(); }; });
+  document.querySelectorAll('[data-gmode]').forEach(function(b){ b.onclick=function(){ view.gMode=b.getAttribute('data-gmode'); window.scrollTo(0,0); render(); }; });
+  bindMem(app);
+}
+
+/* ================= 한자 용어장 (전체) ================= */
+function termsHTML(){
+  var h='<header class="lhead"><div class="badges"><span class="badge gold">한자 용어장</span><span class="badge">총 '+termTotal()+'개</span></div>'
+    +'<h2 class="jua">📖 한자 용어장</h2><p class="sub">한자 뜻을 떠올리며 수시로 복습해요!</p></header>'
+    +'<div class="tbtn-row"><button class="chip'+(view.termHide?' on':'')+'" id="t-hide">'+(view.termHide?'🙈 뜻 가리기 켜짐':'🙈 뜻 가리기')+'</button></div>'
+    +'<div class="'+(view.termHide?'thide':'')+'" id="term-list">';
+  UNITS.forEach(function(u){
+    h+='<section class="tgroup acc-'+u.acc+'"><h3><span class="unum">'+u.num+'</span>'+u.emoji+' '+esc(u.title)+'</h3>'
+      +u.terms.map(function(t,i){ return termCard(u,t,i); }).join('')+'</section>';
+  });
+  h+='</div>';
+  return h;
+}
+function bindTerms(){
+  document.getElementById('t-hide').onclick=function(){ view.termHide=!view.termHide; view.termOpen={}; render(); };
+  if(view.termHide){
+    document.querySelectorAll('#term-list .tcard').forEach(function(c){
+      c.onclick=function(){ var k=c.getAttribute('data-tk'); view.termOpen[k]=!view.termOpen[k]; render(); };
+    });
+  }
+}
+
+/* ================= 렌더 ================= */
+function render(){
+  renderNav();
+  if(qz){
+    app.innerHTML=qz.finished?quizResultHTML():quizHTML();
+    bindQuiz();
+    return;
+  }
+  if(view.name==='home' && view.unit){ renderLesson(); return; }
+  if(view.name==='home'){ app.innerHTML=homeHTML(); bindHome(); return; }
+  if(view.name==='mem'){ app.innerHTML=memPageHTML(); bindMemPage(); return; }
+  if(view.name==='terms'){ app.innerHTML=termsHTML(); bindTerms(); return; }
+  if(view.name==='wrong'){ app.innerHTML=wrongHTML(); bindWrong(); return; }
+}
+
+/* ================= QA 훅 ================= */
+window.__QA__=function(){
+  return {
+    units:UNITS.map(function(u){ return {id:u.id, hall:u.hall, num:u.num, sem:u.sem, code:u.code, title:u.title,
+      terms:u.terms.map(function(t){ return {w:t.w,h:t.h,m:t.m,f:t.f}; }),
+      mem:u.mem.map(function(p){ return {id:p.id,t:p.t}; }),
+      quiz:u.quiz.map(function(Q){ return {lv:Q.lv,q:Q.q,o:Q.o,a:Q.a,ex:Q.ex}; })}; }),
+    mapIds:Object.keys(MAPS), totalQ:totalQ(), termTotal:termTotal(), memTotal:memTotal(), totalStars:totalStars(), wrong:wrongKeys(), memDone:memDone()
+  };
+};
+
+render();
+</script>
+</body>
+</html>

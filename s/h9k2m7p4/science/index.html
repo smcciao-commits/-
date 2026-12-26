@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f2e7">
+<title>초6 과학 실험실</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="초6 과학 실험실">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{
+  --ground:#f7f2e7; --card:#fffdf8; --fill:#f2ecdd;
+  --ink:#3a3222; --quiet:#6b6352; --faint:#938a78;
+  --mint:#1b6f56; --mint-soft:#d9efe6; --on-mint:#ffffff;
+  --sky:#2a6299; --sky-soft:#dbe9f6;
+  --peach:#a04e2b; --peach-soft:#f8e0d4;
+  --gold:#84601a; --gold-soft:#f5ecd2;
+  --red:#b3382c; --red-soft:#f7dfd9;
+  --stroke:#6b6252; --line:rgba(58,50,34,.13);
+  --soil:#ead9bd; --skybg:#e5f2fa; --grass:#c7e5b4; --track:#edf1ee; --sun:#f7c948;
+  --on-acc:#ffffff;
+  --r:20px; --r2:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#161410; --card:#211e17; --fill:#2a261d;
+    --ink:#f0e9da; --quiet:#b5ac98; --faint:#857d6b;
+    --mint:#5cc7a6; --mint-soft:rgba(92,199,166,.16); --on-mint:#12241d;
+    --sky:#7fb3e3; --sky-soft:rgba(127,179,227,.16);
+    --peach:#eb9a76; --peach-soft:rgba(235,154,118,.16);
+    --gold:#dfba6a; --gold-soft:rgba(223,186,106,.15);
+    --red:#f0907f; --red-soft:rgba(240,144,127,.15);
+    --stroke:#8d8471; --line:rgba(240,233,218,.14);
+    --soil:#3b3325; --skybg:#1b2936; --grass:#22382a; --track:#242b28; --sun:#f2c14e;
+    --on-acc:#141a1e;
+  }
+}
+.acc-mint{--acc:#1b6f56;--acc-soft:#d9efe6}
+.acc-sky{--acc:#2a6299;--acc-soft:#dbe9f6}
+.acc-leaf{--acc:#3b7628;--acc-soft:#e2f0d8}
+.acc-lilac{--acc:#624a9c;--acc-soft:#ece4f7}
+.acc-gold{--acc:#84601a;--acc-soft:#f5ecd2}
+.acc-peach{--acc:#a04e2b;--acc-soft:#f8e0d4}
+.acc-teal{--acc:#1a6f7e;--acc-soft:#d8eef2}
+.acc-rose{--acc:#a03a5f;--acc-soft:#f6dfe8}
+@media (prefers-color-scheme: dark){
+  .acc-mint{--acc:#5cc7a6;--acc-soft:rgba(92,199,166,.16)}
+  .acc-sky{--acc:#7fb3e3;--acc-soft:rgba(127,179,227,.16)}
+  .acc-leaf{--acc:#8ccb70;--acc-soft:rgba(140,203,112,.16)}
+  .acc-lilac{--acc:#b39ce8;--acc-soft:rgba(179,156,232,.16)}
+  .acc-gold{--acc:#dfba6a;--acc-soft:rgba(223,186,106,.15)}
+  .acc-peach{--acc:#eb9a76;--acc-soft:rgba(235,154,118,.16)}
+  .acc-teal{--acc:#62c0d0;--acc-soft:rgba(98,192,208,.16)}
+  .acc-rose{--acc:#eb9ab4;--acc-soft:rgba(235,154,180,.16)}
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px; line-height:1.55; word-break:keep-all; overflow-wrap:break-word;
+  min-height:100%; overflow-x:hidden;
+}
+.jua{font-family:Jua,Pretendard,system-ui,sans-serif; font-weight:400; letter-spacing:-.01em}
+.wrap{max-width:620px; margin:0 auto; padding:18px 16px calc(88px + env(safe-area-inset-bottom)); overflow-x:hidden}
+button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; transition:transform .12s ease-out}
+button:active{transform:scale(.97)}
+input,select{font:inherit; color:inherit}
+
+/* header */
+.mast{padding:8px 2px 4px}
+.mast-row{display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.mast h1{margin:2px 0 0; font-size:27px; line-height:1.2; color:var(--ink); text-wrap:balance}
+.mast .sub{margin:2px 0 0; color:var(--quiet); font-size:13.5px}
+.starpill{
+  display:flex; align-items:center; gap:6px; white-space:nowrap;
+  background:var(--gold-soft); color:var(--gold); border-radius:999px; padding:7px 13px;
+  font-size:15px; font-weight:700;
+}
+.starpill .jua{font-size:17px}
+
+/* chips */
+.chips{display:flex; gap:8px; overflow-x:auto; padding:12px 2px 4px; scrollbar-width:none; min-width:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto; min-height:44px; padding:7px 15px; border-radius:999px;
+  background:var(--card); color:var(--quiet); font-size:14.5px; font-weight:700;
+  border:1px solid var(--line); white-space:nowrap;
+}
+.chip.on{background:var(--mint); color:var(--on-mint); border-color:var(--mint)}
+
+/* unit list */
+.plist{display:flex; flex-direction:column; gap:10px; padding:12px 0 0}
+.ucard{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  background:var(--card); border-radius:var(--r); padding:14px 14px; min-height:70px;
+}
+.unum{
+  flex:0 0 auto; width:48px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+  font-family:Jua,Pretendard,sans-serif; font-size:18px;
+  background:var(--acc-soft); color:var(--acc);
+}
+.utit{flex:1 1 auto; min-width:0}
+.utit .t{display:block; font-size:17px; font-weight:800; line-height:1.3}
+.utit .m{display:block; margin-top:2px; color:var(--quiet); font-size:12.5px; font-weight:600}
+.ustate{flex:0 0 auto; text-align:right}
+.ustate .st{font-size:13px; font-weight:800; color:var(--gold); white-space:nowrap}
+.ustate .done{display:inline-block; margin-top:3px; font-size:12px; font-weight:800; color:var(--mint); white-space:nowrap}
+
+/* lesson */
+.lback{
+  display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 6px;
+  color:var(--quiet); font-size:14.5px; font-weight:800;
+}
+.lhead{padding:2px 2px 6px}
+.lhead h2{margin:2px 0 0; font-size:25px; line-height:1.25; text-wrap:balance}
+.lhead .sub{color:var(--quiet); font-size:14px; margin:4px 0 0}
+.badges{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap}
+.badge{font-size:12.5px; font-weight:800; border-radius:999px; padding:3px 10px; background:var(--acc-soft,var(--mint-soft)); color:var(--acc,var(--mint))}
+.badge.gold{background:var(--gold-soft); color:var(--gold)}
+.badge.sky{background:var(--sky-soft); color:var(--sky)}
+
+/* 3 tabs */
+.ltabs{display:flex; gap:8px; margin:12px 0 2px; min-width:0}
+.ltab{
+  flex:1 1 0; min-width:0; min-height:50px; padding:6px 4px; border-radius:14px;
+  background:var(--card); color:var(--quiet); font-size:14px; font-weight:800;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  border:1.5px solid var(--line); line-height:1.2; text-align:center;
+}
+.ltab .li{font-size:19px; line-height:1.1}
+.ltab.on{background:var(--acc); color:var(--on-acc); border-color:var(--acc)}
+
+.card{background:var(--card); border-radius:var(--r); padding:14px 14px; margin-top:12px}
+.card h3{margin:0 0 4px; font-size:18px}
+.card .sub{color:var(--quiet); font-size:14px; margin:2px 0 0; font-weight:600}
+.hero{margin:8px 0 0; min-width:0}
+.hero svg{width:100%; height:auto; display:block}
+.labsvg{width:100%; height:auto; display:block; touch-action:manipulation; user-select:none; -webkit-user-select:none}
+.hint{margin:8px 0 0; font-size:14.5px; color:var(--quiet); font-weight:700}
+
+/* segmented buttons */
+.seg{display:flex; gap:8px; margin-top:12px; min-width:0}
+.seg button{
+  flex:1 1 0; min-width:0; min-height:48px; padding:6px 4px; border-radius:14px;
+  background:var(--fill); font-size:14.5px; font-weight:800; color:var(--quiet);
+  display:flex; align-items:center; justify-content:center; gap:3px; line-height:1.25; text-align:center;
+  border:1.5px solid transparent;
+}
+.seg button.on{background:var(--acc,var(--mint)); color:var(--on-acc,#fff)}
+.seg.multi{flex-wrap:wrap}
+.seg.multi button{flex:1 1 30%}
+
+/* solution buttons */
+.solgrid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px}
+.solbtn{
+  min-height:50px; border-radius:14px; padding:6px 4px; background:var(--fill);
+  font-size:14.5px; font-weight:800; color:var(--ink);
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  border:1.5px solid transparent; white-space:nowrap;
+}
+.solbtn.on{background:var(--acc); color:var(--on-acc); border-color:var(--acc)}
+
+/* banner */
+.banner{
+  margin-top:12px; border-radius:14px; padding:12px 14px; font-size:15px; line-height:1.55;
+  background:var(--acc-soft,var(--mint-soft)); color:var(--ink); font-weight:600;
+}
+.banner b{color:var(--acc,var(--mint))}
+.banner.ok{background:var(--mint-soft)} .banner.ok b{color:var(--mint)}
+.banner.off{background:var(--peach-soft)} .banner.off b{color:var(--peach)}
+.banner.info{background:var(--sky-soft)} .banner.info b{color:var(--sky)}
+.banner.acid{background:var(--peach-soft)} .banner.acid b{color:var(--peach)}
+.banner.base{background:var(--sky-soft)} .banner.base b{color:var(--sky)}
+.banner.neutral{background:var(--gold-soft)} .banner.neutral b{color:var(--gold)}
+
+.hook{margin-top:12px; background:var(--gold-soft); border-radius:var(--r); padding:13px 15px; font-size:15.5px; font-weight:700; line-height:1.5}
+.hook span{display:block; font-size:13px; font-weight:800; color:var(--gold); margin-bottom:2px}
+.hook p{margin:0}
+
+/* sliders */
+.srow{margin-top:12px}
+.srow label{display:flex; justify-content:space-between; align-items:center; font-size:15px; font-weight:800; color:var(--ink)}
+.srow output{font-weight:800; color:var(--acc,var(--mint)); font-size:16.5px}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:44px; background:transparent; margin:0; display:block}
+input[type=range]::-webkit-slider-runnable-track{height:10px; border-radius:999px; background:var(--fill)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:30px; height:30px; margin-top:-10px; border-radius:50%; background:var(--acc,var(--mint)); border:3px solid var(--card); box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-track{height:10px; border-radius:999px; background:var(--fill)}
+input[type=range]::-moz-range-thumb{width:26px; height:26px; border-radius:50%; background:var(--acc,var(--mint)); border:3px solid var(--card)}
+
+/* compare bars */
+.cmp{display:flex; flex-direction:column; gap:6px; margin-top:12px}
+.cmprow{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700}
+.cmprow .cn{flex:0 0 74px; white-space:nowrap}
+.cmprow .ct{flex:1 1 auto; min-width:0; height:14px; border-radius:999px; background:var(--fill); overflow:hidden}
+.cmprow .cf{height:100%; border-radius:999px; background:var(--acc,var(--mint)); opacity:.5; transition:width .25s ease}
+.cmprow.cur .cf{opacity:1}
+.cmprow .cv{flex:0 0 78px; text-align:right; font-weight:800; color:var(--quiet); white-space:nowrap}
+.cmprow.cur .cv{color:var(--acc,var(--mint))}
+
+/* toggles */
+.tgls{display:flex; flex-direction:column; gap:8px; margin-top:12px}
+.tgl{display:flex; align-items:center; gap:10px; width:100%; min-height:58px; padding:8px 12px; border-radius:14px; background:var(--fill); text-align:left; border:2px solid transparent}
+.tgl.on{border-color:var(--acc); background:var(--acc-soft)}
+.tgl .ti{font-size:22px; line-height:1; flex:0 0 auto}
+.tgl .tx{flex:1 1 auto; min-width:0}
+.tgl .tx b{display:block; font-size:15.5px; line-height:1.3}
+.tgl .tx small{display:block; font-size:12.5px; color:var(--quiet); font-weight:600; line-height:1.3}
+.sw{flex:0 0 auto; width:52px; height:30px; border-radius:999px; background:var(--line); position:relative; transition:background .2s}
+.sw i{position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .2s ease}
+.tgl.on .sw{background:var(--acc)}
+.tgl.on .sw i{transform:translateX(22px)}
+
+/* products */
+.prod{margin-top:12px; background:var(--fill); border-radius:14px; padding:12px; opacity:.55; transition:opacity .3s}
+.prod.on{opacity:1}
+.prod .ptitle{font-size:14px; font-weight:800; color:var(--quiet)}
+.prow{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px}
+.pcard{background:var(--card); border-radius:12px; padding:8px 6px; text-align:center}
+.pcard svg{width:100%; height:auto; display:block; max-height:74px}
+.pcard b{display:block; font-size:14.5px; margin-top:4px}
+.pcard span{display:block; font-size:12px; color:var(--quiet); font-weight:600; line-height:1.35}
+
+/* part info */
+.pinfo{margin-top:12px; background:var(--acc-soft); border-radius:14px; padding:13px 14px}
+.pinfo b{font-size:18px; display:block}
+.pinfo p{margin:4px 0 0; font-size:15.5px; line-height:1.55; font-weight:600}
+.pinfo .memo{display:inline-block; margin-top:8px; font-size:14px; font-weight:800; color:var(--acc); background:var(--card); border-radius:999px; padding:4px 12px}
+.pinfo.mute{background:var(--fill)} .pinfo.mute p{color:var(--quiet); font-weight:700}
+
+/* stats + day bar */
+.stat3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px}
+.stat{background:var(--fill); border-radius:12px; padding:9px 5px; text-align:center; min-width:0}
+.stat span{display:block; font-size:12px; color:var(--quiet); font-weight:700; line-height:1.3}
+.stat b{display:block; margin-top:3px; font-size:16.5px; color:var(--acc); font-family:Jua,Pretendard,sans-serif; font-weight:400; line-height:1.25}
+.daybar{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:16px}
+.daybar .track{flex:1 1 auto; min-width:0; height:14px; border-radius:999px; background:var(--fill); overflow:hidden}
+.daybar .fill{height:100%; border-radius:999px; background:linear-gradient(90deg,#f6e3a1,#f2c14e); transition:width .5s ease}
+
+/* constellation */
+.constel{display:flex; align-items:center; gap:12px; margin-top:12px; background:#1f2a44; color:#f3ead2; border-radius:14px; padding:12px 14px}
+.constel svg{flex:0 0 116px; width:116px; height:auto; display:block}
+.constel .cinfo{min-width:0}
+.constel .cname{font-family:Jua,Pretendard,sans-serif; font-size:21px; line-height:1.2}
+.constel .csub{font-size:13px; opacity:.88; margin-top:2px; font-weight:600}
+.constel .ctip{font-size:12.5px; opacity:.78; margin-top:4px; font-weight:600; line-height:1.4}
+
+/* jobs */
+.jobgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px}
+.jobcard{display:flex; align-items:center; gap:8px; min-height:64px; padding:10px 11px; border-radius:14px; background:var(--fill); font-weight:800; font-size:15px; text-align:left; line-height:1.25; border:1.5px solid transparent}
+.jobcard .je{font-size:26px; line-height:1; flex:0 0 auto}
+.jobcard.on{background:var(--acc); color:var(--on-acc); border-color:var(--acc)}
+.jobdetail{margin-top:12px; background:var(--acc-soft); border-radius:14px; padding:14px}
+.jobdetail h4{margin:0; font-size:21px; font-family:Jua,Pretendard,sans-serif; font-weight:400; line-height:1.25}
+.jtags{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.jtag{font-size:12.5px; font-weight:800; background:var(--card); color:var(--acc); border-radius:999px; padding:4px 10px}
+.jwhy{margin:8px 0 0; font-size:15.5px; line-height:1.55; font-weight:600}
+
+/* terms */
+.tgroup{margin-top:14px}
+.tgroup h3{margin:0 0 8px; font-size:17px; display:flex; align-items:center; gap:8px}
+.tgroup h3 .unum{width:44px; height:34px; font-size:15px; border-radius:10px}
+.tcard{display:block; width:100%; text-align:left; background:var(--card); border-radius:var(--r2); padding:12px 14px; margin-top:8px}
+.tword{font-family:Jua,Pretendard,sans-serif; font-size:21px; line-height:1.25; color:var(--ink)}
+.hchars{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+.ch{display:inline-flex; flex-direction:column; align-items:center; background:var(--acc-soft); border-radius:10px; padding:4px 9px; line-height:1.15}
+.ch b{font-size:19px; color:var(--acc); font-weight:800}
+.ch i{font-style:normal; font-size:11.5px; color:var(--quiet); font-weight:700; margin-top:2px; white-space:nowrap}
+.tmean{margin-top:8px; font-size:15.5px; line-height:1.5; font-weight:600}
+.tfun{margin-top:6px; font-size:14px; line-height:1.5; color:var(--quiet); font-weight:600}
+.reveal{display:none; margin-top:8px; font-size:14px; font-weight:800; color:var(--acc)}
+.thide .tcard:not(.open) .tmean,.thide .tcard:not(.open) .tfun{display:none}
+.thide .tcard:not(.open) .reveal{display:block}
+.tbtn-row{display:flex; gap:8px; align-items:center; margin-top:12px}
+.tbtn-row .next{margin-top:0}
+
+/* quiz */
+.qbtn{
+  width:100%; min-height:54px; border-radius:var(--r2); margin-top:8px; padding:12px 14px;
+  background:var(--fill); font-size:16px; font-weight:700; text-align:left; line-height:1.4;
+}
+.qbtn.sel-ok{background:var(--mint); color:var(--on-mint)}
+.qbtn.sel-no{background:var(--red); color:#fff}
+.qbtn.reveal-ok{background:var(--mint-soft); color:var(--mint); font-weight:800}
+.qbtn[disabled]{cursor:default}
+.qmeta{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px}
+.lvl{font-size:13px; font-weight:800; border-radius:999px; padding:4px 11px}
+.lvl.s{background:var(--mint-soft); color:var(--mint)}
+.lvl.m{background:var(--sky-soft); color:var(--sky)}
+.lvl.h{background:var(--peach-soft); color:var(--peach)}
+.qcount{color:var(--quiet); font-size:13.5px; font-weight:800}
+.qq{font-size:17.5px; font-weight:800; line-height:1.5; margin:4px 0 2px}
+.qunit{font-size:13px; font-weight:800; color:var(--acc,var(--mint)); margin:2px 0 0}
+.expl{margin-top:12px; background:var(--sky-soft); border-radius:var(--r2); padding:12px 13px; font-size:15px; line-height:1.6}
+.expl .et{font-weight:800; color:var(--sky); font-size:14px}
+.expl.good{background:var(--mint-soft)} .expl.good .et{color:var(--mint)}
+.expl p{margin:3px 0 0}
+.next{width:100%; min-height:52px; margin-top:12px; border-radius:14px; background:var(--mint); color:var(--on-mint); font-size:16.5px; font-weight:800}
+.result{text-align:center; padding:10px 0 4px}
+.result .big{font-family:Jua,Pretendard,sans-serif; font-size:34px; line-height:1.2}
+.result .sub2{color:var(--quiet); margin:6px 0 2px; font-size:15px; font-weight:600}
+.stamp{display:inline-block; margin-top:10px; border:2.5px solid var(--gold); color:var(--gold); border-radius:14px; padding:7px 16px; font-family:Jua,Pretendard,sans-serif; font-size:18px; transform:rotate(-4deg); background:var(--gold-soft)}
+.dots{display:flex; gap:6px; justify-content:center; margin-top:12px}
+.dot{width:9px; height:9px; border-radius:50%; background:var(--line)}
+.dot.ok{background:var(--mint)} .dot.no{background:var(--red)} .dot.now{background:var(--ink)}
+
+/* bottom nav */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:10; background:var(--card); border-top:1px solid var(--line); padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.bnav .in{max-width:620px; margin:0 auto; display:flex}
+.bnav button{flex:1; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--quiet); font-size:12.5px; font-weight:800; position:relative}
+.bnav button.on{color:var(--mint)}
+.bnav .hubexit{flex:.85; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--quiet); font-size:12.5px; font-weight:800; text-decoration:none; position:relative}
+.bnav .ico{font-size:20px; line-height:1}
+.bnav .nb{position:absolute; top:2px; right:calc(50% - 36px); min-width:19px; height:19px; border-radius:999px; background:var(--red); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 5px}
+
+.wrow{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--card); border-radius:var(--r2); padding:12px 14px; min-height:58px; margin-top:8px}
+.wrow .wt{flex:1; min-width:0; font-size:15px; font-weight:700; line-height:1.45}
+.wrow .wu{flex:0 0 auto; color:var(--quiet); font-size:12.5px; font-weight:800}
+.empty{margin-top:16px; text-align:center; color:var(--quiet); padding:26px 12px; background:var(--card); border-radius:var(--r); font-size:15px; font-weight:600; line-height:1.6}
+.hidden{display:none}
+
+/* explanation small card */
+.tipcard{margin-top:12px; background:var(--sky-soft); border-radius:var(--r2); padding:12px 14px}
+.tipcard h4{margin:0 0 6px; font-size:15.5px; color:var(--sky)}
+.tipcard ol{margin:0; padding-left:20px; font-size:14.5px; line-height:1.6; font-weight:600}
+.tipcard li{margin-top:3px}
+
+/* svg helpers */
+svg text{font-family:Pretendard,system-ui,sans-serif; font-weight:700}
+.sv-ql{fill:var(--quiet); font-size:15px; font-weight:800}
+.sv-big{fill:var(--acc,var(--mint)); font-weight:400; font-family:Jua,Pretendard,sans-serif; font-size:36px}
+.sv-sm{fill:var(--quiet); font-size:13px; font-weight:700}
+.sv-lbl{fill:var(--ink); font-size:14px; font-weight:800}
+.sv-sml{fill:var(--quiet); font-size:12.5px; font-weight:700}
+.sv-acc{fill:var(--acc,var(--mint)); font-weight:800}
+
+/* u1 */
+.bk-beaker{fill:none; stroke:var(--stroke); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.bk-tick{stroke:var(--quiet); stroke-width:2}
+.trl{transition:fill .45s ease}
+.bk-btxt{font-size:13.5px; font-weight:800}
+#u1-bub circle{animation:u1bubble 1.9s linear infinite}
+@keyframes u1bubble{0%{transform:translateY(0);opacity:0}18%{opacity:.9}100%{transform:translateY(-70px);opacity:0}}
+
+/* u2 */
+.sv-track{fill:var(--track)}
+.sv-dash{stroke:var(--faint); stroke-width:3; stroke-dasharray:10 10; stroke-linecap:round}
+
+/* u3 */
+.sv-soil{fill:var(--soil)}
+.sv-groundline{stroke:var(--stroke); stroke-width:3; opacity:.5; stroke-linecap:round}
+.part{cursor:pointer; transition:filter .2s}
+.part.on{filter:drop-shadow(0 0 5px #f59e0b) drop-shadow(0 0 10px #f59e0b)}
+.root{fill:none; stroke:#a8692f; stroke-width:5; stroke-linecap:round}
+.stem{fill:none; stroke:#4c9a4c; stroke-width:11; stroke-linecap:round}
+.leaf{fill:#5fae5a; stroke:#36723a; stroke-width:2.5}
+.leafvein{fill:none; stroke:#36723a; stroke-width:2.2; stroke-linecap:round}
+.petal{fill:#f29bb5; stroke:#d76d8e; stroke-width:2}
+.magline{stroke:#3a7d44; stroke-width:2.5; stroke-dasharray:4 5}
+.u3-photo-only,.u3-trans-only{opacity:0; transition:opacity .3s}
+.u3svg.anim-trans .u3-trans-only,.u3svg.anim-photo .u3-photo-only{opacity:1}
+.drop{fill:#3f97dc}
+.u3svg.anim-trans .drop{animation:u3rise 2.4s linear infinite}
+@keyframes u3rise{0%{transform:translateY(0);opacity:0}12%{opacity:1}80%{opacity:1}100%{transform:translateY(-168px);opacity:0}}
+.vapor{fill:none; stroke:#66a6d6; stroke-width:3.5; stroke-linecap:round}
+.u3svg.anim-trans .vapor{animation:u3vapor 1.9s ease-out infinite}
+@keyframes u3vapor{0%{opacity:0; transform:translateY(6px)}40%{opacity:1}100%{opacity:0; transform:translateY(-12px)}}
+.beam{stroke:#e0a92e; stroke-width:2.6; stroke-dasharray:6 6; stroke-linecap:round}
+.u3svg.anim-photo .beam{animation:u3beam 1s linear infinite}
+@keyframes u3beam{to{stroke-dashoffset:-24}}
+.co2{fill:#6b7280} .o2{fill:#3f97dc}
+.u3svg.anim-photo .co2,.u3svg.anim-photo .o2{animation:u3dot 2.6s ease-in-out infinite}
+@keyframes u3dot{0%{transform:translateX(0);opacity:0}15%{opacity:.95}80%{transform:translateX(44px);opacity:.95}100%{transform:translateX(44px);opacity:0}}
+
+/* u4 */
+.star{fill:var(--faint); opacity:.7}
+.u4earth-line{stroke:var(--stroke); stroke-width:3}
+#u4-globe{transition:none}
+#u4-earth{transition:transform .75s cubic-bezier(.3,1.1,.5,1)}
+.sea-label{fill:var(--quiet); font-size:13px; font-weight:800}
+.sea-label.on{fill:var(--acc); font-weight:800; font-size:15px}
+.u4rotarrow{fill:none; stroke:var(--acc); stroke-width:3; stroke-linecap:round; stroke-dasharray:2 7}
+
+/* u5 */
+.sv-sky{fill:var(--skybg)}
+.sv-grass{fill:var(--grass)}
+.sv-pole{fill:#8a6a44}
+#u5-shadow{fill:#444455; opacity:.55; transition:x .5s ease, width .5s ease}
+#u5-sunwrap{transition:transform .55s cubic-bezier(.3,1.05,.5,1)}
+#u5-arc{fill:none; stroke:var(--acc); stroke-width:2.5; stroke-dasharray:5 5}
+#u5-beam{stroke:#e0a92e; stroke-width:2.4; stroke-dasharray:6 6}
+#u5-altlbl{fill:var(--acc); font-size:15px; font-weight:800}
+
+/* u6 */
+.u6svg #u6-flame{opacity:0; transition:opacity .25s}
+.u6svg.lit #u6-flame{opacity:1}
+.u6svg.lit #u6-flame .fl{transform-box:fill-box; transform-origin:50% 100%; animation:u6flick .6s ease-in-out infinite alternate}
+@keyframes u6flick{from{transform:scale(1,1) rotate(0deg)}to{transform:scale(.96,1.06) rotate(-1.5deg)}}
+.u6svg #u6-glow{opacity:0; transition:opacity .25s}
+.u6svg.lit #u6-glow{opacity:1}
+.u6svg #u6-labels{opacity:0; transition:opacity .25s}
+.u6svg.lit #u6-labels{opacity:1}
+.u6svg #u6-smoke{opacity:0}
+.u6svg:not(.lit) #u6-smoke{opacity:1}
+.u6-l1{fill:#a45c08} .u6-l2{fill:#8a6210} .u6-l3{fill:#4b5670}
+@media (prefers-color-scheme: dark){ .u6-l1{fill:#f0a63c} .u6-l2{fill:#e8c25c} .u6-l3{fill:#c3cbe0} }
+.u6svg:not(.lit) #u6-smoke path{animation:u6smoke 2s ease-out infinite}
+@keyframes u6smoke{0%{opacity:.85; transform:translateY(0) scale(1)}100%{opacity:0; transform:translateY(-48px) scale(1.5)}}
+
+/* u7 */
+.u7svg .lever{transform-box:view-box; transform-origin:40px 160px; transition:transform .25s ease}
+.u7svg.open .lever{transform:rotate(36deg)}
+.u7svg .bulbglass{fill:#dfe6ea; transition:fill .25s}
+.u7svg.on.bat1 .bulbglass{fill:#ffe58a}
+.u7svg.on.bat2 .bulbglass{fill:#fff7c2}
+.u7svg #u7-glow{opacity:0; transition:opacity .25s}
+.u7svg.on.bat1 #u7-glow{opacity:.32}
+.u7svg.on.bat2 #u7-glow{opacity:.85}
+.u7svg #u7-rays{opacity:0; transition:opacity .25s}
+.u7svg.on #u7-rays{opacity:1}
+.u7svg.on.bat2 #u7-rays{opacity:1; stroke-width:3.6}
+.u7svg #u7-flow{opacity:0; stroke:#f0a020; stroke-width:4; fill:none; stroke-linecap:round; stroke-dasharray:3 11}
+.u7svg.on #u7-flow{opacity:1; animation:u7flow .9s linear infinite}
+.u7svg.on.bat2 #u7-flow{animation-duration:.45s; stroke-width:5}
+@keyframes u7flow{to{stroke-dashoffset:-28}}
+.u7svg #u7-bat2{opacity:0}
+.u7svg.bat2 #u7-bat1{opacity:0}
+.u7svg.bat2 #u7-bat2{opacity:1}
+.u7m #u7m-clips{transform:translateY(48px); opacity:.6; transition:transform .55s cubic-bezier(.5,0,.9,.5), opacity .3s}
+.u7m.on #u7m-clips{transform:translateY(0); opacity:1; transition:transform .32s cubic-bezier(.2,1.6,.5,1), opacity .2s}
+.u7m #u7m-glow{opacity:0; transition:opacity .25s}
+.u7m.on #u7m-glow{opacity:1}
+.u7m #u7m-flow{opacity:0; stroke:#f0a020; stroke-width:3.5; fill:none; stroke-linecap:round; stroke-dasharray:3 10}
+.u7m.on #u7m-flow{opacity:1; animation:u7flow .9s linear infinite}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav class="bnav" id="bnav"></nav>
+<script>
+/* ================= 데이터: 2022 개정 초6 과학 8단원 ================= */
+const UNITS=[
+{id:'u1', num:'1-1', sem:'1', acc:'mint', emoji:'🧪', title:'산과 염기',
+ hook:'리트머스 종이는 산성에서 붉게, 염기성에서 푸르게! 색만 봐도 용액의 성질을 알 수 있어요.',
+ terms:[
+  {w:'산성', h:[['酸','실 산'],['性','성질 성']], m:'신맛이 나고, 푸른 리트머스 종이를 붉게 바꿔요.', f:'💡 연상: "실"수로 놀란(酸) 신맛!'},
+  {w:'염기성', h:[['鹽','소금 염'],['基','바탕 기']], m:'미끈미끈한 느낌이 나고, 붉은 리트머스 종이를 푸르게 바꿔요.', f:'💡 연상: 소금(鹽)의 바탕(基)은 미끌미끌!'},
+  {w:'지시약', h:[['指','가리킬 지'],['示','보일 시']], m:'용액의 성질을 색깔 변화로 알려 주는 약. 리트머스 종이, 양배추 지시약이 있어요.', f:'💡 연상: 가리켜(指) 보여 주는(示) 약!'},
+  {w:'중성', h:[['中','가운데 중'],['性','성질 성']], m:'산성도 염기성도 아닌 가운데 성질. 물이 중성이에요.', f:'💡 연상: 양배추 지시약에서 보라색이면 중성!'},
+  {w:'용액', h:[['溶','녹을 용'],['液','액체 액']], m:'물질이 액체에 녹아 있는 것. 식초, 레몬즙, 비눗물이 모두 용액이에요.', f:'💡 연상: 녹아(溶) 있는 액체(液)!'}
+ ],
+ quiz:[
+  {lv:'s', q:'푸른 리트머스 종이를 붉게 바꾸는 용액의 성질은?', o:['산성','염기성','중성','지시약'], a:0,
+   ex:'푸른 리트머스 종이는 산성에서 붉게 변해요! 신맛이 나는 식초·레몬즙이 산성이에요.'},
+  {lv:'s', q:'붉은 리트머스 종이를 푸르게 바꾸는 용액의 성질은?', o:['중성','산성','염기성','전류'], a:2,
+   ex:'염기성 용액은 붉은 리트머스 종이를 푸르게 바꿔요. 비눗물, 유리세정제가 염기성이에요.'},
+  {lv:'m', q:'양배추 지시약을 넣었더니 빨간색으로 변했어요. 이 용액은?', o:['염기성','중성','산성','리트머스'], a:2,
+   ex:'양배추 지시약은 산성에서 빨간색(분홍색)이 돼요! 중성은 보라색, 염기성은 초록·파란색이에요.'},
+  {lv:'m', q:'다음 중 염기성 용액은 어느 것일까요?', o:['식초','레몬즙','사이다','비눗물'], a:3,
+   ex:'비눗물은 손으로 만지면 미끈미끈한 염기성 용액이에요. 식초·레몬즙·사이다는 모두 산성이에요.'},
+  {lv:'h', q:'양배추 지시약이 초록색으로 변한 용액에 붉은 리트머스 종이를 넣으면 어떻게 될까요?', o:['푸르게 변한다','붉게 변한다','색이 사라진다','초록색으로 변한다'], a:0,
+   ex:'양배추 지시약이 초록색이면 염기성이에요. 염기성은 붉은 리트머스 종이를 푸르게 바꾸니까 정답은 "푸르게 변한다"!'}
+ ]},
+{id:'u2', num:'1-2', sem:'1', acc:'sky', emoji:'🏃', title:'물체의 운동',
+ hook:'속력 = 거리 ÷ 시간! 1초 동안 얼마나 갔는지 알면 누가 더 빠른지 알 수 있어요.',
+ terms:[
+  {w:'속력', h:[['速','빠를 속'],['力','힘 력']], m:'물체가 1초 동안 움직인 거리. 속력 = 거리 ÷ 시간 (단위: m/s)', f:'💡 연상: 빠른(速) 힘(力)!'},
+  {w:'운동', h:[['運','움직일 운'],['動','움직일 동']], m:'물체의 위치가 시간이 지나면서 변하는 것.', f:'💡 연상: 움직이고 또 움직임(운·동)!'},
+  {w:'기준점', h:[['基','바탕 기'],['準','기준 준'],['點','점 점']], m:'물체가 움직였는지 비교할 때 기준이 되는 점.', f:'💡 연상: 바탕(基)이 되는 기준 점(點)!'},
+  {w:'거리', h:[['距','거리 거'],['離','떠날 리']], m:'물체가 움직인 길이. 속력을 구할 때 시간과 함께 쓰여요.', f:'💡 연상: 떨어져(離) 있는 만큼의 길이!'}
+ ],
+ quiz:[
+  {lv:'s', q:'자동차가 100m를 10초 동안 달렸어요. 이 자동차의 속력은?', o:['10 m/s','90 m/s','110 m/s','1,000 m/s'], a:0,
+   ex:'속력 = 거리 ÷ 시간 = 100 ÷ 10 = 10 m/s! 1초 동안 10m를 간 거예요.'},
+  {lv:'s', q:'속력을 구하는 식으로 알맞은 것은?', o:['거리 × 시간','시간 ÷ 거리','거리 ÷ 시간','거리 + 시간'], a:2,
+   ex:'속력 = 거리 ÷ 시간! 거리를 시간으로 나누면 1초 동안 간 거리가 나와요.'},
+  {lv:'m', q:'강아지는 60m를 12초에, 고양이는 40m를 5초에 갔어요. 더 빠른 동물은?', o:['강아지','고양이','둘이 같다','알 수 없다'], a:1,
+   ex:'강아지 속력 = 60 ÷ 12 = 5 m/s, 고양이 속력 = 40 ÷ 5 = 8 m/s! 속력이 더 큰 고양이가 더 빨라요.'},
+  {lv:'m', q:'같은 거리를 가는 두 물체가 있어요. 더 빠른 물체는?', o:['시간이 더 오래 걸린 물체','시간이 더 짧게 걸린 물체','무거운 물체','큰 물체'], a:1,
+   ex:'같은 거리를 더 짧은 시간에 갔으면 더 빠른 거예요! 속력 = 거리 ÷ 시간으로 계산하면 확실해요.'},
+  {lv:'h', q:'거북이가 2분 동안 60m를 걸었어요. 거북이의 속력은? (1분 = 60초)', o:['0.5 m/s','30 m/s','120 m/s','2 m/s'], a:0,
+   ex:'2분 = 120초로 바꿔야 해요! 속력 = 60 ÷ 120 = 0.5 m/s. 단위를 초(s)로 맞추는 게 비결!'}
+ ]},
+{id:'u3', num:'1-3', sem:'1', acc:'leaf', emoji:'🌱', title:'식물의 구조와 기능',
+ hook:'뿌리로 물을 마시고, 줄기로 올려 보내고, 잎에서 양분을 만들어요!',
+ terms:[
+  {w:'광합성', h:[['光','빛 광'],['合','합할 합'],['成','이룰 성']], m:'잎에서 빛 + 물 + 이산화탄소로 양분과 산소를 만드는 것.', f:'💡 연상: 빛(光)을 합해(合) 이뤄 냄(成)!'},
+  {w:'증산작용', h:[['蒸','찔 증'],['散','흩어질 산'],['作','지을 작'],['用','쓸 용']], m:'물이 기공을 통해 수증기가 되어 밖으로 빠져나가는 작용.', f:'💡 연상: 김이 흩어져(散) 나가는 일!'},
+  {w:'물관', h:[['管','대롱 관']], m:'뿌리에서 빨아들인 물이 잎까지 올라가는 통로.', f:'💡 연상: 대롱(管)처럼 생긴 물길!'},
+  {w:'체관', h:[['篩','체 체'],['管','대롱 관']], m:'잎에서 만든 양분이 다른 곳으로 내려가는 통로.', f:'💡 연상: 양분을 체(篩)에 걸러 나르는 길!'},
+  {w:'세포', h:[['細','가늘 세'],['胞','세포 포']], m:'식물을 이루는 가장 작은 단위. 현미경으로 볼 수 있어요.', f:'💡 연상: 가늘고(細) 작은 방(胞)들이 모여 식물이 돼요!'},
+  {w:'기공', h:[['氣','숨쉴 기'],['孔','구멍 공']], m:'잎의 뒷면에 있는 작은 구멍. 이산화탄소가 들어오고 산소·수증기가 나가요.', f:'💡 연상: 숨 쉬는(氣) 구멍(孔)!'}
+ ],
+ quiz:[
+  {lv:'s', q:'식물이 땅속에서 물과 양분을 빨아들이는 부분은?', o:['잎','꽃','뿌리','기공'], a:2,
+   ex:'뿌리는 땅속에서 물과 양분을 빨아들이고 식물을 튼튼하게 잡아 줘요. 뿌리털이 물을 흡수해요.'},
+  {lv:'s', q:'잎 뒷면에 있어서 공기가 드나드는 작은 구멍은?', o:['기공','물관','체관','세포'], a:0,
+   ex:'기공은 잎의 뒷면에 있는 작은 구멍! 이산화탄소가 들어오고 산소·수증기가 나가요.'},
+  {lv:'m', q:'물이 기공을 통해 수증기가 되어 밖으로 빠져나가는 작용은?', o:['광합성','증산작용','연소','흡수'], a:1,
+   ex:'증산작용! 물이 수증기가 되어 기공으로 나가요. 식물을 시원하게 하고, 뿌리에서 물을 끌어올려요.'},
+  {lv:'m', q:'광합성에 필요한 것이 아닌 것은?', o:['빛','물','이산화탄소','산소'], a:3,
+   ex:'광합성에는 빛, 물, 이산화탄소가 필요해요. 산소는 광합성의 결과로 만들어진답니다!'},
+  {lv:'h', q:'잎에서 만든 양분이 식물의 다른 부분으로 이동하는 통로는?', o:['물관','기공','체관','뿌리털'], a:2,
+   ex:'물관은 물이 뿌리에서 잎으로 올라가는 통로, 체관은 잎에서 만든 양분이 다른 곳으로 내려가는 통로예요!'}
+ ]},
+{id:'u4', num:'1-4', sem:'1', acc:'lilac', emoji:'🌍', title:'지구의 운동',
+ hook:'지구는 자전해서 낮과 밤이 생기고, 공전해서 계절과 별자리가 바뀌어요.',
+ terms:[
+  {w:'자전', h:[['自','스스로 자'],['轉','구를 전']], m:'지구가 자기 축을 중심으로 하루(24시간)에 한 바퀴 도는 것. 방향은 서쪽 → 동쪽!', f:'💡 연상: 스스로(自) 구르며 돌기(轉)!'},
+  {w:'공전', h:[['公','함께 공'],['轉','구를 전']], m:'지구가 태양 주위를 1년에 한 바퀴 도는 것.', f:'💡 연상: 태양 둘레를 함께(公) 도는(轉) 여행!'},
+  {w:'천체', h:[['天','하늘 천'],['體','몸 체']], m:'우주에 있는 모든 물체. 태양, 달, 별이 모두 천체예요.', f:'💡 연상: 하늘(天)에 있는 몸(體)!'},
+  {w:'별자리', h:[], m:'하늘의 별을 이어 만든 그림. 계절마다 밤에 볼 수 있는 대표 별자리가 달라요.', f:'💡 봄 사자자리 · 여름 백조자리 · 가을 페가수스자리 · 겨울 오리온자리!'}
+ ],
+ quiz:[
+  {lv:'s', q:'지구가 자기 축을 중심으로 하루에 한 바퀴 도는 것은?', o:['공전','자전','자전축','천체'], a:1,
+   ex:'자전! 지구가 스스로 한 바퀴 도는 데 하루(24시간)가 걸려요. 자전 때문에 낮과 밤이 생겨요.'},
+  {lv:'s', q:'낮과 밤이 생기는 까닭은?', o:['지구의 자전','달의 공전','계절의 변화','구름의 이동'], a:0,
+   ex:'지구는 둥글어서 태양 빛을 받는 쪽은 낮, 못 받는 쪽은 밤! 지구가 자전하며 낮과 밤이 계속 바뀌어요.'},
+  {lv:'m', q:'지구가 태양 주위를 1년에 한 바퀴 도는 것은?', o:['자전','공전','증산작용','남중'], a:1,
+   ex:'공전! 지구가 태양 주위를 한 바퀴 도는 데 1년이 걸려요. 계절이 바뀌는 것도 공전 때문이에요.'},
+  {lv:'m', q:'지구의 자전 방향으로 알맞은 것은?', o:['동쪽에서 서쪽','서쪽에서 동쪽','남쪽에서 북쪽','북쪽에서 남쪽'], a:1,
+   ex:'지구는 서쪽에서 동쪽으로 자전해요. 그래서 해가 동쪽에서 뜨고 서쪽으로 지는 것처럼 보여요.'},
+  {lv:'h', q:'우리나라에서 겨울 밤에 볼 수 있는 대표 별자리는?', o:['사자자리','백조자리','페가수스자리','오리온자리'], a:3,
+   ex:'겨울 대표 별자리는 오리온자리! 봄은 사자자리, 여름은 백조자리, 가을은 페가수스자리예요.'}
+ ]},
+{id:'u5', num:'2-1', sem:'2', acc:'gold', emoji:'🍂', title:'계절의 변화',
+ hook:'계절이 바뀌는 까닭은 지구의 자전축이 기울어진 채 태양 주위를 공전하기 때문이에요!',
+ terms:[
+  {w:'고도', h:[['高','높을 고'],['度','정도 도']], m:'태양이 지면과 이루는 각도(높이). 태양 고도가 높을수록 그림자가 짧아져요.', f:'💡 연상: 높은(高) 정도(度)!'},
+  {w:'남중', h:[['南','남쪽 남'],['中','가운데 중']], m:'태양이 남쪽 하늘 가운데에서 가장 높이 오는 것. 정오 무렵이에요.', f:'💡 연상: 남쪽(南) 하늘 가운데(中)로!'},
+  {w:'자전축', h:[['自','스스로 자'],['轉','구를 전'],['軸','굴대 축']], m:'지구가 도는 중심이 되는 기울어진 축. 약 23.5° 기울어진 채 태양 주위를 돌아요.', f:'💡 연상: 지구라는 수레바퀴의 중심 굴대!'},
+  {w:'하지', h:[['夏','여름 하'],['至','이를 지']], m:'1년 중 낮이 가장 긴 날. 태양의 남중 고도가 가장 높아요.(6월 21일 무렵)', f:'💡 연상: 여름(夏)이 이르는(至) 날!'},
+  {w:'동지', h:[['冬','겨울 동'],['至','이를 지']], m:'1년 중 낮이 가장 짧은 날. 태양의 남중 고도가 가장 낮아요.(12월 22일 무렵)', f:'💡 연상: 겨울(冬)이 이르는(至) 날!'}
+ ],
+ quiz:[
+  {lv:'s', q:'태양이 남쪽 하늘에서 가장 높이 오는 것을 무엇이라고 할까요?', o:['남중','고도','자전축','일식'], a:0,
+   ex:'남중! 태양이 남쪽 하늘 한가운데에서 가장 높이 오는 거예요. 이때가 하루 중 태양 고도가 가장 높아요.'},
+  {lv:'s', q:'우리나라에서 태양의 고도가 가장 높은 계절은?', o:['여름','봄','가을','겨울'], a:0,
+   ex:'여름에는 태양이 높이 떠서 태양 고도가 가장 높아요! 그만큼 그림자는 짧아지고 기온은 높아져요.'},
+  {lv:'m', q:'태양의 남중 고도가 높을수록 막대 그림자의 길이는?', o:['짧아진다','길어진다','변하지 않는다','사라진다'], a:0,
+   ex:'태양이 높이 있을수록 그림자는 짧아져요! 여름에는 그림자가 가장 짧고, 겨울에는 가장 길어요.'},
+  {lv:'m', q:'봄(춘분)과 가을(추분)에 우리나라의 낮과 밤의 길이는?', o:['낮이 훨씬 길다','밤이 훨씬 길다','거의 같다','낮이 3시간뿐이다'], a:2,
+   ex:'춘분과 추분에는 낮과 밤의 길이가 거의 같아요(약 12시간). 봄·가을의 태양 남중 고도는 약 53°예요.'},
+  {lv:'h', q:'계절이 바뀌는 가장 큰 까닭은?', o:['지구와 태양이 가까워졌다 멀어졌다 해서','지구의 자전축이 기울어진 채 태양 주위를 공전해서','지구가 하루에 한 번 자전해서','달이 지구 주위를 돌아서'], a:1,
+   ex:'지구의 자전축은 약 23.5° 기울어진 채 태양 주위를 공전해요! 그래서 계절마다 태양 고도와 낮의 길이가 달라져요.'}
+ ]},
+{id:'u6', num:'2-2', sem:'2', acc:'peach', emoji:'🔥', title:'물질의 연소',
+ hook:'불이 타려면 탈 물질, 산소, 발화점 이상의 온도 — 세 가지가 모두 필요해요!',
+ terms:[
+  {w:'연소', h:[['燃','탈 연'],['燒','불사를 소']], m:'물질이 산소와 빠르게 반응하며 빛과 열을 내는 것.', f:'💡 연상: 불이 살아나(燒) 타는(燃) 것!'},
+  {w:'발화점', h:[['發','일어날 발'],['火','불 화'],['點','점 점']], m:'물질이 스스로 불이 붙기 시작하는 가장 낮은 온도.', f:'💡 연상: 불(火)이 일어나는(發) 그 점(點)!'},
+  {w:'소화', h:[['消','꺼질 소'],['火','불 화']], m:'연소의 세 가지 조건 중 하나를 없애 불을 끄는 것.', f:'💡 연상: 불(火)을 꺼(消) 버리기!'},
+  {w:'산소', h:[['酸','산 산'],['素','본디 소']], m:'연소에 꼭 필요한 기체. 우리가 숨 쉬는 공기에 들어 있어요.', f:'💡 연상: 산(酸)을 만드는 근본(素) 기체!'},
+  {w:'이산화탄소', h:[['二','두 이'],['酸','산 산'],['化','될 화'],['炭','숯 탄']], m:'연소하면 생기는 기체. 석회수를 뿌옇게 만들어요.', f:'💡 연상: 숯(炭)이 불타며 산소와 합쳐진(化) 기체!'}
+ ],
+ quiz:[
+  {lv:'s', q:'물질이 산소와 빠르게 반응하며 빛과 열을 내는 것은?', o:['연소','증산','자전','용해'], a:0,
+   ex:'연소! 촛불, 성냥불, 모닥불이 모두 연소예요. 연소에는 산소가 꼭 필요해요.'},
+  {lv:'s', q:'불이 붙으려면 반드시 있어야 하는 기체는?', o:['이산화탄소','수소','산소','수증기'], a:2,
+   ex:'산소! 산소가 없으면 불은 꺼져요. 그래서 촛불에 유리컵을 덮으면 산소가 부족해져 꺼지는 거예요.'},
+  {lv:'m', q:'물질이 스스로 불이 붙기 시작하는 가장 낮은 온도를 무엇이라고 할까요?', o:['남중 고도','발화점','증산점','속력'], a:1,
+   ex:'발화점! 온도가 발화점보다 낮으면 불이 붙지 않아요. 그래서 불을 끌 때 온도를 낮추기도 해요.'},
+  {lv:'m', q:'촛불에서 가장 뜨거운 부분은 어디일까요?', o:['겉불꽃','속불꽃','불꽃심','촛농'], a:0,
+   ex:'겉불꽃은 산소와 충분히 닿아 가장 뜨겁고 밝아요! 심지 가까이의 불꽃심은 어둡고 온도가 가장 낮아요.'},
+  {lv:'h', q:'촛불 위에 차가운 유리컵을 대면 김이 서리고, 석회수를 불꽃에 댄 뒤 흔들면 뿌옇게 변해요. 촛불이 타고 난 뒤 생기는 것은?', o:['물과 이산화탄소','물과 산소','이산화탄소와 질소','촛농과 산소'], a:0,
+   ex:'연소 후에는 물과 이산화탄소가 생겨요! 컵의 김은 물, 뿌옇게 변하는 석회수는 이산화탄소 때문이에요. (촛불을 컵으로 덮어 꺼지는 건 산소가 부족해져서예요!)'}
+ ]},
+{id:'u7', num:'2-3', sem:'2', acc:'teal', emoji:'💡', title:'전기의 이용',
+ hook:'전류가 흐르면 전구가 켜지고, 전자석이 자석이 돼요!',
+ terms:[
+  {w:'직렬', h:[['直','곧을 직'],['列','줄 렬']], m:'전지를 한 줄 기차처럼 잇는 연결. 전지 2개를 직렬 연결하면 전구가 더 밝아져요.', f:'💡 연상: 곧게(直) 한 줄로(列) 줄 서기!'},
+  {w:'전자석', h:[['電','번개 전'],['磁','자석 자'],['石','돌 석']], m:'전류가 흐를 때만 자석이 되는 것. 못에 전선을 감아 만들어요.', f:'💡 연상: 전기(電)로 만든 자석(磁石)!'},
+  {w:'전류', h:[['電','번개 전'],['流','흐를 류']], m:'전지에서 나와 전선을 따라 흐르는 전기. 전류가 흘러야 전구가 켜져요.', f:'💡 연상: 번개(電)가 흐르는(流) 물줄기!'},
+  {w:'전지', h:[['電','번개 전'],['池','못 지']], m:'전기를 담아 두는 곳. 전구를 켜는 힘을 줘요.', f:'💡 연상: 전기가 고여 있는 못(池)!'}
+ ],
+ quiz:[
+  {lv:'s', q:'전지를 한 줄 기차처럼 이어 붙이는 연결 방법은?', o:['병렬 연결','직렬 연결','전자석','스위치'], a:1,
+   ex:'직렬 연결! 전지를 한 줄로 차례차례 이어 연결해요. 전지 2개를 직렬 연결하면 전구가 더 밝아져요.'},
+  {lv:'s', q:'전자석이 자석이 되는 때는?', o:['항상 자석이다','전류가 흐를 때만','전류가 끊어질 때만','스위치를 내릴 때만'], a:1,
+   ex:'전자석은 전류가 흐를 때만 자석이 돼요! 전류를 끊으면 클립이 툭 떨어져요.'},
+  {lv:'m', q:'전지를 2개 직렬로 연결했을 때 전구는 1개일 때보다 어떻게 될까요?', o:['더 어두워진다','꺼진다','더 밝아진다','변하지 않는다'], a:2,
+   ex:'전지 2개를 직렬로 연결하면 전류가 더 세져서 전구가 훨씬 밝아져요!'},
+  {lv:'m', q:'스위치를 열면(내리면) 전구가 꺼지는 까닭은?', o:['전구가 망가져서','전류가 흐르지 않아서','전지가 충전돼서','전자석이 되어서'], a:1,
+   ex:'스위치를 열면 전선 길이 끊어져 회로에 전류가 흐르지 않아요. 그래서 전구가 꺼지는 거예요!'},
+  {lv:'h', q:'전자석에 전지를 2개 직렬로 연결했더니 클립이 더 많이 붙었어요. 왜 그럴까요?', o:['전류가 세져서 전자석이 더 세지니까','전자석이 아니라 영구 자석이 되니까','전류가 약해지니까','클립이 가벼워지니까'], a:0,
+   ex:'전지를 직렬로 연결하면 전류가 세지고, 전류가 셀수록 전자석의 힘이 세져요. 그래서 클립이 더 많이 붙는 거예요!'}
+ ]},
+{id:'u8', num:'2-4', sem:'2', acc:'rose', emoji:'🚀', title:'과학과 나의 진로',
+ hook:'과학을 배우면 내가 좋아하는 일에서 멋진 무기를 갖게 돼요!',
+ terms:[
+  {w:'진로', h:[['進','나아갈 진'],['路','길 로']], m:'내가 좋아하고 잘하는 것을 찾아 나아가는 길.', f:'💡 연상: 나아가는(進) 길(路)!'},
+  {w:'연구', h:[['硏','갈 연'],['究','궁구할 구']], m:'모르는 것을 끝까지 파고들어 알아내는 일.', f:'💡 연상: 끝까지 파고들어(硏) 찾아냄(究)!'},
+  {w:'발명', h:[['發','일으킬 발'],['明','밝을 명']], m:'새로운 물건이나 방법을 처음 만들어 내는 것.', f:'💡 연상: 없던 것을 일으켜(發) 세상을 밝힘(明)!'},
+  {w:'기술', h:[['技','재주 기'],['術','재주 술']], m:'과학에서 찾아낸 원리를 써서 생활을 편리하게 만드는 것.', f:'💡 연상: 재주(技)를 펼치는 방법(術)!'}
+ ],
+ quiz:[
+  {lv:'s', q:'로봇의 팔을 움직이는 전동기에는 전류가 흐를 때만 자석이 되는 무엇이 쓰일까요?', o:['전자석','리트머스','증산작용','발화점'], a:0,
+   ex:'전자석! 전류가 흐를 때만 자석이 되는 성질을 이용해 로봇을 움직여요. 전기를 자석으로 바꾸는 마술 같죠?'},
+  {lv:'s', q:'맑은 물과 공기를 지키는 방법을 연구하는 진로는?', o:['기상캐스터','환경연구원','우주항공 연구원','제과제빵사'], a:1,
+   ex:'환경연구원! 물의 산성·염기성을 재거나 식물의 광합성처럼 자연을 지키는 과학을 연구해요.'},
+  {lv:'m', q:'소방관이 불을 끌 때 공기를 차단하거나 온도를 낮추는 까닭은?', o:['연소에 탈 물질·산소·발화점 이상의 온도가 필요하니까','불이 커지게 하려고','별자리를 보려고','속력을 재려고'], a:0,
+   ex:'불은 탈 물질, 산소, 발화점 이상의 온도 3가지가 모두 있어야 타요. 그래서 이 중 하나를 없애면 불이 꺼져요!'},
+  {lv:'m', q:"기상캐스터가 '내일은 낮이 길고 해가 높아요'라고 알려 줄 때 사용하는 과학 지식은?", o:['식물의 잎맥','전지의 직렬 연결','태양의 남중 고도와 낮의 길이','리트머스 종이'], a:2,
+   ex:'기상캐스터는 태양의 남중 고도와 낮의 길이처럼 계절의 변화를 알려 줘요. 기온·바람도 함께 관측해요.'},
+  {lv:'h', q:'다음 중 과학 원리와 진로의 연결이 바르지 않은 것은?', o:['소방관 — 연소의 조건','기상캐스터 — 날씨 관측과 계절의 변화','제과제빵사 — 발효와 열의 이동','전자제품 수리 기사 — 광합성'], a:3,
+   ex:'전자제품 수리 기사는 전기와 전자석, 회로를 다뤄요. 광합성은 식물·농업·환경 쪽 일과 연결된답니다!'}
+ ]}
+];
+const LVNAME={s:'🌱 아주 쉬움', m:'🌿 보통', h:'🔥 도전'};
+/* ================= 실험 데이터 ================= */
+const SOLS=[
+ {name:'식초', emoji:'🧴', type:'acid', typeName:'산성', liq:'#efe2a0',
+  blue:'#bd3227', blueTxt:'붉게 변해요', red:'#bd3227', redTxt:'그대로 붉어요', cab:'#bd3227', cabTxt:'빨간색',
+  msg:'식초는 산성이에요! 신맛이 나고, 푸른 리트머스 종이를 붉게 바꿔요.'},
+ {name:'레몬즙', emoji:'🍋', type:'acid', typeName:'산성', liq:'#f2e483',
+  blue:'#bd3227', blueTxt:'붉게 변해요', red:'#bd3227', redTxt:'그대로 붉어요', cab:'#bd3227', cabTxt:'빨간색',
+  msg:'레몬즙은 산성이에요! 신맛이 아주 세고, 푸른 리트머스 종이를 붉게 바꿔요.'},
+ {name:'사이다', emoji:'🥤', type:'acid', typeName:'산성', liq:'#f4ecbd',
+  blue:'#bd3227', blueTxt:'붉게 변해요', red:'#bd3227', redTxt:'그대로 붉어요', cab:'#b8305a', cabTxt:'분홍빛 빨강',
+  msg:'사이다는 산성이에요! 톡 쏘는 기포(이산화탄소) 때문에 산성이 된답니다.'},
+ {name:'물', emoji:'💧', type:'neutral', typeName:'중성', liq:'#d6eaf5',
+  blue:'#3468b5', blueTxt:'그대로 파랑', red:'#bd3227', redTxt:'그대로 빨강', cab:'#6f55ae', cabTxt:'보라색',
+  msg:'물은 중성이에요! 산성도 염기성도 아니라서 리트머스 종이 색이 그대로예요.'},
+ {name:'유리세정제', emoji:'🫧', type:'base', typeName:'염기성', liq:'#cfe7f0',
+  blue:'#3468b5', blueTxt:'그대로 파랑', red:'#3468b5', redTxt:'푸르게 변해요', cab:'#257a44', cabTxt:'초록색',
+  msg:'유리세정제는 염기성이에요! 미끈미끈하고, 붉은 리트머스 종이를 푸르게 바꿔요.'},
+ {name:'비눗물', emoji:'🧼', type:'base', typeName:'염기성', liq:'#e2eef4',
+  blue:'#3468b5', blueTxt:'그대로 파랑', red:'#3468b5', redTxt:'푸르게 변해요', cab:'#3468b5', cabTxt:'파란색',
+  msg:'비눗물은 염기성이에요! 미끈미끈하고, 붉은 리트머스 종이를 푸르게 바꿔요.'}
+];
+
+const U2OBJS=[
+ {id:'turtle', name:'거북이', emoji:'🐢'},
+ {id:'dog', name:'강아지', emoji:'🐶'},
+ {id:'car', name:'자동차', emoji:'🚗'}
+];
+function u2obj(id){ for(var i=0;i<U2OBJS.length;i++){ if(U2OBJS[i].id===id) return U2OBJS[i]; } return U2OBJS[0]; }
+function u2racerShape(id){
+ if(id==='turtle') return '<ellipse cx="24" cy="22" rx="22" ry="14" fill="#5aa45f" stroke="#2f6b37" stroke-width="2.5"/><path d="M12,16 Q24,22 36,16 M16,28 Q24,24 32,28" fill="none" stroke="#2f6b37" stroke-width="2"/><circle cx="48" cy="20" r="8" fill="#7fbf77" stroke="#2f6b37" stroke-width="2"/><circle cx="51" cy="18" r="1.7" fill="#22331f"/><rect x="6" y="31" width="9" height="10" rx="4" fill="#5aa45f" stroke="#2f6b37" stroke-width="2"/><rect x="30" y="31" width="9" height="10" rx="4" fill="#5aa45f" stroke="#2f6b37" stroke-width="2"/><path d="M4,22 L-2,26 L4,26 Z" fill="#5aa45f"/>';
+ if(id==='dog') return '<path d="M7,20 Q0,8 6,4" fill="none" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><ellipse cx="24" cy="22" rx="20" ry="12" fill="#b5793f" stroke="#7a4f24" stroke-width="2.5"/><circle cx="45" cy="14" r="10" fill="#c98f52" stroke="#7a4f24" stroke-width="2.5"/><ellipse cx="37" cy="7" rx="4" ry="6" fill="#7a4f24"/><circle cx="49" cy="12" r="1.7" fill="#2a1c0c"/><ellipse cx="52" cy="18" rx="3.5" ry="2.5" fill="#3b2a17"/><rect x="10" y="31" width="6" height="11" rx="3" fill="#b5793f" stroke="#7a4f24" stroke-width="2"/><rect x="31" y="31" width="6" height="11" rx="3" fill="#b5793f" stroke="#7a4f24" stroke-width="2"/>';
+ return '<rect x="0" y="16" width="54" height="16" rx="6" fill="#d24b3f" stroke="#8f2c24" stroke-width="2.5"/><path d="M12,17 L18,6 L34,6 L40,17 Z" fill="#e5665b" stroke="#8f2c24" stroke-width="2.5"/><rect x="21" y="9" width="12" height="7" rx="2" fill="#cfe9f7"/><circle cx="13" cy="34" r="6.5" fill="#333" stroke="#111" stroke-width="2"/><circle cx="13" cy="34" r="2.3" fill="#bbb"/><circle cx="42" cy="34" r="6.5" fill="#333" stroke="#111" stroke-width="2"/><circle cx="42" cy="34" r="2.3" fill="#bbb"/><circle cx="53" cy="22" r="2.6" fill="#ffe27a"/>';
+}
+
+const U3PARTS={
+ flower:{name:'🌸 꽃', t:'꽃은 씨앗을 만드는 곳이에요. 꽃가루가 암술에 묻으면 씨앗이 생겨요.', memo:'🌸 기억: 꽃 = 씨앗 공장!'},
+ leaf:{name:'🍃 잎', t:'잎은 광합성을 해요. 빛 + 물 + 이산화탄소로 양분과 산소를 만들어요.', memo:'🍃 기억: 잎 = 밥(양분) 만드는 부엌!'},
+ stem:{name:'🪵 줄기', t:'줄기는 식물이 넘어지지 않게 버텨 주고, 뿌리의 물을 잎까지 올려 보내요. 물길은 물관, 양분 길은 체관!', memo:'🪵 기억: 줄기 = 물이 다니는 고속도로!'},
+ root:{name:'🌱 뿌리', t:'뿌리는 땅속에서 물과 양분을 빨아들이고, 식물이 넘어지지 않게 단단히 잡아 줘요.', memo:'🌱 기억: 뿌리 = 식물의 입과 발!'},
+ stoma:{name:'🕳️ 기공', t:'기공은 잎의 뒷면에 있는 작은 구멍이에요. 이산화탄소가 들어오고, 산소와 수증기가 나가요.', memo:'🕳️ 기억: 기공 = 잎에 난 숨구멍!'}
+};
+
+const CONSTS={
+ spring:{name:'사자자리', sub:'봄 밤 · 남쪽 하늘', tip:'낫 모양 머리와 삼각형 몸통!',
+  pts:[[20,56],[36,36],[58,28],[78,38],[70,56],[48,62],[92,52],[122,44],[134,64],[100,78]],
+  lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,1],[4,6],[6,7],[7,8],[8,9],[9,6]]},
+ summer:{name:'백조자리', sub:'여름 밤 · 은하수 한가운데', tip:'날개를 편 십자가 모양!',
+  pts:[[80,10],[80,42],[80,80],[46,34],[30,26],[114,34],[130,26]],
+  lines:[[0,1],[1,2],[1,3],[3,4],[1,5],[5,6]]},
+ autumn:{name:'페가수스자리', sub:'가을 밤 · 가을의 큰 사각형', tip:'커다란 사각형이 몸통!',
+  pts:[[44,34],[100,28],[112,74],[54,82],[22,50],[128,16],[132,88]],
+  lines:[[0,1],[1,2],[2,3],[3,0],[0,4],[1,5],[2,6]]},
+ winter:{name:'오리온자리', sub:'겨울 밤 · 남쪽 하늘', tip:'모래시계 모양, 허리띠 별 3개!',
+  pts:[[52,22],[110,20],[76,50],[86,50],[96,50],[44,84],[114,86]],
+  lines:[[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]]}
+};
+const SEASON_KEYS=['spring','summer','autumn','winter'];
+const SEASON_NAME={spring:'봄', summer:'여름', autumn:'가을', winter:'겨울'};
+const SEATR={spring:[0,0], summer:[-138,-98], autumn:[-276,0], winter:[-138,98]};
+
+const SEASONS={
+ spring:{name:'봄', emoji:'🌸', alt:53, altTxt:'53°', dayH:12, dayTxt:'약 12시간', shadow:'보통이에요'},
+ summer:{name:'여름', emoji:'☀️', alt:76, altTxt:'76°', dayH:14.5, dayTxt:'약 14시간 30분', shadow:'아주 짧아요'},
+ autumn:{name:'가을', emoji:'🍂', alt:53, altTxt:'53°', dayH:12, dayTxt:'약 12시간', shadow:'보통이에요'},
+ winter:{name:'겨울', emoji:'❄️', alt:29.5, altTxt:'약 30°', dayH:9.5, dayTxt:'약 9시간 30분', shadow:'아주 길어요'}
+};
+
+const JOBS=[
+ {id:'robot', emoji:'🤖', name:'로봇·AI 개발자', tags:['전자석','전류','전기 회로'], link:'u7', linkTxt:'2-3. 전기의 이용',
+  why:'로봇 팔을 움직이는 전동기 안에는 전자석이 들어 있어요. 전류가 흐를 때만 자석이 되는 성질을 켜고 끄면서 로봇을 움직여요.'},
+ {id:'doc', emoji:'🩺', name:'의사·수의사', tags:['세포','현미경','산과 염기'], link:'u3', linkTxt:'1-3. 식물의 구조와 기능',
+  why:'우리 몸과 동물의 몸은 세포로 이루어져 있어요. 현미경으로 세포를 관찰하고, 산과 염기의 성질을 이용해 약이 어떻게 작용하는지 연구해요.'},
+ {id:'weather', emoji:'🌦️', name:'기상캐스터', tags:['계절의 변화','태양 고도','낮의 길이'], link:'u5', linkTxt:'2-1. 계절의 변화',
+  why:'기온·바람·구름을 관측하고, 계절마다 달라지는 태양의 남중 고도와 낮의 길이를 계산해서 날씨를 알려 줘요.'},
+ {id:'env', emoji:'🌿', name:'환경연구원', tags:['광합성','산성·염기성','물'], link:'u1', linkTxt:'1-1. 산과 염기',
+  why:'식물의 광합성은 맑은 공기를 만들어요. 물의 산성·염기성을 재서 오염을 찾아내고, 깨끗하게 하는 방법을 연구해요.'},
+ {id:'space', emoji:'🚀', name:'우주항공 연구원', tags:['자전','공전','천체'], link:'u4', linkTxt:'1-4. 지구의 운동',
+  why:'지구의 자전과 공전을 정확히 계산해서 인공위성과 우주선이 가야 할 길을 정해요. 천체의 움직임을 연구하기도 해요.'},
+ {id:'fire', emoji:'🚒', name:'소방관', tags:['연소','산소','발화점'], link:'u6', linkTxt:'2-2. 물질의 연소',
+  why:'불은 탈 물질·산소·발화점 이상의 온도가 모두 있어야 타요. 소방관은 산소를 막거나 온도를 낮춰서 불을 꺼요.'}
+];
+
+/* ================= u1: 산과 염기 ================= */
+function u1apply(i){
+ const st=L('u1');
+ const svg=document.getElementById('u1svg'); if(!svg) return;
+ const s=(i===null||i===undefined)?null:SOLS[i];
+ document.getElementById('u1-liquid').setAttribute('fill', s? s.liq : '#eef2f5');
+ document.getElementById('u1-name').textContent = s? s.name : '?';
+ document.getElementById('u1-bub').setAttribute('opacity', s? '1':'0');
+ function tile(id,tid,fill,txt,tcol){ var r=document.getElementById(id), t=document.getElementById(tid); r.setAttribute('fill',fill); t.textContent=txt; t.setAttribute('fill',tcol); }
+ tile('u1-b1','u1-b1t', s? s.blue : '#3468b5', s? s.blueTxt : '—', '#ffffff');
+ tile('u1-b2','u1-b2t', s? s.red : '#bd3227', s? s.redTxt : '—', '#ffffff');
+ tile('u1-b3','u1-b3t', s? s.cab : '#d9d4c8', s? s.cabTxt : '?', s? '#ffffff' : '#3a3222');
+ const ban=document.getElementById('u1-banner');
+ if(!s){ ban.className='banner'; ban.innerHTML='위에서 용액을 하나 골라 보세요! 리트머스 종이와 양배추 지시약 색이 어떻게 바뀔까요?'; }
+ else{ ban.className='banner '+s.type; ban.innerHTML='<b>'+s.name+' → '+s.typeName+'!</b> '+s.msg; }
+ document.querySelectorAll('.solbtn').forEach(function(b){ b.classList.toggle('on', parseInt(b.getAttribute('data-sol'),10)===i); });
+}
+
+/* ================= u2: 물체의 운동 ================= */
+var u2tok=0;
+function u2run(){
+ const st=L('u2'), id=st.cur, c=st.data[id];
+ const g=document.getElementById('u2-racer'); if(!g) return;
+ const speed=c.d/c.t;
+ const speeds=U2OBJS.map(function(x){ var q=st.data[x.id]; return q.d/q.t; });
+ const maxS=Math.max.apply(null, speeds);
+ const dur=0.8+2.4*(1-speed/maxS);
+ const my=seq, tok=++u2tok; var t0=null;
+ g.setAttribute('transform','translate(18,122)');
+ function tick(ts){
+  if(my!==seq||tok!==u2tok) return;
+  if(t0===null) t0=ts;
+  var p=Math.min(1,(ts-t0)/(dur*1000));
+  g.setAttribute('transform','translate('+(18+p*258).toFixed(1)+',122)');
+  if(p<1) requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+function u2apply(restart){
+ const st=L('u2'), id=st.cur, o=u2obj(id), c=st.data[id];
+ const svg=document.getElementById('u2svg'); if(!svg) return;
+ const speed=c.d/c.t;
+ document.getElementById('u2-name').textContent=o.emoji+' '+o.name+'의 속력';
+ document.getElementById('u2-speed').textContent=fmtNum(speed)+' m/s';
+ document.getElementById('u2-form').textContent='속력 = '+c.d+' m ÷ '+c.t+' 초 = '+fmtNum(speed)+' m/s';
+ document.getElementById('u2-racer').innerHTML=u2racerShape(id);
+ var sd=document.getElementById('u2-d'), stt=document.getElementById('u2-t');
+ if(sd){ sd.value=c.d; stt.value=c.t; }
+ document.getElementById('u2-dv').textContent=c.d+' m';
+ document.getElementById('u2-tv').textContent=c.t+' 초';
+ document.querySelectorAll('#u2-objs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-obj')===id); });
+ const speeds=U2OBJS.map(function(x){ var q=st.data[x.id]; return q.d/q.t; });
+ const maxS=Math.max.apply(null, speeds);
+ document.getElementById('u2-cmp').innerHTML=U2OBJS.map(function(x,i){
+  var sp=speeds[i];
+  return '<div class="cmprow'+(x.id===id?' cur':'')+'"><span class="cn">'+x.emoji+' '+x.name+'</span><span class="ct"><span class="cf" style="display:block;width:'+Math.max(5,Math.round(sp/maxS*100))+'%"></span></span><span class="cv">'+fmtNum(sp)+' m/s</span></div>';
+ }).join('');
+ document.getElementById('u2-banner').innerHTML='<b>'+o.name+'의 속력은 '+fmtNum(speed)+' m/s!</b> '+c.d+'m를 '+c.t+'초 동안 갔으니, 1초 동안 '+fmtNum(speed)+'m를 간 거예요. (속력 = 거리 ÷ 시간)';
+ if(restart) u2run();
+}
+
+/* ================= u3: 식물의 구조와 기능 ================= */
+function u3show(part){
+ const st=L('u3'); st.part=part||null;
+ const svg=document.getElementById('u3svg'); if(!svg) return;
+ svg.querySelectorAll('.part').forEach(function(g){ g.classList.toggle('on', g.getAttribute('data-part')===part); });
+ document.querySelectorAll('#u3-parts button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-part')===part); });
+ const info=document.getElementById('u3-info'); if(!info) return;
+ if(!part){ info.className='pinfo mute'; info.innerHTML='<b>🔍 식물의 한 부분을 콕 눌러 보세요!</b><p>그림을 직접 누르거나 아래 버튼을 눌러도 돼요.</p>'; return; }
+ const P=U3PARTS[part];
+ info.className='pinfo';
+ info.innerHTML='<b>'+P.name+'</b><p>'+P.t+'</p><span class="memo">'+P.memo+'</span>';
+}
+function u3apply(){
+ const st=L('u3'); const svg=document.getElementById('u3svg'); if(!svg) return;
+ svg.classList.toggle('anim-trans', st.anim==='trans');
+ svg.classList.toggle('anim-photo', st.anim==='photo');
+ document.querySelectorAll('#u3-anim button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-anim')===st.anim); });
+ u3show(st.part);
+ const ban=document.getElementById('u3-banner');
+ if(st.anim==='trans'){ ban.className='banner info'; ban.innerHTML='<b>💧 증산작용!</b> 뿌리로 빨아들인 물이 줄기(물관)를 타고 올라가, 잎의 기공으로 수증기가 되어 빠져나가요.'; }
+ else if(st.anim==='photo'){ ban.className='banner ok'; ban.innerHTML='<b>☀️ 광합성!</b> 잎에서 빛 + 물 + 이산화탄소가 만나 양분(녹말)과 산소를 만들어요. 회색 점은 이산화탄소, 파란 점은 산소예요!'; }
+ else { ban.className='banner'; ban.innerHTML='<b>💧 증산작용</b>이나 <b>☀️ 광합성</b> 버튼을 눌러 움직이는 모습을 보세요!'; }
+}
+function u3anim(a){
+ const st=L('u3');
+ st.anim=(st.anim===a)?null:a;
+ u3apply();
+}
+
+/* ================= u4: 지구의 운동 ================= */
+var u4tok=0;
+function u4rotBanner(day){
+ return day ? '<b>🌞 지금 서울은 낮!</b> 태양 빛을 받는 쪽이라 환해요. 지구가 계속 자전하니 곧 밤이 와요.'
+            : '<b>🌙 지금 서울은 밤!</b> 태양 반대쪽이라 어두워요. 지구가 계속 자전하니 곧 낮이 와요.';
+}
+function u4rotPaint(force){
+ const st=L('u4'); const r=st.deg*Math.PI/180;
+ const g=document.getElementById('u4-globe'), dot=document.getElementById('u4-dot'), lab=document.getElementById('u4-dotlab');
+ if(!g) return;
+ g.setAttribute('transform','rotate('+st.deg.toFixed(1)+' 150 140)');
+ const x=150+62*Math.cos(r), y=140+62*Math.sin(r);
+ dot.setAttribute('cx',x.toFixed(1)); dot.setAttribute('cy',y.toFixed(1));
+ lab.setAttribute('x',x.toFixed(1)); lab.setAttribute('y',(y-12).toFixed(1));
+ const day=Math.cos(r)>0;
+ if(force||day!==st.shownDay){
+  st.shownDay=day;
+  const b=document.getElementById('u4-rot-banner');
+  if(b){ b.className='banner '+(day?'ok':'info'); b.innerHTML=u4rotBanner(day); }
+ }
+ const btn=document.getElementById('u4-rotbtn');
+ if(btn) btn.textContent=st.rotOn?'⏸ 자전 멈추기':'▶ 자전 켜기';
+}
+function u4rotLoop(){
+ const st=L('u4'); const my=seq, tok=++u4tok; var last=null;
+ function tick(ts){
+  const s2=L('u4');
+  if(my!==seq||tok!==u4tok||!s2.rotOn) return;
+  if(last===null) last=ts;
+  const dt=Math.min(120, ts-last); last=ts;
+  s2.deg=((s2.deg-dt*0.045)%360+360)%360;
+  u4rotPaint(false);
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+function u4revApply(){
+ const st=L('u4'); const s=st.season; const C=CONSTS[s];
+ const e=document.getElementById('u4-earth'); if(!e) return;
+ const t=SEATR[s];
+ e.style.transform='translate('+t[0]+'px,'+t[1]+'px)';
+ document.querySelectorAll('#u4-seasons button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-season')===s); });
+ document.querySelectorAll('#u4revsvg .sea-label').forEach(function(l){ l.classList.toggle('on', l.getAttribute('data-season')===s); });
+ var lines=C.lines.map(function(p){ return '<line x1="'+C.pts[p[0]][0]+'" y1="'+C.pts[p[0]][1]+'" x2="'+C.pts[p[1]][0]+'" y2="'+C.pts[p[1]][1]+'" stroke="#8fa2c8" stroke-width="1.6"/>'; }).join('');
+ var dots=C.pts.map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#f7e3a0"/>'; }).join('');
+ document.getElementById('u4-constel').innerHTML='<svg viewBox="0 0 160 100" role="img" aria-label="'+C.name+' 별자리">'+lines+dots+'</svg><div class="cinfo"><div class="cname">'+C.name+'</div><div class="csub">'+C.sub+'</div><div class="ctip">'+C.tip+'</div></div>';
+ const ban=document.getElementById('u4-rev-banner');
+ ban.className='banner';
+ ban.innerHTML='<b>'+SEASON_NAME[s]+'의 대표 별자리: '+C.name+'!</b> 지구가 태양 주위를 1년에 한 바퀴 도는 동안(공전), 밤하늘에서 보이는 별자리도 계절마다 바뀌어요.';
+}
+
+/* ================= u5: 계절의 변화 ================= */
+function u5sunPos(alt){
+ const rad=alt*Math.PI/180; const BX=121, BY=216, LEN=170;
+ return [BX+LEN*Math.cos(rad), BY-LEN*Math.sin(rad)];
+}
+function u5apply(){
+ const st=L('u5'); const S=SEASONS[st.season];
+ const svg=document.getElementById('u5svg'); if(!svg) return;
+ const rad=S.alt*Math.PI/180;
+ const pos=u5sunPos(S.alt), base=u5sunPos(53);
+ const wrap=document.getElementById('u5-sunwrap');
+ wrap.style.transform='translate('+(pos[0]-base[0]).toFixed(1)+'px,'+(pos[1]-base[1]).toFixed(1)+'px)';
+ const sh=50/Math.tan(rad);
+ const shRect=document.getElementById('u5-shadow');
+ shRect.setAttribute('x',(121-sh).toFixed(1)); shRect.setAttribute('width',sh.toFixed(1));
+ const endX=121+44*Math.cos(Math.PI-rad), endY=216-44*Math.sin(Math.PI-rad);
+ document.getElementById('u5-arc').setAttribute('d','M77,216 A44,44 0 0 1 '+endX.toFixed(1)+','+endY.toFixed(1));
+ const mrad=Math.PI-rad/2;
+ const al=document.getElementById('u5-altlbl');
+ al.setAttribute('x',(121+64*Math.cos(mrad)).toFixed(1));
+ al.setAttribute('y',(216-64*Math.sin(mrad)+4).toFixed(1));
+ al.textContent=S.altTxt.replace('약 ','');
+ const beam=document.getElementById('u5-beam');
+ beam.setAttribute('x1',pos[0].toFixed(1)); beam.setAttribute('y1',pos[1].toFixed(1));
+ document.getElementById('u5-alt').textContent=S.altTxt;
+ document.getElementById('u5-day').textContent=S.dayTxt;
+ document.getElementById('u5-sh').textContent=S.shadow;
+ document.getElementById('u5-fill').style.width=(S.dayH/24*100).toFixed(1)+'%';
+ document.querySelectorAll('#u5-btns button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-season')===st.season); });
+ const ban=document.getElementById('u5-banner');
+ ban.className='banner';
+ var how = S.alt>=70 ? '아주 높이' : (S.alt>=45 ? '중간 높이로' : '낮게');
+ ban.innerHTML='<b>'+S.emoji+' '+S.name+' — 태양 높이(남중 고도) '+S.altTxt+'</b><br>태양이 '+how+' 떠서 막대 그림자가 '+S.shadow+'. 낮의 길이는 '+S.dayTxt+'이에요.';
+}
+
+/* ================= u6: 물질의 연소 ================= */
+function u6apply(){
+ const st=L('u6'); const svg=document.getElementById('u6svg'); if(!svg) return;
+ const lit=st.fuel&&st.oxy&&st.temp;
+ svg.classList.toggle('lit',lit);
+ document.getElementById('u6-prod').classList.toggle('on',lit);
+ document.querySelectorAll('#u6-tgls .tgl').forEach(function(b){
+  const on=!!st[b.getAttribute('data-k')];
+  b.classList.toggle('on',on); b.setAttribute('aria-checked', on?'true':'false');
+ });
+ const ban=document.getElementById('u6-banner');
+ if(lit){ ban.className='banner ok'; ban.innerHTML='<b>🔥 활활!</b> 탈 물질 + 산소 + 발화점 이상의 온도, 세 가지가 모두 있어야 불이 타요.'; return; }
+ var miss=[]; if(!st.fuel) miss.push('탈 물질'); if(!st.oxy) miss.push('산소'); if(!st.temp) miss.push('발화점 이상의 온도');
+ var why='';
+ if(!st.oxy) why='산소가 없으면 연소를 못 해요. 촛불에 유리컵을 덮으면 금방 꺼지는 이유와 같아요!';
+ else if(!st.fuel) why='탈 물질이 없으면 탈 수가 없어요. 그래서 불을 끌 때 탈 물질을 치우기도 해요.';
+ else if(!st.temp) why='온도가 발화점보다 낮으면 불이 붙지 않아요. 물을 뿌려 온도를 낮추는 것과 같은 원리예요!';
+ ban.className='banner off';
+ ban.innerHTML='<b>💨 빠진 조건: '+miss.join(', ')+'!</b> '+why;
+}
+
+/* ================= u7: 전기의 이용 ================= */
+function u7apply(){
+ const st=L('u7'); const svg=document.getElementById('u7csvgl'); if(!svg) return;
+ svg.classList.toggle('on',st.sw); svg.classList.toggle('open',!st.sw);
+ svg.classList.toggle('bat1',st.bat===1); svg.classList.toggle('bat2',st.bat===2);
+ document.getElementById('u7-swbtn').textContent=st.sw?'⏸ 스위치 내리기 (OFF)':'▶ 스위치 올리기 (ON)';
+ document.querySelectorAll('#u7-bat button').forEach(function(b){ b.classList.toggle('on', parseInt(b.getAttribute('data-bat'),10)===st.bat); });
+ const ban=document.getElementById('u7-banner');
+ if(!st.sw){ ban.className='banner off'; ban.innerHTML='<b>스위치가 열려 있어요!</b> 회로에 전류가 흐르지 않아서 전구가 꺼져 있어요.'; }
+ else if(st.bat===1){ ban.className='banner ok'; ban.innerHTML='<b>💡 전지 1개!</b> 전류가 흘러서 전구가 켜졌어요. 보통 밝기예요.'; }
+ else { ban.className='banner ok'; ban.innerHTML='<b>💡💡 전지 2개 직렬!</b> 전류가 더 세져서 전구가 훨씬 밝아요!'; }
+}
+function u7mapply(){
+ const st=L('u7'); const svg=document.getElementById('u7msvg'); if(!svg) return;
+ svg.classList.toggle('on',st.mag);
+ document.getElementById('u7m-btn').textContent=st.mag?'⏸ 전자석 끄기 (OFF)':'🧲 전자석 켜기 (ON)';
+ const ban=document.getElementById('u7m-banner');
+ if(st.mag){ ban.className='banner ok'; ban.innerHTML='<b>🧲 철컥!</b> 전류가 흐르는 동안만 자석이 돼요. 그래서 철 클립이 착 붙었어요!'; }
+ else { ban.className='banner'; ban.innerHTML='<b>툭…</b> 전류가 끊기면 자석이 아니게 돼서 클립이 떨어져요. 전자석은 전류가 흐를 때만 자석!'; }
+}
+
+/* ================= u8: 과학과 나의 진로 ================= */
+function u8detailHTML(cur){
+ if(!cur) return '<div class="pinfo mute"><b>👆 직업을 하나 골라 보세요!</b><p>그 직업에서 쓰이는 과학 원리를 알려 줄게요.</p></div>';
+ var j=null; JOBS.forEach(function(x){ if(x.id===cur) j=x; });
+ if(!j) return '';
+ return '<div class="jobdetail"><h4>'+j.emoji+' '+j.name+'</h4>'+
+  '<div class="jtags">'+j.tags.map(function(t){ return '<span class="jtag">'+t+'</span>'; }).join('')+'</div>'+
+  '<p class="jwhy">'+j.why+'</p>'+
+  '<button class="next" data-goto="'+j.link+'" style="margin-top:12px">👉 '+j.linkTxt+' 보러 가기</button></div>';
+}
+
+/* ================= LABS ================= */
+const LABS={
+ u1:{
+  init:function(){ return {sol:null}; },
+  html:function(){
+   var st=L('u1');
+   var svg='<svg id="u1svg" class="labsvg" viewBox="0 0 360 300" role="img" aria-label="산과 염기 실험">'+
+    '<text id="u1-name" x="87" y="56" text-anchor="middle" class="sv-lbl" style="font-size:17px">?</text>'+
+    '<path d="M28,72 L28,196 Q28,214 46,214 L128,214 Q146,214 146,196 L146,72" class="bk-beaker"/>'+
+    '<line x1="18" y1="72" x2="156" y2="72" class="bk-beaker"/>'+
+    '<path id="u1-liquid" class="trl" d="M32,112 L142,112 L142,194 Q142,210 126,210 L48,210 Q32,210 32,194 Z" fill="#eef2f5"/>'+
+    '<line x1="122" y1="132" x2="138" y2="132" class="bk-tick"/><line x1="122" y1="162" x2="138" y2="162" class="bk-tick"/><line x1="122" y1="192" x2="138" y2="192" class="bk-tick"/>'+
+    '<g id="u1-bub" opacity="0"><circle cx="58" cy="198" r="4" fill="#ffffff" opacity=".8"/><circle cx="86" cy="202" r="3.2" fill="#ffffff" opacity=".8" style="animation-delay:.6s"/><circle cx="114" cy="198" r="4" fill="#ffffff" opacity=".8" style="animation-delay:1.1s"/></g>'+
+    '<text x="67" y="246" text-anchor="middle" class="sv-sml">푸른 리트머스</text>'+
+    '<rect id="u1-b1" class="trl" x="18" y="252" width="98" height="34" rx="9" fill="#3f7ccf"/>'+
+    '<text id="u1-b1t" x="67" y="274" text-anchor="middle" class="bk-btxt" fill="#ffffff">—</text>'+
+    '<text x="180" y="246" text-anchor="middle" class="sv-sml">붉은 리트머스</text>'+
+    '<rect id="u1-b2" class="trl" x="131" y="252" width="98" height="34" rx="9" fill="#bd3227"/>'+
+    '<text id="u1-b2t" x="180" y="274" text-anchor="middle" class="bk-btxt" fill="#ffffff">—</text>'+
+    '<text x="293" y="246" text-anchor="middle" class="sv-sml">양배추 지시약</text>'+
+    '<rect id="u1-b3" class="trl" x="244" y="252" width="98" height="34" rx="9" fill="#d9d4c8"/>'+
+    '<text id="u1-b3t" x="293" y="274" text-anchor="middle" class="bk-btxt" fill="#3a3222">?</text>'+
+    '</svg>';
+   var btns=SOLS.map(function(s,i){ return '<button class="solbtn" data-sol="'+i+'">'+s.emoji+' '+s.name+'</button>'; }).join('');
+   return '<div class="hero">'+svg+'</div>'+
+    '<div class="solgrid" role="group" aria-label="용액 고르기">'+btns+'</div>'+
+    '<div class="banner" id="u1-banner"></div>';
+  },
+  bind:function(){
+   var st=L('u1');
+   document.querySelectorAll('.solbtn').forEach(function(b){
+    b.onclick=function(){ st.sol=parseInt(b.getAttribute('data-sol'),10); u1apply(st.sol); };
+   });
+   u1apply(st.sol);
+  }
+ },
+ u2:{
+  init:function(){ return {cur:'turtle', data:{turtle:{d:30,t:60}, dog:{d:100,t:10}, car:{d:100,t:5}}}; },
+  html:function(){
+   var svg='<svg id="u2svg" class="labsvg" viewBox="0 0 360 212" role="img" aria-label="물체의 운동 실험">'+
+    '<text id="u2-name" x="180" y="28" text-anchor="middle" class="sv-ql">🐢 거북이의 속력</text>'+
+    '<text id="u2-speed" x="180" y="66" text-anchor="middle" class="sv-big">0.5 m/s</text>'+
+    '<text id="u2-form" x="180" y="92" text-anchor="middle" class="sv-sm">속력 = 30 ÷ 60 = 0.5 m/s</text>'+
+    '<rect x="10" y="108" width="340" height="76" rx="16" class="sv-track"/>'+
+    '<line x1="26" y1="146" x2="326" y2="146" class="sv-dash"/>'+
+    '<line x1="332" y1="94" x2="332" y2="184" stroke="#8a7a5c" stroke-width="3" stroke-linecap="round"/>'+
+    '<polygon points="332,94 332,112 356,103" fill="#d24b3f"/>'+
+    '<text x="28" y="202" text-anchor="start" class="sv-sml">출발</text>'+
+    '<text x="348" y="202" text-anchor="end" class="sv-sml">도착</text>'+
+    '<g id="u2-racer" transform="translate(18,122)"></g>'+
+    '</svg>';
+   return '<div class="hero">'+svg+'</div>'+
+    '<div class="seg" id="u2-objs" role="group" aria-label="움직이는 것 고르기">'+
+    '<button data-obj="turtle">🐢 거북이</button><button data-obj="dog">🐶 강아지</button><button data-obj="car">🚗 자동차</button></div>'+
+    '<div class="srow"><label for="u2-d">📏 이동 거리 <output id="u2-dv">30 m</output></label><input type="range" id="u2-d" min="10" max="200" step="10" value="30"></div>'+
+    '<div class="srow"><label for="u2-t">⏱️ 걸린 시간 <output id="u2-tv">60 초</output></label><input type="range" id="u2-t" min="1" max="60" step="1" value="60"></div>'+
+    '<div class="cmp" id="u2-cmp" aria-label="세 물체의 속력 비교"></div>'+
+    '<div class="banner" id="u2-banner"></div>';
+  },
+  bind:function(){
+   var st=L('u2');
+   document.querySelectorAll('#u2-objs button').forEach(function(b){
+    b.onclick=function(){ st.cur=b.getAttribute('data-obj'); u2apply(true); };
+   });
+   var sd=document.getElementById('u2-d'), stt=document.getElementById('u2-t');
+   sd.oninput=function(){ st.data[st.cur].d=parseInt(sd.value,10); u2apply(false); };
+   sd.onchange=function(){ u2run(); };
+   stt.oninput=function(){ st.data[st.cur].t=parseInt(stt.value,10); u2apply(false); };
+   stt.onchange=function(){ u2run(); };
+   u2apply(true);
+  }
+ },
+ u3:{
+  init:function(){ return {part:null, anim:null}; },
+  html:function(){
+   var svg='<svg id="u3svg" class="labsvg u3svg" viewBox="0 0 360 336" role="img" aria-label="식물의 구조">'+
+    '<circle cx="316" cy="44" r="26" fill="#f7c948" opacity=".22"/><circle cx="316" cy="44" r="18" fill="#f7c948"/>'+
+    '<g stroke="#e0a92e" stroke-width="3" stroke-linecap="round"><line x1="316" y1="16" x2="316" y2="8"/><line x1="336" y1="24" x2="342" y2="18"/><line x1="344" y1="44" x2="352" y2="44"/><line x1="336" y1="64" x2="342" y2="70"/><line x1="316" y1="72" x2="316" y2="80"/><line x1="296" y1="64" x2="290" y2="70"/><line x1="288" y1="44" x2="280" y2="44"/><line x1="296" y1="24" x2="290" y2="18"/></g>'+
+    '<rect x="0" y="252" width="360" height="84" class="sv-soil"/><line x1="0" y1="252" x2="360" y2="252" class="sv-groundline"/>'+
+    '<g id="u3-beams" class="u3-photo-only"><line x1="300" y1="66" x2="262" y2="172" class="beam"/><line x1="306" y1="84" x2="248" y2="190" class="beam"/></g>'+
+    '<g class="part" data-part="root" role="button" aria-label="뿌리"><rect x="112" y="256" width="132" height="66" fill="transparent"/>'+
+     '<path d="M180,250 L180,324" class="root"/><path d="M180,262 C168,276 150,282 132,298" class="root"/><path d="M180,272 C194,284 212,290 228,302" class="root"/><path d="M180,292 C170,302 160,310 148,322" class="root"/><path d="M180,294 C190,306 198,314 208,326" class="root"/></g>'+
+    '<g class="part" data-part="stem" role="button" aria-label="줄기"><rect x="160" y="94" width="40" height="158" fill="transparent"/><path d="M180,250 L180,94" class="stem"/></g>'+
+    '<g class="part" data-part="leaf" role="button" aria-label="잎">'+
+     '<path d="M178,148 C148,116 106,122 90,148 C106,174 148,180 178,164 Z" class="leaf"/><path d="M178,154 L112,150" class="leafvein"/>'+
+     '<path d="M182,180 C212,152 256,158 272,182 C256,206 212,208 182,194 Z" class="leaf"/><path d="M184,186 L250,184" class="leafvein"/>'+
+     '<path d="M180,112 C164,98 146,102 138,114 C148,126 168,128 180,120 Z" class="leaf"/></g>'+
+    '<g class="part" data-part="flower" role="button" aria-label="꽃"><rect x="146" y="24" width="68" height="70" fill="transparent"/>'+
+     '<circle cx="180" cy="44" r="14" class="petal"/><circle cx="197" cy="57" r="14" class="petal"/><circle cx="191" cy="77" r="14" class="petal"/><circle cx="169" cy="77" r="14" class="petal"/><circle cx="163" cy="57" r="14" class="petal"/>'+
+     '<circle cx="180" cy="62" r="10" fill="#f7cf5b" stroke="#b98a1e" stroke-width="2"/></g>'+
+    '<g id="u3-drops" class="u3-trans-only"><circle cx="180" cy="244" r="4.5" class="drop"/><circle cx="176" cy="244" r="3.6" class="drop" style="animation-delay:.6s"/><circle cx="184" cy="244" r="3.6" class="drop" style="animation-delay:1.2s"/><circle cx="180" cy="244" r="4.5" class="drop" style="animation-delay:1.8s"/></g>'+
+    '<g id="u3-vapor" class="u3-trans-only"><path d="M232,132 q7,-8 0,-16 q-7,-8 0,-16" class="vapor"/><path d="M250,146 q7,-8 0,-16 q-7,-8 0,-16" class="vapor" style="animation-delay:.5s"/><path d="M216,118 q5,-6 0,-12 q-5,-6 0,-12" class="vapor" style="animation-delay:.9s"/></g>'+
+    '<g id="u3-photo" class="u3-photo-only"><circle cx="52" cy="178" r="5" class="co2"/><circle cx="44" cy="198" r="5" class="co2" style="animation-delay:.8s"/><circle cx="236" cy="172" r="5" class="o2"/><circle cx="248" cy="192" r="5" class="o2" style="animation-delay:.7s"/></g>'+
+    '<g class="part" data-part="stoma" role="button" aria-label="기공"><circle cx="52" cy="56" r="40" fill="transparent"/><line x1="80" y1="84" x2="118" y2="140" class="magline"/>'+
+     '<circle cx="52" cy="56" r="36" fill="#faf7ee" stroke="#3a7d44" stroke-width="3"/><circle cx="52" cy="56" r="29" fill="#e3f2dc"/>'+
+     '<ellipse cx="42" cy="56" rx="11" ry="19" fill="#9ccf8f" stroke="#4d8a48" stroke-width="2.5"/><ellipse cx="62" cy="56" rx="11" ry="19" fill="#9ccf8f" stroke="#4d8a48" stroke-width="2.5"/>'+
+     '<ellipse cx="52" cy="56" rx="5" ry="12" fill="#2b4a33"/>'+
+     '<circle cx="34" cy="36" r="2.5" fill="#6aa05e"/><circle cx="70" cy="38" r="2.5" fill="#6aa05e"/><circle cx="68" cy="76" r="2.5" fill="#6aa05e"/><circle cx="36" cy="74" r="2.5" fill="#6aa05e"/>'+
+     '<text x="52" y="114" text-anchor="middle" class="sv-lbl">기공</text></g>'+
+    '<g class="sv-sml" pointer-events="none"><text x="214" y="40" text-anchor="start">꽃</text><text x="100" y="202" text-anchor="start">잎</text><text x="152" y="238" text-anchor="end">줄기</text><text x="252" y="318" text-anchor="start">뿌리</text></g>'+
+    '</svg>';
+   return '<div class="hero">'+svg+'</div>'+
+    '<div class="seg multi" id="u3-parts" role="group" aria-label="식물의 부분 고르기">'+
+    '<button data-part="flower">🌸 꽃</button><button data-part="leaf">🍃 잎</button><button data-part="stem">🪵 줄기</button><button data-part="root">🌱 뿌리</button><button data-part="stoma">🕳️ 기공</button></div>'+
+    '<div id="u3-info"></div>'+
+    '<div class="seg" id="u3-anim" role="group" aria-label="작용 애니메이션"><button data-anim="trans">💧 증산작용</button><button data-anim="photo">☀️ 광합성</button></div>'+
+    '<div class="banner" id="u3-banner"></div>';
+  },
+  bind:function(){
+   var svg=document.getElementById('u3svg');
+   svg.addEventListener('click',function(e){
+    var t=e.target; var g=(t&&t.closest)?t.closest('.part'):null;
+    if(g) u3show(g.getAttribute('data-part'));
+   });
+   document.querySelectorAll('#u3-parts button').forEach(function(b){ b.onclick=function(){ u3show(b.getAttribute('data-part')); }; });
+   document.querySelectorAll('#u3-anim button').forEach(function(b){ b.onclick=function(){ u3anim(b.getAttribute('data-anim')); }; });
+   u3apply();
+  }
+ },
+ u4:{
+  init:function(){ return {mode:'rot', rotOn:false, deg:0, season:'spring', shownDay:null}; },
+  html:function(){
+   var st=L('u4');
+   var stars='<g class="star">'+[[24,30],[70,18],[118,22],[220,16],[286,26],[336,44],[344,96],[346,232],[286,258],[60,262],[22,196],[14,96],[200,268],[152,22]].map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(p[0]%3===0?2:1.5)+'"/>'; }).join('')+'</g>';
+   var sub='<div class="seg" id="u4-mode" role="group" aria-label="자전과 공전 고르기">'+
+    '<button data-mode="rot"'+(st.mode==='rot'?' class="on"':'')+'>🌍 자전 (낮과 밤)</button>'+
+    '<button data-mode="rev"'+(st.mode==='rev'?' class="on"':'')+'>🌐 공전 (계절 별자리)</button></div>';
+   if(st.mode==='rot'){
+    var svg='<svg id="u4rotsvg" class="labsvg" viewBox="0 0 360 280" role="img" aria-label="지구의 자전 실험">'+
+     '<defs><clipPath id="u4clip"><circle cx="150" cy="140" r="62"/></clipPath></defs>'+stars+
+     '<g stroke="#e0a92e" stroke-width="2.5" stroke-linecap="round"><line x1="276" y1="110" x2="226" y2="110"/><polygon points="224,110 236,104 236,116" fill="#e0a92e" stroke="none"/><line x1="272" y1="140" x2="222" y2="140"/><polygon points="220,140 232,134 232,146" fill="#e0a92e" stroke="none"/><line x1="276" y1="170" x2="226" y2="170"/><polygon points="224,170 236,164 236,176" fill="#e0a92e" stroke="none"/></g>'+
+     '<circle cx="314" cy="140" r="44" fill="#f7c948" opacity=".25"/><circle cx="314" cy="140" r="32" fill="#f7c948"/>'+
+     '<text x="314" y="190" text-anchor="middle" class="sv-sml">태양</text>'+
+     '<circle cx="150" cy="140" r="62" fill="#263a5e"/>'+
+     '<g clip-path="url(#u4clip)"><g id="u4-globe"><ellipse cx="138" cy="110" rx="26" ry="16" fill="#4f9a62" opacity=".85"/><ellipse cx="184" cy="152" rx="20" ry="24" fill="#4f9a62" opacity=".8"/><ellipse cx="128" cy="170" rx="18" ry="12" fill="#4f9a62" opacity=".8"/></g>'+
+     '<rect x="150" y="78" width="62" height="124" fill="#a6d8f2" opacity=".72"/></g>'+
+     '<circle cx="150" cy="140" r="62" fill="none" class="u4earth-line"/>'+
+     '<circle id="u4-dot" cx="212" cy="140" r="6.5" fill="#ff5a4d" stroke="#fff" stroke-width="2.5"/>'+
+     '<text id="u4-dotlab" x="212" y="126" text-anchor="middle" class="sv-lbl" style="paint-order:stroke;stroke:#fffdf8;stroke-width:4px;stroke-linejoin:round">서울</text>'+
+     '<path class="u4rotarrow" d="M84,54 A 96 96 0 0 0 40,110"/><polygon points="40,114 36,100 50,104" fill="currentColor" style="color:var(--acc)"/>'+
+     '<text x="36" y="142" text-anchor="start" class="sv-sml">서→동</text>'+
+     '</svg>';
+    return sub+'<div class="hero">'+svg+'</div>'+
+     '<button class="next" id="u4-rotbtn" style="margin-top:10px">▶ 자전 켜기</button>'+
+     '<div class="banner ok" id="u4-rot-banner"></div>'+
+     '<div class="tipcard"><h4>🌍 자전이란?</h4><ol><li>지구가 자기 축을 중심으로 스스로 도는 것!</li><li>한 바퀴에 24시간(하루)이 걸려요.</li><li>방향은 서쪽 → 동쪽! 해가 동쪽에서 뜨고 서쪽으로 지는 것처럼 보여요.</li></ol></div>';
+   }
+   var rsvg='<svg id="u4revsvg" class="labsvg" viewBox="0 0 360 296" role="img" aria-label="지구의 공전 실험">'+stars+
+    '<ellipse cx="180" cy="140" rx="138" ry="98" fill="none" stroke="var(--faint)" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/>'+
+    '<circle cx="180" cy="140" r="40" fill="#f7c948" opacity=".22"/><circle cx="180" cy="140" r="24" fill="#f7c948"/>'+
+    '<text x="180" y="145" text-anchor="middle" style="font-size:13px; fill:#6b4d05; font-weight:800">태양</text>'+
+    '<text class="sea-label" data-season="spring" x="318" y="180" text-anchor="middle">봄</text>'+
+    '<text class="sea-label" data-season="summer" x="180" y="18" text-anchor="middle">여름</text>'+
+    '<text class="sea-label" data-season="autumn" x="42" y="180" text-anchor="middle">가을</text>'+
+    '<text class="sea-label" data-season="winter" x="180" y="286" text-anchor="middle">겨울</text>'+
+    '<g id="u4-earth" style="transition:transform .75s cubic-bezier(.3,1.1,.5,1)">'+
+     '<circle cx="318" cy="140" r="17" fill="#4c8fd6" stroke="#2c5e96" stroke-width="2"/>'+
+     '<ellipse cx="314" cy="136" rx="7" ry="5" fill="#4f9a62"/><ellipse cx="324" cy="146" rx="5" ry="6" fill="#4f9a62"/>'+
+     '<line x1="311" y1="122" x2="325" y2="158" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'+
+    '</g></svg>';
+   return sub+'<div class="hero">'+rsvg+'</div>'+
+    '<div class="seg" id="u4-seasons" role="group" aria-label="계절 고르기">'+
+    '<button data-season="spring">🌸 봄</button><button data-season="summer">☀️ 여름</button><button data-season="autumn">🍂 가을</button><button data-season="winter">❄️ 겨울</button></div>'+
+    '<div class="constel" id="u4-constel"></div>'+
+    '<div class="banner" id="u4-rev-banner"></div>';
+  },
+  bind:function(){
+   var st=L('u4');
+   document.querySelectorAll('#u4-mode button').forEach(function(b){
+    b.onclick=function(){ var m=b.getAttribute('data-mode'); if(m!==L('u4').mode){ L('u4').mode=m; render(); } };
+   });
+   if(st.mode==='rot'){
+    u4rotPaint(true);
+    var rb=document.getElementById('u4-rotbtn');
+    rb.onclick=function(){ var s2=L('u4'); s2.rotOn=!s2.rotOn; if(s2.rotOn) u4rotLoop(); u4rotPaint(true); };
+    if(st.rotOn) u4rotLoop();
+   } else {
+    document.querySelectorAll('#u4-seasons button').forEach(function(b){
+     b.onclick=function(){ L('u4').season=b.getAttribute('data-season'); u4revApply(); };
+    });
+    u4revApply();
+   }
+  }
+ },
+ u5:{
+  init:function(){ return {season:'spring'}; },
+  html:function(){
+   var svg='<svg id="u5svg" class="labsvg" viewBox="0 0 360 270" role="img" aria-label="계절의 변화 실험">'+
+    '<rect x="0" y="0" width="360" height="218" class="sv-sky"/>'+
+    '<rect x="0" y="216" width="360" height="54" class="sv-grass"/>'+
+    '<rect id="u5-shadow" x="84" y="216" width="37" height="8" rx="4"/>'+
+    '<rect x="118" y="166" width="6" height="52" rx="3" class="sv-pole"/>'+
+    '<g id="u5-sunwrap"><g transform="translate(223,80)">'+
+     '<circle r="25" fill="#f7c948" opacity=".25"/><circle r="15" fill="#f7c948"/>'+
+     '<g stroke="#e0a92e" stroke-width="3" stroke-linecap="round"><line x1="0" y1="-20" x2="0" y2="-26"/><line x1="20" y1="0" x2="26" y2="0"/><line x1="0" y1="20" x2="0" y2="26"/><line x1="-20" y1="0" x2="-26" y2="0"/><line x1="14" y1="-14" x2="18" y2="-18"/><line x1="14" y1="14" x2="18" y2="18"/><line x1="-14" y1="14" x2="-18" y2="18"/><line x1="-14" y1="-14" x2="-18" y2="-18"/></g>'+
+    '</g></g>'+
+    '<line id="u5-beam" x1="223" y1="80" x2="121" y2="166"/>'+
+    '<path id="u5-arc" d="M77,216 A44,44 0 0 1 94.5,180.9"/>'+
+    '<text id="u5-altlbl" x="64" y="191" text-anchor="middle">53°</text>'+
+    '<text x="130" y="200" text-anchor="start" class="sv-sml">막대</text>'+
+    '<text x="12" y="240" text-anchor="start" class="sv-sml">← 그림자</text>'+
+    '</svg>';
+   return '<div class="hero">'+svg+'</div>'+
+    '<div class="seg" id="u5-btns" role="group" aria-label="계절 고르기">'+
+    '<button data-season="spring">🌸 봄</button><button data-season="summer">☀️ 여름</button><button data-season="autumn">🍂 가을</button><button data-season="winter">❄️ 겨울</button></div>'+
+    '<div class="stat3">'+
+     '<div class="stat"><span>☀️ 태양 높이 (남중 고도)</span><b id="u5-alt">53°</b></div>'+
+     '<div class="stat"><span>🌤️ 낮의 길이</span><b id="u5-day">약 12시간</b></div>'+
+     '<div class="stat"><span>🕶️ 막대 그림자</span><b id="u5-sh">보통이에요</b></div>'+
+    '</div>'+
+    '<div class="daybar"><span>🌙</span><div class="track"><div id="u5-fill" class="fill" style="width:50%"></div></div><span>☀️</span></div>'+
+    '<div class="banner" id="u5-banner"></div>';
+  },
+  bind:function(){
+   document.querySelectorAll('#u5-btns button').forEach(function(b){
+    b.onclick=function(){ L('u5').season=b.getAttribute('data-season'); u5apply(); };
+   });
+   u5apply();
+  }
+ },
+ u6:{
+  init:function(){ return {fuel:true, oxy:true, temp:true}; },
+  html:function(){
+   var svg='<svg id="u6svg" class="labsvg u6svg lit" viewBox="0 0 360 280" role="img" aria-label="물질의 연소 실험">'+
+    '<rect x="140" y="236" width="80" height="10" rx="5" fill="#c9b48a"/>'+
+    '<rect x="152" y="168" width="56" height="70" rx="7" fill="#f6e7c8" stroke="#c9b48a" stroke-width="2.5"/>'+
+    '<path d="M152,178 q12,10 0,24" fill="none" stroke="#d9c393" stroke-width="4" stroke-linecap="round"/>'+
+    '<line x1="180" y1="168" x2="180" y2="150" stroke="#4a3a2a" stroke-width="3.5" stroke-linecap="round"/>'+
+    '<g id="u6-glow"><circle cx="180" cy="110" r="54" fill="#ffb020" opacity=".22"/></g>'+
+    '<g id="u6-flame"><g class="fl">'+
+     '<path d="M180,50 C198,84 210,104 206,124 C202,144 192,152 180,152 C168,152 158,144 154,124 C150,104 162,84 180,50 Z" fill="#ff9f1c"/>'+
+     '<path d="M180,84 C192,104 198,118 195,132 C192,144 186,150 180,150 C174,150 168,144 165,132 C162,118 168,104 180,84 Z" fill="#ffd95a"/>'+
+     '<path d="M180,126 C186,136 186,146 180,150 C174,146 174,136 180,126 Z" fill="#4b5670"/>'+
+    '</g></g>'+
+    '<g id="u6-smoke"><path d="M180,146 q-10,-16 0,-32 q10,-16 0,-32" fill="none" stroke="#9aa0a8" stroke-width="5" stroke-linecap="round"/><path d="M168,150 q-8,-14 0,-28 q8,-14 0,-28" fill="none" stroke="#b3b8bf" stroke-width="4" stroke-linecap="round" style="animation-delay:.5s"/><path d="M192,150 q8,-14 0,-28 q-8,-14 0,-28" fill="none" stroke="#b3b8bf" stroke-width="4" stroke-linecap="round" style="animation-delay:1s"/></g>'+
+    '<g id="u6-labels">'+
+     '<line x1="244" y1="78" x2="202" y2="102" stroke="#c2710c" stroke-width="2"/><text x="248" y="74" text-anchor="start" class="sv-lbl u6-l1">겉불꽃</text><text x="248" y="92" text-anchor="start" class="sv-sml">가장 뜨거워요!</text>'+
+     '<line x1="244" y1="122" x2="196" y2="120" stroke="#a16207" stroke-width="2"/><text x="248" y="127" text-anchor="start" class="sv-lbl u6-l2">속불꽃</text>'+
+     '<line x1="244" y1="150" x2="186" y2="142" stroke="#4b5670" stroke-width="2"/><text x="248" y="155" text-anchor="start" class="sv-lbl u6-l3">불꽃심</text>'+
+    '</g></svg>';
+   var cup='<svg viewBox="0 0 100 70" aria-hidden="true"><path d="M28,14 L34,58 Q35,62 40,62 L60,62 Q65,62 66,58 L72,14 Z" fill="#e9f3f8" stroke="#8fb0c4" stroke-width="2.5"/><circle cx="42" cy="34" r="3" fill="#5aa9dd"/><circle cx="54" cy="44" r="3" fill="#5aa9dd"/><circle cx="60" cy="28" r="2.6" fill="#5aa9dd"/><circle cx="46" cy="52" r="2.4" fill="#5aa9dd"/><circle cx="62" cy="54" r="2" fill="#5aa9dd"/></svg>';
+   var flask='<svg viewBox="0 0 100 70" aria-hidden="true"><path d="M44,12 L44,30 L28,58 Q26,62 31,62 L69,62 Q74,62 72,58 L56,30 L56,12 Z" fill="#eef1f4" stroke="#8fa3b5" stroke-width="2.5"/><path d="M35,44 L65,44 L72,58 Q74,62 69,62 L31,62 Q26,62 28,58 Z" fill="#c9d0d8"/><circle cx="46" cy="52" r="3.4" fill="#fff"/><circle cx="56" cy="46" r="2.6" fill="#fff"/><circle cx="52" cy="57" r="2" fill="#fff"/></svg>';
+   return '<div class="hero">'+svg+'</div>'+
+    '<div class="tgls" id="u6-tgls">'+
+    '<button class="tgl on" data-k="fuel" role="switch" aria-checked="true"><span class="ti">🔥</span><span class="tx"><b>탈 물질</b><small>불에 탈 것 (촛농·심지)</small></span><span class="sw"><i></i></span></button>'+
+    '<button class="tgl on" data-k="oxy" role="switch" aria-checked="true"><span class="ti">💨</span><span class="tx"><b>산소</b><small>불이 타려면 꼭 필요해요</small></span><span class="sw"><i></i></span></button>'+
+    '<button class="tgl on" data-k="temp" role="switch" aria-checked="true"><span class="ti">🌡️</span><span class="tx"><b>발화점 이상의 온도</b><small>불을 붙일 만큼 뜨거워야 해요</small></span><span class="sw"><i></i></span></button>'+
+    '</div>'+
+    '<div class="prod on" id="u6-prod"><div class="ptitle">🔥 불이 타고 나면 생기는 것</div>'+
+     '<div class="prow"><div class="pcard">'+cup+'<b>💧 물</b><span>차가운 유리컵에 김이 서려요</span></div><div class="pcard">'+flask+'<b>🫧 이산화탄소</b><span>석회수를 뿌옇게 흐려요</span></div></div></div>'+
+    '<div class="banner ok" id="u6-banner"></div>';
+  },
+  bind:function(){
+   document.querySelectorAll('#u6-tgls .tgl').forEach(function(b){
+    b.onclick=function(){ var s2=L('u6'); var k=b.getAttribute('data-k'); s2[k]=!s2[k]; u6apply(); };
+   });
+   u6apply();
+  }
+ },
+ u7:{
+  init:function(){ return {sw:false, bat:1, mag:false}; },
+  html:function(){
+   var circuit='<svg id="u7csvgl" class="labsvg u7svg open bat1" viewBox="0 0 360 250" role="img" aria-label="전구 회로 실험">'+
+    '<g fill="none" stroke="var(--stroke)" stroke-width="3.5" stroke-linecap="round"><path d="M40,64 H170"/><path d="M190,64 H320"/><path d="M40,64 V100"/><path d="M40,160 V200"/><path d="M320,64 V200"/><path d="M40,200 H320"/></g>'+
+    '<path id="u7-flow" d="M180,64 H320 V200 H40 V64 H180 Z"/>'+
+    '<circle cx="40" cy="100" r="4.5" fill="var(--stroke)"/><circle cx="40" cy="160" r="4.5" fill="var(--stroke)"/>'+
+    '<line class="lever" x1="40" y1="160" x2="40" y2="102" stroke="var(--stroke)" stroke-width="4" stroke-linecap="round"/>'+
+    '<text x="52" y="188" text-anchor="start" class="sv-sml">스위치</text>'+
+    '<circle id="u7-glow" cx="180" cy="40" r="38" fill="#ffe37a"/>'+
+    '<g id="u7-rays" stroke="#f0b429" stroke-width="2.6" stroke-linecap="round"><line x1="180" y1="12" x2="180" y2="2"/><line x1="163" y1="23" x2="155" y2="15"/><line x1="197" y1="23" x2="205" y2="15"/><line x1="156" y1="40" x2="146" y2="40"/><line x1="204" y1="40" x2="214" y2="40"/></g>'+
+    '<circle cx="180" cy="40" r="20" class="bulbglass" stroke="var(--stroke)" stroke-width="3"/>'+
+    '<path d="M172,42 q8,-10 16,0" fill="none" stroke="#c2a23a" stroke-width="2.2"/>'+
+    '<rect x="170" y="57" width="20" height="11" rx="3" fill="#8b95a3"/>'+
+    '<text x="232" y="34" text-anchor="start" class="sv-sml">전구</text>'+
+    '<g id="u7-bat1"><rect x="160" y="186" width="72" height="28" rx="7" fill="#3d7bd1" stroke="#27528f" stroke-width="2.5"/><rect x="232" y="194" width="7" height="12" rx="2" fill="#27528f"/>'+
+     '<text x="174" y="206" text-anchor="middle" style="font-size:15px; fill:#fff; font-weight:800">+</text><text x="220" y="208" text-anchor="middle" style="font-size:17px; fill:#fff; font-weight:800">−</text>'+
+     '<text x="196" y="180" text-anchor="middle" class="sv-sml">전지 1개</text></g>'+
+    '<g id="u7-bat2"><rect x="120" y="188" width="62" height="24" rx="6" fill="#3d7bd1" stroke="#27528f" stroke-width="2.5"/><rect x="198" y="188" width="62" height="24" rx="6" fill="#3d7bd1" stroke="#27528f" stroke-width="2.5"/><rect x="182" y="195" width="16" height="10" rx="2" fill="#27528f"/>'+
+     '<text x="134" y="206" text-anchor="middle" style="font-size:14px; fill:#fff; font-weight:800">+</text><text x="168" y="207" text-anchor="middle" style="font-size:15px; fill:#fff; font-weight:800">−</text>'+
+     '<text x="212" y="206" text-anchor="middle" style="font-size:14px; fill:#fff; font-weight:800">+</text><text x="246" y="207" text-anchor="middle" style="font-size:15px; fill:#fff; font-weight:800">−</text>'+
+     '<text x="190" y="182" text-anchor="middle" class="sv-sml">전지 2개 (직렬!)</text></g>'+
+    '</svg>';
+   var mag='<svg id="u7msvg" class="labsvg u7m" viewBox="0 0 360 200" role="img" aria-label="전자석 실험">'+
+    '<line x1="20" y1="176" x2="340" y2="176" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>'+
+    '<g id="u7m-clips" fill="none" stroke="#7c8797" stroke-width="2.6"><rect x="308" y="58" width="26" height="10" rx="5" transform="rotate(-24 321 63)"/><rect x="322" y="76" width="26" height="10" rx="5" transform="rotate(18 335 81)"/><rect x="302" y="92" width="26" height="10" rx="5"/><rect x="320" y="104" width="26" height="10" rx="5" transform="rotate(30 333 109)"/><rect x="310" y="118" width="26" height="10" rx="5" transform="rotate(-14 323 123)"/><rect x="326" y="128" width="24" height="9" rx="4.5" transform="rotate(8 338 132)"/></g>'+
+    '<g id="u7m-glow"><ellipse cx="304" cy="94" rx="30" ry="34" fill="#f0a020" opacity=".22"/></g>'+
+    '<rect x="34" y="78" width="14" height="32" rx="3" fill="#8b95a3"/>'+
+    '<rect x="48" y="86" width="236" height="16" fill="#a7b0bd"/><polygon points="284,86 314,94 284,102" fill="#a7b0bd"/>'+
+    '<g fill="none" stroke="#c8763a" stroke-width="5"><ellipse cx="118" cy="94" rx="9" ry="24"/><ellipse cx="136" cy="94" rx="9" ry="24"/><ellipse cx="154" cy="94" rx="9" ry="24"/><ellipse cx="172" cy="94" rx="9" ry="24"/><ellipse cx="190" cy="94" rx="9" ry="24"/><ellipse cx="208" cy="94" rx="9" ry="24"/></g>'+
+    '<g fill="none" stroke="var(--stroke)" stroke-width="3.5" stroke-linecap="round"><path d="M118,118 C118,150 128,164 148,164"/><path d="M208,118 C208,150 200,164 212,164"/></g>'+
+    '<path id="u7m-flow" d="M118,118 C118,150 128,164 148,164 M212,164 C208,150 208,140 208,118"/>'+
+    '<rect x="150" y="152" width="60" height="24" rx="6" fill="#3d7bd1" stroke="#27528f" stroke-width="2.5"/>'+
+    '<text x="163" y="170" text-anchor="middle" style="font-size:14px; fill:#fff; font-weight:800">+</text><text x="197" y="171" text-anchor="middle" style="font-size:15px; fill:#fff; font-weight:800">−</text>'+
+    '<text x="180" y="30" text-anchor="middle" class="sv-sml">철못에 전선을 감았어요</text>'+
+    '<text x="180" y="148" text-anchor="middle" class="sv-sml">전지</text>'+
+    '</svg>';
+   return '<div class="hero">'+circuit+'</div>'+
+    '<button class="next" id="u7-swbtn" style="margin-top:10px">▶ 스위치 올리기 (ON)</button>'+
+    '<div class="seg" id="u7-bat" role="group" aria-label="전지 개수">'+
+    '<button data-bat="1">🔋 전지 1개</button><button data-bat="2">🔋🔋 전지 2개 (직렬)</button></div>'+
+    '<div class="banner" id="u7-banner"></div>'+
+    '<div class="card" style="padding:14px 0 2px; background:none">'+
+     '<h3 class="jua" style="padding:0 14px">🧲 전자석 만들기</h3><p class="sub" style="padding:0 14px">전류가 흐를 때만 자석이 돼요!</p>'+
+     '<div class="hero" style="padding:0 14px">'+mag+'</div>'+
+     '<div style="padding:0 14px"><button class="next" id="u7m-btn" style="margin-top:10px">🧲 전자석 켜기 (ON)</button>'+
+     '<div class="banner" id="u7m-banner"></div></div></div>';
+  },
+  bind:function(){
+   var st=L('u7');
+   document.getElementById('u7-swbtn').onclick=function(){ var s2=L('u7'); s2.sw=!s2.sw; u7apply(); };
+   document.querySelectorAll('#u7-bat button').forEach(function(b){
+    b.onclick=function(){ L('u7').bat=parseInt(b.getAttribute('data-bat'),10); u7apply(); };
+   });
+   document.getElementById('u7m-btn').onclick=function(){ var s2=L('u7'); s2.mag=!s2.mag; u7mapply(); };
+   u7apply(); u7mapply();
+  }
+ },
+ u8:{
+  init:function(){ return {cur:null}; },
+  html:function(){
+   var st=L('u8');
+   var cards=JOBS.map(function(j){ return '<button class="jobcard'+(st.cur===j.id?' on':'')+'" data-job="'+j.id+'"><span class="je">'+j.emoji+'</span><span>'+j.name+'</span></button>'; }).join('');
+   return '<div class="jobgrid" id="u8-jobs">'+cards+'</div>'+
+    '<div id="u8-detail">'+u8detailHTML(st.cur)+'</div>';
+  },
+  bind:function(){
+   var st=L('u8');
+   document.querySelectorAll('#u8-jobs .jobcard').forEach(function(b){
+    b.onclick=function(){ st.cur=b.getAttribute('data-job'); render(); };
+   });
+   var go=document.querySelector('#u8-detail [data-goto]');
+   if(go) go.onclick=function(){ openUnit(go.getAttribute('data-goto'),'lab'); };
+  }
+ }
+};
+/* ================= 저장 (항목별 개별 키 hs.*) ================= */
+function sget(k,d){try{var v=localStorage.getItem('hs.'+k);return v===null?d:v}catch(e){return d}}
+function sset(k,v){try{localStorage.setItem('hs.'+k,String(v))}catch(e){}}
+function sdel(k){try{localStorage.removeItem('hs.'+k)}catch(e){}}
+function wrongKeys(){var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('hs.w.')===0)out.push(k.slice(5))}}catch(e){}return out}
+function bestOf(uid){return parseInt(sget('best.'+uid,'0'),10)||0}
+function doneOf(uid){return sget('done.'+uid,'')==='1'}
+function totalStars(){var t=0;UNITS.forEach(function(u){t+=bestOf(u.id)});return t}
+function doneCount(){var t=0;UNITS.forEach(function(u){if(doneOf(u.id))t++});return t}
+function totalQ(){var t=0;UNITS.forEach(function(u){t+=u.quiz.length});return t}
+function termTotal(){var t=0;UNITS.forEach(function(u){t+=u.terms.length});return t}
+function fmtNum(n){var r=Math.round(n*100)/100; return String(r);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function U(id){for(var i=0;i<UNITS.length;i++)if(UNITS[i].id===id)return UNITS[i];return null;}
+function unitIndex(id){for(var i=0;i<UNITS.length;i++)if(UNITS[i].id===id)return i;return 0;}
+
+const LABHINT={
+ u1:'용액을 누르면 리트머스 종이와 양배추 지시약 색이 바뀌어요!',
+ u2:'거리와 시간을 바꾸고 달리게 해 보세요. 속력 = 거리 ÷ 시간!',
+ u3:'식물의 부분을 콕 누르면 역할을 알려 줘요. 아래 버튼으로 움직임도 보세요!',
+ u4:'자전을 켜면 서울이 낮↔밤을 오가요. 공전에서는 계절별 별자리를 봐요!',
+ u5:'봄·여름·가을·겨울을 눌러 태양 높이·그림자·낮의 길이를 비교해 보세요!',
+ u6:'스위치 3개를 하나씩 꺼 보세요. 불이 타려면 뭐가 필요할까요?',
+ u7:'스위치를 올리고 전지 개수를 바꿔 보세요. 전자석도 켜 보세요!',
+ u8:'궁금한 직업을 콕 눌러 보세요! 어떤 과학 원리가 쓰일까요?'
+};
+
+/* ================= 상태 ================= */
+var view={name:'home', filter:'all', unit:null, tab:'lab', termHide:false, openTerms:{}};
+var qz=null;
+var labState={};
+var seq=0;
+var app=document.getElementById('app'), bnav=document.getElementById('bnav');
+function L(id){ if(!labState[id]) labState[id]=LABS[id].init(); return labState[id]; }
+
+/* ================= 내비게이션 ================= */
+function renderNav(){
+  var n=wrongKeys().length;
+  var onHome=!qz&&view.name==='home';
+  var onWrong=(qz&&qz.mode==='wrong')||(!qz&&view.name==='wrong');
+  var onTerms=!qz&&view.name==='terms';
+  bnav.innerHTML='<div class="in">'+
+   '<button id="nav-home" class="'+(onHome?'on':'')+'"><span class="ico">🏠</span>홈</button>'+
+   '<button id="nav-wrong" class="'+(onWrong?'on':'')+'"><span class="ico">📓</span>오답노트'+(n?'<span class="nb">'+n+'</span>':'')+'</button>'+
+   '<button id="nav-terms" class="'+(onTerms?'on':'')+'"><span class="ico">📖</span>용어장</button>'+
+   '<a class="hubexit" href="../"><span class="ico">📚</span>공부방</a>'+
+   '</div>';
+  document.getElementById('nav-home').onclick=function(){ goHome(); };
+  document.getElementById('nav-wrong').onclick=function(){ openWrong(); };
+  document.getElementById('nav-terms').onclick=function(){ openTerms(); };
+}
+function goHome(filter){
+  qz=null; view.name='home'; view.unit=null; if(filter) view.filter=filter;
+  window.scrollTo(0,0); render();
+}
+function openUnit(uid, tab){
+  qz=null; view.name='home'; view.unit=U(uid); view.tab=tab||'lab';
+  window.scrollTo(0,0); render();
+}
+function openWrong(){ qz=null; view.name='wrong'; view.unit=null; window.scrollTo(0,0); render(); }
+function openTerms(){ qz=null; view.name='terms'; view.unit=null; window.scrollTo(0,0); render(); }
+
+/* ================= 공통 조각 ================= */
+function chipsHTML(){
+  var act = view.name==='home' ? view.filter : view.name;
+  var n=wrongKeys().length, s1=0;
+  UNITS.forEach(function(u){ if(u.sem==='1') s1++; });
+  var items=[['all','전체 ('+UNITS.length+')'],['s1','1학기 ('+s1+')'],['s2','2학기 ('+(UNITS.length-s1)+')'],
+   ['wrong','📓 오답노트'+(n?' ('+n+')':'')],['terms','📖 한자 용어장']];
+  return '<div class="chips" role="tablist">'+items.map(function(it){
+    return '<button class="chip'+(act===it[0]?' on':'')+'" data-chip="'+it[0]+'">'+it[1]+'</button>';
+  }).join('')+'</div>';
+}
+function bindChips(){
+  document.querySelectorAll('.chip[data-chip]').forEach(function(c){
+    c.onclick=function(){
+      var k=c.getAttribute('data-chip');
+      if(k==='all'||k==='s1'||k==='s2') goHome(k);
+      else if(k==='wrong') openWrong();
+      else openTerms();
+    };
+  });
+  var on=document.querySelector('.chip.on');
+  if(on){
+    var box=on.parentElement, br=box.getBoundingClientRect(), cr=on.getBoundingClientRect();
+    if(cr.right>br.right-4) box.scrollLeft += (cr.right-br.right)+12;
+    else if(cr.left<br.left+4) box.scrollLeft -= (br.left-cr.left)+12;
+  }
+}
+
+/* ================= 홈 ================= */
+function homeHTML(){
+  function match(u){ if(view.filter==='s1') return u.sem==='1'; if(view.filter==='s2') return u.sem==='2'; return true; }
+  var list=UNITS.filter(match).map(function(u){
+    var b=bestOf(u.id), dn=doneOf(u.id);
+    return '<button class="ucard acc-'+u.acc+'" data-u="'+u.id+'">'+
+      '<span class="unum">'+u.num+'</span>'+
+      '<span class="utit"><span class="t">'+u.emoji+' '+esc(u.title)+'</span>'+
+      '<span class="m">'+(u.sem==='1'?'1학기':'2학기')+' · 실험 1 · 용어 '+u.terms.length+' · 퀴즈 '+u.quiz.length+'</span></span>'+
+      '<span class="ustate">'+(b?'<span class="st">⭐ '+b+'/'+u.quiz.length+'</span>':'')+(dn?'<br><span class="done">🏁 완료 스탬프</span>':'')+'</span>'+
+      '</button>';
+  }).join('');
+  return '<header class="mast"><div class="mast-row"><div>'+
+    '<div class="sub jua">초6 과학 · 2022 개정</div>'+
+    '<h1 class="jua">🔬 초6<br>과학 실험실</h1>'+
+    '</div><div class="starpill">⭐ <span class="jua">'+totalStars()+'</span> / '+totalQ()+'</div></div>'+
+    '<p class="sub">8단원 실험 8개 · 한자 용어 '+termTotal()+'개 · 퀴즈 '+totalQ()+'문제 · 오답노트</p></header>'+
+    chipsHTML()+
+    '<div class="plist">'+list+'</div>';
+}
+function bindHome(){
+  bindChips();
+  document.querySelectorAll('.ucard').forEach(function(c){
+    c.onclick=function(){ openUnit(c.getAttribute('data-u'),'lab'); };
+  });
+}
+
+/* ================= 단원 화면 ================= */
+function termCard(u,t,i){
+  var k=u.id+'.'+i;
+  var open=!view.termHide || !!view.openTerms[k];
+  var chars=(t.h&&t.h.length)?'<div class="hchars">'+t.h.map(function(h){ return '<span class="ch"><b>'+h[0]+'</b><i>'+h[1]+'</i></span>'; }).join('')+'</div>':'';
+  return '<button class="tcard'+(open?' open':'')+'" data-tk="'+k+'">'+
+    '<div class="tword">'+esc(t.w)+'</div>'+chars+
+    '<div class="tmean">'+esc(t.m)+'</div>'+
+    '<div class="tfun">'+esc(t.f)+'</div>'+
+    '<div class="reveal">👆 눌러서 뜻 보기</div>'+
+    '</button>';
+}
+function microCard(){
+  return '<div class="tipcard"><h4>🔬 현미경 관찰 기초</h4><ol>'+
+   '<li>가장 작은 배율(접안렌즈 × 대물렌즈)로 시작해요.</li>'+
+   '<li>옆에서 보면서 조동나사로 몸통을 내려 받침유리에 가깝게 해요.</li>'+
+   '<li>접안렌즈를 보면서 조동나사로 천천히 올려 초점을 맞추고, 미세조정나사로 선명하게 해요.</li>'+
+   '<li>현미경에 보이는 모습은 눈으로 본 것과 상하·좌우가 반대예요!</li>'+
+   '</ol></div>';
+}
+function renderLesson(){
+  var u=view.unit;
+  if(view.tab!=='lab'&&view.tab!=='term'&&view.tab!=='quiz') view.tab='lab';
+  var h='<div class="lesson acc-'+u.acc+'">'+
+   '<header class="lhead"><button class="lback" id="lback">‹ 홈으로</button>'+
+   '<div class="badges"><span class="badge">'+(u.sem==='1'?'1학기':'2학기')+'</span><span class="badge gold">초6 · 2022 개정</span></div>'+
+   '<h2 class="jua">'+u.emoji+' '+u.num+'. '+esc(u.title)+'</h2></header>'+
+   '<div class="ltabs" role="tablist">'+
+    '<button class="ltab'+(view.tab==='lab'?' on':'')+'" data-tab="lab"><span class="li">🧪</span>해 보기</button>'+
+    '<button class="ltab'+(view.tab==='term'?' on':'')+'" data-tab="term"><span class="li">🧠</span>용어 쏙쏙</button>'+
+    '<button class="ltab'+(view.tab==='quiz'?' on':'')+'" data-tab="quiz"><span class="li">🎯</span>퀴즈 5문제</button>'+
+   '</div>';
+  if(view.tab==='lab'){
+    h+='<section class="card"><h3 class="jua">🧪 직접 해 보기</h3><div class="hint" style="margin-top:0">'+esc(LABHINT[u.id])+'</div>'+
+       LABS[u.id].html()+'</section>'+
+       '<div class="hook"><span>💡 한 줄 원리</span><p>'+esc(u.hook)+'</p></div>';
+  } else if(view.tab==='term'){
+    h+='<section class="card"><h3 class="jua">🧠 핵심 용어 쏙쏙</h3><p class="sub">한자 뜻으로 기억하면 절대 안 까먹어요!</p>'+
+       '<div>'+u.terms.map(function(t,i){ return termCard(u,t,i); }).join('')+'</div></section>'+
+       (u.id==='u3'?microCard():'')+
+       '<button class="next" id="t-to-quiz">🎯 이 단원 퀴즈 풀기</button>';
+  } else {
+    var b=bestOf(u.id), dn=doneOf(u.id);
+    h+='<section class="card"><h3 class="jua">🎯 퀴즈 5문제</h3>'+
+       '<p class="sub">🌱 아주 쉬움 2 · 🌿 보통 2 · 🔥 도전 1</p>'+
+       '<p class="sub" style="margin-top:8px">⭐ 최고 기록: '+b+' / '+u.quiz.length+' 별 &nbsp;·&nbsp; '+(dn?'🏁 완료 스탬프 획득!':'아직 완료 전')+'</p>'+
+       '<button class="next" id="qstart">'+(dn?'다시 도전하기':'퀴즈 시작하기')+'</button></section>'+
+       '<div class="hook"><span>💡 한 줄 원리</span><p>'+esc(u.hook)+'</p></div>';
+  }
+  h+='</div>';
+  app.innerHTML=h;
+  document.getElementById('lback').onclick=function(){ goHome(); };
+  document.querySelectorAll('.ltab').forEach(function(b){
+    b.onclick=function(){ view.tab=b.getAttribute('data-tab'); render(); };
+  });
+  if(view.tab==='quiz'){ document.getElementById('qstart').onclick=function(){ startUnitQuiz(u); }; }
+  if(view.tab==='term'){ document.getElementById('t-to-quiz').onclick=function(){ view.tab='quiz'; render(); }; }
+  if(view.tab==='lab'){ LABS[u.id].bind(); }
+}
+
+/* ================= 퀴즈 ================= */
+function startUnitQuiz(u){
+  var list=u.quiz.map(function(_,i){ return {u:u.id,i:i}; });
+  qz={mode:'unit', list:list, idx:0, correct:0, picked:null, finished:false, marks:[], doneStamp:false};
+  window.scrollTo(0,0); render();
+}
+function quizHTML(){
+  var item=qz.list[qz.idx], u=U(item.u), Q=u.quiz[item.i];
+  var h='<div class="lesson acc-'+u.acc+'">'+
+    '<header class="lhead"><button class="lback" id="qback">‹ 나가기</button>'+
+    '<div class="qmeta"><span class="lvl '+Q.lv+'">'+LVNAME[Q.lv]+'</span><span class="qcount">'+(qz.idx+1)+' / '+qz.list.length+'</span></div>'+
+    '<p class="qunit">'+u.emoji+' '+u.num+'. '+esc(u.title)+'</p></header>'+
+    '<div class="card"><p class="qq">'+esc(Q.q)+'</p>';
+  var picked=qz.picked;
+  h+='<div>'+Q.o.map(function(op,oi){
+    var cls='qbtn';
+    if(picked!==null){ if(oi===Q.a) cls+=picked===oi?' sel-ok':' reveal-ok'; else if(oi===picked) cls+=' sel-no'; }
+    return '<button class="'+cls+'" data-o="'+oi+'"'+(picked!==null?' disabled':'')+'>'+esc(op)+'</button>';
+  }).join('')+'</div>';
+  if(picked!==null){
+    var ok=picked===Q.a;
+    h+='<div class="expl'+(ok?' good':'')+'"><span class="et">'+(ok?'⭐ 정답! '+esc(Q.o[Q.a])+'!':'💪 아쉬워요! 정답은 '+esc(Q.o[Q.a])+'!')+'</span><p>'+esc(Q.ex)+'</p></div>';
+    h+='<button class="next" id="qnext">'+(qz.idx+1<qz.list.length?'다음 문제 →':'결과 보기')+'</button>';
+  }
+  h+='<div class="dots">'+qz.list.map(function(_,di){
+    var m=qz.marks[di], c='dot';
+    if(m===true) c+=' ok'; else if(m===false) c+=' no'; else if(di===qz.idx) c+=' now';
+    return '<span class="'+c+'"></span>';
+  }).join('')+'</div></div></div>';
+  return h;
+}
+function quizResultHTML(){
+  var total=qz.list.length, c=qz.correct;
+  var title = c===total ? '만점! 완벽해요! 🎉' : (c*2>=total ? '잘했어요! 👍' : '끝까지 해냈어요! 💪');
+  var h='<div class="lesson acc-mint"><header class="lhead"><button class="lback" id="qback">‹ 나가기</button></header>'+
+   '<section class="card result"><div class="big jua">'+title+'</div>'+
+   '<div class="jua big" style="font-size:40px;color:var(--gold)">⭐ '+c+' / '+total+'</div>'+
+   '<p class="sub2">'+(c===total?'모두 맞혔어요! 틀린 문제가 없어요.':'틀린 문제는 오답노트에 모여 있어요. 맞히면 저절로 사라져요!')+'</p>';
+  if(qz.mode==='unit'&&qz.doneStamp) h+='<span class="stamp">🏁 단원 완료!</span>';
+  h+='<button class="next" id="qback2">돌아가기</button></section></div>';
+  return h;
+}
+function bindQuiz(){
+  var back=document.getElementById('qback'); if(back) back.onclick=function(){ qz=null; window.scrollTo(0,0); render(); };
+  var back2=document.getElementById('qback2'); if(back2) back2.onclick=function(){ qz=null; window.scrollTo(0,0); render(); };
+  document.querySelectorAll('.qbtn').forEach(function(b){
+    b.onclick=function(){
+      if(qz.picked!==null) return;
+      var oi=parseInt(b.getAttribute('data-o'),10);
+      var item=qz.list[qz.idx], u=U(item.u), Q=u.quiz[item.i];
+      qz.picked=oi;
+      var ok=oi===Q.a;
+      qz.marks[qz.idx]=ok;
+      if(ok){ qz.correct++; sdel('w.'+u.id+'.'+item.i); }
+      else { sset('w.'+u.id+'.'+item.i,'1'); }
+      render();
+    };
+  });
+  var nx=document.getElementById('qnext');
+  if(nx) nx.onclick=function(){
+    var item=qz.list[qz.idx];
+    if(qz.idx+1<qz.list.length){ qz.idx++; qz.picked=null; render(); window.scrollTo(0,0); }
+    else{
+      if(qz.mode==='unit'){
+        var uid=item.u, b=bestOf(uid);
+        if(qz.correct>b) sset('best.'+uid,qz.correct);
+        sset('done.'+uid,'1'); qz.doneStamp=true;
+      }
+      qz.finished=true; render(); window.scrollTo(0,0);
+    }
+  };
+}
+
+/* ================= 오답노트 ================= */
+function sortedWrongKeys(){
+  return wrongKeys().sort(function(a,b){
+    var pa=a.split('.'), pb=b.split('.');
+    return unitIndex(pa[0])-unitIndex(pb[0]) || (parseInt(pa[1],10)-parseInt(pb[1],10));
+  });
+}
+function wrongHTML(){
+  var keys=sortedWrongKeys();
+  var h='<header class="lhead"><div class="badges"><span class="badge gold">오답노트</span></div>'+
+    '<h2 class="jua">📓 틀린 문제 모음</h2>'+
+    '<p class="sub">맞히면 자동으로 사라져요!</p></header>'+chipsHTML();
+  if(!keys.length){
+    return h+'<div class="empty">아직 틀린 문제가 없어요.<br>퀴즈를 풀다가 틀리면 여기에 모여요!</div>';
+  }
+  h+='<section class="card" style="padding:12px 14px"><button class="next" id="wstart" style="margin-top:0">오답만 다시 풀기 ('+keys.length+'문제)</button></section>';
+  h+=keys.map(function(k){
+    var p=k.split('.'), u=U(p[0]), qi=parseInt(p[1],10);
+    if(!u||!u.quiz[qi]) return '';
+    return '<button class="wrow acc-'+u.acc+'" data-u="'+u.id+'" data-i="'+qi+'"><span class="wt">'+esc(u.quiz[qi].q)+'</span><span class="wu">'+u.num+'</span></button>';
+  }).join('');
+  return h;
+}
+function bindWrong(){
+  bindChips();
+  var ws=document.getElementById('wstart');
+  if(ws) ws.onclick=function(){
+    var list=sortedWrongKeys().map(function(k){ var p=k.split('.'); return {u:p[0],i:parseInt(p[1],10)}; });
+    if(!list.length) return;
+    qz={mode:'wrong', list:list, idx:0, correct:0, picked:null, finished:false, marks:[], doneStamp:false};
+    window.scrollTo(0,0); render();
+  };
+  document.querySelectorAll('.wrow').forEach(function(c){
+    c.onclick=function(){
+      var uid=c.getAttribute('data-u'), qi=parseInt(c.getAttribute('data-i'),10);
+      qz={mode:'wrong', list:[{u:uid,i:qi}], idx:0, correct:0, picked:null, finished:false, marks:[], doneStamp:false};
+      window.scrollTo(0,0); render();
+    };
+  });
+}
+
+/* ================= 한자 용어장 ================= */
+function termsHTML(){
+  var h='<header class="lhead"><div class="badges"><span class="badge gold">한자 용어장</span><span class="badge">총 '+termTotal()+'개</span></div>'+
+    '<h2 class="jua">📖 한자 용어장</h2><p class="sub">한자 뜻을 떠올리며 수시로 복습해요!</p></header>'+chipsHTML()+
+    '<div class="tbtn-row"><button class="chip'+(view.termHide?' on':'')+'" id="t-hide">'+(view.termHide?'🙈 뜻 가리기 켜짐':'🙈 뜻 가리기')+'</button></div>'+
+    '<div class="'+(view.termHide?'thide':'')+'" id="term-list">';
+  UNITS.forEach(function(u){
+    h+='<section class="tgroup acc-'+u.acc+'"><h3><span class="unum">'+u.num+'</span>'+u.emoji+' '+esc(u.title)+'</h3>'+
+      u.terms.map(function(t,i){ return termCard(u,t,i); }).join('')+'</section>';
+  });
+  h+='</div>';
+  return h;
+}
+function bindTerms(){
+  bindChips();
+  document.getElementById('t-hide').onclick=function(){ view.termHide=!view.termHide; view.openTerms={}; render(); };
+  if(view.termHide){
+    document.querySelectorAll('#term-list .tcard').forEach(function(c){
+      c.onclick=function(){ var k=c.getAttribute('data-tk'); view.openTerms[k]=!view.openTerms[k]; render(); };
+    });
+  }
+}
+
+/* ================= 렌더 ================= */
+function render(){
+  seq++;
+  renderNav();
+  if(qz){
+    app.innerHTML=qz.finished?quizResultHTML():quizHTML();
+    bindQuiz();
+    return;
+  }
+  if(view.name==='home' && view.unit){ renderLesson(); return; }
+  if(view.name==='home'){ app.innerHTML=homeHTML(); bindHome(); return; }
+  if(view.name==='wrong'){ app.innerHTML=wrongHTML(); bindWrong(); return; }
+  if(view.name==='terms'){ app.innerHTML=termsHTML(); bindTerms(); return; }
+}
+
+/* ================= QA 훅 ================= */
+window.__QA__=function(){
+  return {
+    units:UNITS.map(function(u){ return {id:u.id, num:u.num, sem:u.sem, title:u.title, terms:u.terms.map(function(t){ return {w:t.w,h:t.h,m:t.m,f:t.f}; }),
+      quiz:u.quiz.map(function(Q){ return {lv:Q.lv,q:Q.q,o:Q.o,a:Q.a,ex:Q.ex}; })}; }),
+    labs:Object.keys(LABS), totalQ:totalQ(), termTotal:termTotal(), totalStars:totalStars(), wrong:wrongKeys()
+  };
+};
+
+render();
+</script>
+</body>
+</html>

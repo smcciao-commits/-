@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f2e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161410" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="공부방">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>나만의 공부방</title>
+<style>
+:root{
+  --ground:#f7f2e7; --card:#fffdf8; --fill:#f3ecdc;
+  --ink:#3a3222; --quiet:#6e6654; --faint:#9a9280;
+  --mint:#1e7a5f; --mint-soft:#d9efe6; --on-mint:#ffffff;
+  --sky:#2f6fae; --sky-soft:#dbe9f6; --on-sky:#ffffff;
+  --peach:#c05f38; --peach-soft:#f8e0d4; --on-peach:#ffffff;
+  --gold:#a8791f; --gold-soft:#f5ecd2;
+  --line:rgba(58,50,34,.12);
+  --r:24px; --r2:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#161410; --card:#211e17; --fill:#2a261d;
+    --ink:#f0e9da; --quiet:#b3aa96; --faint:#837b69;
+    --mint:#5cc7a6; --mint-soft:rgba(92,199,166,.15); --on-mint:#14231d;
+    --sky:#7fb3e3; --sky-soft:rgba(127,179,227,.15); --on-sky:#12202f;
+    --peach:#eb9a76; --peach-soft:rgba(235,154,118,.15); --on-peach:#2a170e;
+    --gold:#dfba6a; --gold-soft:rgba(223,186,106,.14);
+    --line:rgba(240,233,218,.13);
+  }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:17px; line-height:1.55; word-break:keep-all; overflow-wrap:break-word;
+  min-height:100vh; overflow-x:hidden;
+}
+.wrap{max-width:620px; margin:0 auto; padding:calc(26px + env(safe-area-inset-top)) 18px calc(34px + env(safe-area-inset-bottom))}
+.mast{padding:6px 4px 6px}
+.mast .sub{margin:0; color:var(--quiet); font-size:15px; flex:1; line-height:1.45}
+.mast h1{margin:2px 0 0; font-size:38px; line-height:1.2; letter-spacing:-.01em}
+.mast .note{margin:8px 0 0; color:var(--quiet); font-size:15px}
+
+.cards{display:flex; flex-direction:column; gap:16px; margin-top:22px}
+.card{
+  --acc:var(--mint); --acc-soft:var(--mint-soft); --on-acc:var(--on-mint);
+  display:flex; align-items:center; gap:16px;
+  background:var(--card); border:2px solid var(--line); border-radius:var(--r);
+  padding:20px 18px; min-height:108px; text-decoration:none; color:var(--ink);
+  box-shadow:0 2px 0 var(--line);
+  transition:transform .12s ease-out, border-color .12s ease-out;
+}
+.card:active{transform:scale(.975); border-color:var(--acc)}
+.card.sky{--acc:var(--sky); --acc-soft:var(--sky-soft); --on-acc:var(--on-sky)}
+.card.peach{--acc:var(--peach); --acc-soft:var(--peach-soft); --on-acc:var(--on-peach)}
+.card .emoji{
+  flex:0 0 auto; width:64px; height:64px; border-radius:20px;
+  background:var(--acc-soft); display:flex; align-items:center; justify-content:center;
+  font-size:34px; line-height:1;
+}
+.card .txt{flex:1; min-width:0}
+.card .ttl{display:block; font-size:23px; font-weight:800; line-height:1.25; letter-spacing:-.01em}
+.card .desc{display:block; margin-top:4px; color:var(--quiet); font-size:15px; line-height:1.4}
+.card .go{flex:0 0 auto; color:var(--acc); font-size:30px; font-weight:800; line-height:1}
+
+.foot{margin-top:26px; padding:0 4px; color:var(--faint); font-size:14px; line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <h1>📚 나만의 공부방</h1>
+    <p class="note">하고 싶은 과목을 골라요!</p>
+  </header>
+
+  <nav class="cards" aria-label="과목 고르기">
+    <a class="card mint" href="./math/">
+      <span class="emoji" aria-hidden="true">📐</span>
+      <span class="txt">
+        <span class="ttl">초5·6 수학 탐험대</span>
+        <span class="desc">17단원 개념 · 난이도별 퀴즈 · 오답노트</span>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+
+    <a class="card sky" href="./science/">
+      <span class="emoji" aria-hidden="true">🔬</span>
+      <span class="txt">
+        <span class="ttl">초6 과학 실험실</span>
+        <span class="desc">8단원 실험 · 한자 용어장 · 퀴즈 · 오답노트</span>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+
+    <a class="card peach" href="./social/">
+      <span class="emoji" aria-hidden="true">🏛️</span>
+      <span class="txt">
+        <span class="ttl">초5·6 사회·역사 암기방</span>
+        <span class="desc">역사 6챕터 · 사회 6챕터 · 암기장 · 용어장 · 퀴즈</span>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+  </nav>
+
+  <p class="foot">⭐ 받은 별과 📓 오답노트는 이 아이패드에 저절로 저장돼요.</p>
+</div>
+</body>
+</html>
