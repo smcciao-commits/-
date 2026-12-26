@@ -218,6 +218,64 @@ svg .tg{fill:var(--gold); font-weight:800}
 .s-sky{stroke:var(--sky); stroke-width:2.4}
 .s-red{stroke:var(--red); stroke-width:2.4}
 .arw{stroke:var(--quiet); stroke-width:2.2; fill:none; stroke-linecap:round}
+/* ===== 🧊 3D 도형 실험실 ===== */
+.lab3d [hidden]{display:none !important}
+.labhead{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.labhead h3{margin:0}
+.labtip{font-size:12.5px; font-weight:700; color:var(--quiet); background:var(--fill); border-radius:999px; padding:3px 10px}
+.labstage{position:relative; margin-top:10px; border-radius:var(--r2); background:linear-gradient(180deg, var(--fill), var(--card)); border:1px solid var(--line); overflow:hidden; touch-action:none}
+.labstage canvas{display:block; width:100%; height:330px; touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none}
+.labstage canvas:active{cursor:grabbing}
+@media (min-width:640px){ .labstage canvas{height:420px} }
+.labhud{position:absolute; left:10px; top:10px; display:flex; flex-direction:column; gap:4px; pointer-events:none; align-items:flex-start}
+.labhud .labname{font-family:Jua,Pretendard,sans-serif; font-size:17px; font-weight:700; color:var(--ink); background:var(--card); border-radius:999px; padding:3px 12px; box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.labhud .labstate{font-size:12px; font-weight:800; color:var(--mint); background:var(--mint-soft); border-radius:999px; padding:2px 10px}
+.labshapes{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.labchip{min-height:44px; padding:6px 12px; border-radius:12px; background:var(--fill); color:var(--quiet); font-size:14px; font-weight:700; border:1.5px solid transparent}
+.labchip.on{background:var(--mint); color:var(--on-mint); border-color:var(--mint)}
+.labctl{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.labbtn{min-height:44px; padding:0 13px; border-radius:12px; background:var(--fill); color:var(--ink); font-size:14px; font-weight:700; border:1.5px solid var(--line)}
+.labbtn.on{background:var(--mint); color:var(--on-mint); border-color:var(--mint)}
+.labbtn:disabled{opacity:.45}
+.labfold{margin-top:10px; background:var(--fill); border-radius:var(--r2); padding:9px 12px 6px}
+.labfold.off{opacity:.6}
+.labrow{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13.5px; font-weight:700; color:var(--quiet)}
+.labfoldval,.labrevval{font-weight:800; color:var(--mint)}
+.labends{font-size:12px; color:var(--faint); font-weight:600}
+.labrange{display:block; width:100%; height:38px; margin:2px 0; accent-color:var(--mint); touch-action:none}
+.labrange:disabled{opacity:.5}
+.labnetnote{margin-top:2px; font-size:12.5px; font-weight:700; color:var(--peach)}
+.labcylkey{margin-top:8px; background:var(--peach-soft); color:var(--ink); border-radius:var(--r2); padding:8px 11px; font-size:13.5px; font-weight:700; line-height:1.45}
+.labcounts{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.cnt{display:inline-block; border-radius:999px; padding:5px 12px; font-size:13.5px; font-weight:800; line-height:1.4}
+.cnt b{font-size:15px}
+.cnt.v{background:var(--gold-soft); color:var(--gold)}
+.cnt.e{background:var(--sky-soft); color:var(--sky)}
+.cnt.f{background:var(--mint-soft); color:var(--mint)}
+.cnt i{display:inline-block; width:10px; height:10px; border-radius:50%; background:currentColor; margin-right:5px; vertical-align:middle; position:relative; top:-1px}
+.cnt.e i{border-radius:2px; height:4px; width:12px}
+.cnt.f i{border-radius:2px}
+.cnt.pop{animation:cntPop .55s ease}
+@keyframes cntPop{0%{transform:scale(.85)}60%{transform:scale(1.09)}100%{transform:scale(1)}}
+.labnote{margin-top:10px; background:var(--gold-soft); border-radius:var(--r2); padding:10px 12px; font-size:14.5px; font-weight:600; line-height:1.5}
+.mini3{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:10px}
+.mini{background:var(--fill); border-radius:var(--r2); padding:8px 8px; min-width:0}
+.mini .mt{font-size:11.5px; font-weight:800; color:var(--quiet); line-height:1.3; margin-bottom:5px}
+.mini .mt small{display:block; font-size:10.5px; color:var(--faint); font-weight:600}
+.mgrid{display:grid; gap:3px; justify-content:start}
+.mtop,.mfront{grid-template-columns:repeat(3,26px)}
+.mside{grid-template-columns:repeat(2,26px)}
+.mc{width:26px; height:26px; border-radius:6px; background:var(--mint-soft); border:1.5px solid var(--mint); display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:800; color:var(--mint)}
+.mc.hi{background:var(--sky-soft); border-color:var(--sky); color:var(--sky)}
+.mc.emp{background:transparent; border:1.5px dashed var(--line)}
+.labbanner{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:linear-gradient(135deg, var(--mint-soft), var(--sky-soft)); border-radius:var(--r); padding:13px 15px; margin-top:12px; min-height:64px; border:1px solid var(--line)}
+.labbanner .big{font-size:30px; line-height:1}
+.labbanner .tt{flex:1; min-width:0; display:flex; flex-direction:column}
+.labbanner .t{font-size:16.5px; font-weight:800; font-family:Jua,Pretendard,sans-serif}
+.labbanner .m{font-size:12.5px; color:var(--quiet); font-weight:600; margin-top:1px}
+.labbanner .go{font-size:14px; font-weight:800; color:var(--mint); white-space:nowrap}
+.labviewsub{margin:4px 0 0; font-size:13.5px; color:var(--quiet); font-weight:600}
+.labfoot{margin:14px 2px 0; font-size:12.5px; color:var(--faint); text-align:center; font-weight:600}
 </style>
 </head>
 <body>
@@ -913,11 +971,13 @@ function renderNav(){
   var n=wrongKeys().length;
   bnav.innerHTML=
    '<div class="in">'+
-   '<button id="nav-home" class="'+(view.name!=='wrong'?'on':'')+'"><span class="ico">🏠</span>홈</button>'+
+   '<button id="nav-home" class="'+(view.name==='home'?'on':'')+'"><span class="ico">🏠</span>홈</button>'+
+   '<button id="nav-lab" class="'+(view.name==='lab'?'on':'')+'"><span class="ico">🧊</span>3D 도형</button>'+
    '<button id="nav-wrong" class="'+(view.name==='wrong'?'on':'')+'"><span class="ico">📓</span>오답노트'+(n?'<span class="nb">'+n+'</span>':'')+'</button>'+
    '<a class="hubexit" href="../"><span class="ico">📚</span>공부방</a>'+
    '</div>';
   document.getElementById('nav-home').onclick=function(){view={name:'home',filter:view.filter||'all',unit:null};qz=null;render()};
+  document.getElementById('nav-lab').onclick=function(){view={name:'lab',filter:view.filter||'all',unit:null,labShape:view.labShape||'cube'};qz=null;window.scrollTo(0,0);render()};
   document.getElementById('nav-wrong').onclick=function(){view={name:'wrong'};qz=null;render()};
 }
 
@@ -955,6 +1015,7 @@ function homeHTML(){
     '<h1 class="jua">📐 초5·6<br>수학 탐험대</h1>'+
     '</div><div class="starpill">⭐ <span class="jua">'+totalStars()+'</span> / 68</div></div>'+
     '<p class="sub">17단원 개념 + 난이도별 퀴즈 68문제 + 오답노트</p></header>'+
+    '<button class="labbanner" id="openlab"><span class="big">🧊</span><span class="tt"><span class="t">3D 도형관</span><span class="m">돌리고 · 전개도 접고 · 회전체 만들기</span></span><span class="go">열기 ›</span></button>'+
     '<div class="chips">'+chips+'</div>'+
     '<div class="plist">'+list+'</div>';
 }
@@ -967,6 +1028,8 @@ function lessonHTML(u){
     '<h2 class="jua">'+esc(u.title)+'</h2></header>';
   h+='<section class="card"><h3 class="jua">한 줄 비유</h3><div class="analogy">'+esc(u.analogy)+'</div></section>';
   h+='<section class="card"><h3 class="jua">그림으로 쏙쏙</h3><div class="hero">'+SVGS[u.id]()+'</div></section>';
+  var lu=LAB_UNITS[u.id];
+  if(lu){h+=LAB3D.labHTML({shapes:lu.shapes,init:lu.init,heading:'🧊 직접 돌려 보기'});if(lu.rev)h+=LAB3D.revHTML()}
   h+='<section class="card"><h3 class="jua">단계별 따라하기</h3><div class="steps">'+
     u.steps.map(function(st,i){return '<div class="step"><span class="n">'+(i+1)+'</span><p>'+esc(st)+'</p></div>'}).join('')+
     '</div></section>';
@@ -1044,10 +1107,15 @@ function quizResultHTML(){
 }
 
 function render(){
+  if(window.LAB3D)LAB3D.killAll();
   renderNav();
   if(qz){
     app.innerHTML=(qz.finished?quizResultHTML():quizHTML());
     bindQuiz();
+  }else if(view.name==='lab'){
+    app.innerHTML=labViewHTML();
+    document.getElementById('labback').onclick=function(){view={name:'home',filter:view.filter||'all',unit:null};window.scrollTo(0,0);render()};
+    LAB3D.mount(app);
   }else if(view.name==='home'&&view.unit){
     app.innerHTML=lessonHTML(view.unit);
     document.getElementById('lback').onclick=function(){view.unit=null;window.scrollTo(0,0);render()};
@@ -1056,11 +1124,14 @@ function render(){
       qz={mode:'unit',list:list,idx:0,correct:0,picked:null,finished:false,marks:[]};
       render();
     };
+    if(app.querySelector('[data-lab3d],[data-labrev]'))LAB3D.mount(app);
   }else if(view.name==='home'){
     app.innerHTML=homeHTML();
     document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){view.filter=c.getAttribute('data-f');render()}});
     document.querySelectorAll('.ucard').forEach(function(c){c.onclick=function(){
       view.unit=UNITS.find(function(x){return x.id===c.getAttribute('data-u')});window.scrollTo(0,0);render()}});
+    var ob=document.getElementById('openlab');
+    if(ob)ob.onclick=function(){view={name:'lab',filter:view.filter||'all',unit:null,labShape:'cube'};qz=null;window.scrollTo(0,0);render()};
   }else if(view.name==='wrong'&&qz!==null){
   }else{
     app.innerHTML=wrongHTML();
@@ -1117,6 +1188,691 @@ function bindQuiz(){
   };
 }
 
+/* ================= 🧊 3D 도형 실험실 (자체 구현 Canvas 2D 3D 엔진) ================= */
+var LAB3D=(function(){
+  var DEG=Math.PI/180;
+  function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]}
+  function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]]}
+  function mulS(a,s){return [a[0]*s,a[1]*s,a[2]*s]}
+  function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+  function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+  function vlen(a){return Math.sqrt(dot(a,a))}
+  function norm(a){var l=vlen(a)||1;return [a[0]/l,a[1]/l,a[2]/l]}
+  function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+
+  /* ---- 3D 행렬 (3x3 회전 + 이동) ---- */
+  function ident(){return {r:[1,0,0,0,1,0,0,0,1],t:[0,0,0]}}
+  function applyM(M,p){var r=M.r;return [r[0]*p[0]+r[1]*p[1]+r[2]*p[2]+M.t[0],r[3]*p[0]+r[4]*p[1]+r[5]*p[2]+M.t[1],r[6]*p[0]+r[7]*p[1]+r[8]*p[2]+M.t[2]]}
+  function mulM(A,B){var a=A.r,b=B.r,o=[0,0,0,0,0,0,0,0,0];for(var i=0;i<3;i++){for(var j=0;j<3;j++){o[i*3+j]=a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j]}}return {r:o,t:applyM(A,B.t)}}
+  function rotAxis(axis,ang,pivot){var k=norm(axis),c=Math.cos(ang),s=Math.sin(ang),x=k[0],y=k[1],z=k[2];
+    var r=[c+x*x*(1-c),x*y*(1-c)-z*s,x*z*(1-c)+y*s,
+           y*x*(1-c)+z*s,c+y*y*(1-c),y*z*(1-c)-x*s,
+           z*x*(1-c)-y*s,z*y*(1-c)+x*s,c+z*z*(1-c)];
+    var rp=[r[0]*pivot[0]+r[1]*pivot[1]+r[2]*pivot[2],r[3]*pivot[0]+r[4]*pivot[1]+r[5]*pivot[2],r[6]*pivot[0]+r[7]*pivot[1]+r[8]*pivot[2]];
+    return {r:r,t:[pivot[0]-rp[0],pivot[1]-rp[1],pivot[2]-rp[2]]}}
+
+  /* ---- 전개도(평면) → 접힌 입체 : 부모 면 기준 접기 트리 ---- */
+  function foldPolys(faces,t){
+    var mats=[],out=[];
+    for(var i=0;i<faces.length;i++){
+      var f=faces[i],M;
+      if(f.parent<0){M=ident()}
+      else{
+        var p1=[f.hinge[0],0,f.hinge[1]],p2=[f.hinge[2],0,f.hinge[3]];
+        var D=norm(sub(p2,p1)),mid=mulS(add(p1,p2),0.5);
+        var cx=0,cz=0;for(var k=0;k<f.pts.length;k++){cx+=f.pts[k][0];cz+=f.pts[k][1]}
+        cx/=f.pts.length;cz/=f.pts.length;
+        var N=sub([cx,0,cz],mid);N=sub(N,mulS(D,dot(N,D)));
+        var sgn=dot(cross(D,N),[0,1,0])>0?1:-1;
+        M=mulM(mats[f.parent],rotAxis(D,sgn*f.fold*DEG*(1-t),mid));
+      }
+      mats[i]=M;
+      out.push({p:f.pts.map(function(q){return applyM(M,[q[0],0,q[1]])}),c:f.c,k:'flat',sc:f.sc,sw:f.sw});
+    }
+    return out;
+  }
+  function edgesOf(faces){
+    var verts=[],grid={},edges=[],em={},i,j;
+    var TOL=3e-3,CELL=0.02;
+    function findV(p){
+      var gx=Math.floor(p[0]/CELL),gy=Math.floor(p[1]/CELL),gz=Math.floor(p[2]/CELL),a,b,c,arr,k,q,dx,dy,dz,best=-1;
+      for(dx=-1;dx<=1&&best<0;dx++)for(dy=-1;dy<=1&&best<0;dy++)for(dz=-1;dz<=1;dz++){
+        arr=grid[(gx+dx)+','+(gy+dy)+','+(gz+dz)];
+        if(!arr)continue;
+        for(k=0;k<arr.length;k++){q=verts[arr[k]];if(vlen(sub(q,p))<TOL){best=arr[k];break}}
+        if(best>=0)break;
+      }
+      if(best>=0)return best;
+      k=gx+','+gy+','+gz;if(!grid[k])grid[k]=[];grid[k].push(verts.length);verts.push(p);return verts.length-1;
+    }
+    for(i=0;i<faces.length;i++){
+      var P=faces[i].p;
+      for(j=0;j<P.length;j++){
+        var ia=findV(P[j]),ib=findV(P[(j+1)%P.length]);
+        if(ia===ib)continue;
+        var ek=ia<ib?ia+'|'+ib:ib+'|'+ia;
+        if(!em[ek]){em[ek]=1;edges.push([verts[ia],verts[ib]])}
+      }
+    }
+    return {edges:edges,verts:verts};
+  }
+  function polyGeom(faces,t){
+    var fs=foldPolys(faces,t),ev=edgesOf(fs);
+    return {faces:fs,lines:ev.edges,verts:ev.verts};
+  }
+  function makeBounds(G){
+    var pts=[],i,a;
+    G.faces.forEach(function(f){f.p.forEach(function(q){pts.push(q)})});
+    (G.lines||[]).forEach(function(l){l.forEach(function(q){pts.push(q)})});
+    (G.verts||[]).forEach(function(q){pts.push(q)});
+    if(!pts.length)return {c:[0,0,0],rad:1};
+    var mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+    for(i=0;i<pts.length;i++){for(a=0;a<3;a++){if(pts[i][a]<mn[a])mn[a]=pts[i][a];if(pts[i][a]>mx[a])mx[a]=pts[i][a]}}
+    var c=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2],rad=0;
+    for(i=0;i<pts.length;i++){var d=vlen(sub(pts[i],c));if(d>rad)rad=d}
+    return {c:c,rad:Math.max(rad,0.2)};
+  }
+
+  /* ---- 입체도형 전개도 정의 ---- */
+  function cuboidFaces(a,b,h){
+    return [
+      {pts:[[-a,-b],[a,-b],[a,b],[-a,b]],parent:-1,c:0},
+      {pts:[[-a,b],[a,b],[a,b+h],[-a,b+h]],parent:0,hinge:[-a,b,a,b],fold:90,c:1},
+      {pts:[[-a,-b],[a,-b],[a,-b-h],[-a,-b-h]],parent:0,hinge:[-a,-b,a,-b],fold:90,c:1},
+      {pts:[[a,-b],[a,b],[a+h,b],[a+h,-b]],parent:0,hinge:[a,-b,a,b],fold:90,c:2},
+      {pts:[[-a,-b],[-a,b],[-a-h,b],[-a-h,-b]],parent:0,hinge:[-a,-b,-a,b],fold:90,c:2},
+      {pts:[[-a,b+h],[a,b+h],[a,b+h+2*b],[-a,b+h+2*b]],parent:1,hinge:[-a,b+h,a,b+h],fold:90,c:3}
+    ];
+  }
+  function sqPrismFaces(s,H){
+    var q=s/2;
+    return [
+      {pts:[[-q,0],[q,0],[q,H],[-q,H]],parent:-1,c:1},
+      {pts:[[q,0],[3*q,0],[3*q,H],[q,H]],parent:0,hinge:[q,0,q,H],fold:90,c:2},
+      {pts:[[3*q,0],[5*q,0],[5*q,H],[3*q,H]],parent:1,hinge:[3*q,0,3*q,H],fold:90,c:1},
+      {pts:[[5*q,0],[7*q,0],[7*q,H],[5*q,H]],parent:2,hinge:[5*q,0,5*q,H],fold:90,c:2},
+      {pts:[[-q,H],[q,H],[q,H+2*q],[-q,H+2*q]],parent:0,hinge:[-q,H,q,H],fold:90,c:0},
+      {pts:[[-q,0],[q,0],[q,-2*q],[-q,-2*q]],parent:0,hinge:[-q,0,q,0],fold:90,c:3}
+    ];
+  }
+  function triPrismFaces(s,H){
+    var th=Math.sqrt(3)/2*s;
+    return [
+      {pts:[[-s/2,0],[s/2,0],[s/2,H],[-s/2,H]],parent:-1,c:1},
+      {pts:[[s/2,0],[3*s/2,0],[3*s/2,H],[s/2,H]],parent:0,hinge:[s/2,0,s/2,H],fold:120,c:2},
+      {pts:[[-3*s/2,0],[-s/2,0],[-s/2,H],[-3*s/2,H]],parent:0,hinge:[-s/2,0,-s/2,H],fold:120,c:2},
+      {pts:[[-s/2,0],[s/2,0],[0,-th]],parent:0,hinge:[-s/2,0,s/2,0],fold:90,c:0},
+      {pts:[[-s/2,H],[s/2,H],[0,H+th]],parent:0,hinge:[-s/2,H,s/2,H],fold:90,c:3}
+    ];
+  }
+  function pyramidFaces(s,H){
+    var a=s/2,alpha=Math.atan2(H,a)/DEG,l=Math.sqrt(H*H+a*a),fold=180-alpha;
+    return [
+      {pts:[[-a,-a],[a,-a],[a,a],[-a,a]],parent:-1,c:0},
+      {pts:[[-a,a],[a,a],[0,a+l]],parent:0,hinge:[-a,a,a,a],fold:fold,c:1},
+      {pts:[[-a,-a],[a,-a],[0,-a-l]],parent:0,hinge:[-a,-a,a,-a],fold:fold,c:1},
+      {pts:[[a,-a],[a,a],[a+l,0]],parent:0,hinge:[a,-a,a,a],fold:fold,c:2},
+      {pts:[[-a,-a],[-a,a],[-a-l,0]],parent:0,hinge:[-a,-a,-a,a],fold:fold,c:2}
+    ];
+  }
+  function triPyramidFaces(s,H){
+    var R=s/Math.sqrt(3),ri=s/(2*Math.sqrt(3));
+    var V0=[0,-R],V1=[-s/2,ri],V2=[s/2,ri];
+    var alpha=Math.atan2(H,ri)/DEG,l=Math.sqrt(H*H+ri*ri),fold=180-alpha;
+    function apexOf(A,B){
+      var mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2,dx=B[0]-A[0],dz=B[1]-A[1];
+      var nx=-dz,nz=dx;
+      if(nx*mx+nz*mz<0){nx=-nx;nz=-nz}
+      var ln=Math.sqrt(nx*nx+nz*nz)||1;nx/=ln;nz/=ln;
+      return [Math.round((mx+nx*l)*1e6)/1e6,mz+nz*l];
+    }
+    function side(A,B,c){return {pts:[A,B,apexOf(A,B)],parent:0,hinge:[A[0],A[1],B[0],B[1]],fold:fold,c:c}}
+    return [
+      {pts:[V0,V1,V2],parent:-1,c:0},
+      side(V1,V2,1),side(V2,V0,2),side(V0,V1,1)
+    ];
+  }
+
+  /* ---- 원기둥 : 옆면은 펴지고 접히는 벽, 두 밑면은 접선을 축으로 접히는 원 ---- */
+  function cylinderGeom(t){
+    var r=0.72,h=1.7,U=2*Math.PI*r,k=(1-t)/r,NU=36,NV=2,i,j;
+    function W(u,v){return [k<1e-6?u:Math.sin(k*u)/k,v,k<1e-6?0:(1-Math.cos(k*u))/k]}
+    var faces=[];
+    for(i=0;i<NU;i++){
+      var u0=U*i/NU,u1=U*(i+1)/NU;
+      for(j=0;j<NV;j++){
+        var v0=h*j/NV,v1=h*(j+1)/NV;
+        faces.push({p:[W(u0,v0),W(u1,v0),W(u1,v1),W(u0,v1)],c:1,k:'curve'});
+      }
+    }
+    var ua=U/2,phi=k*ua;
+    var T=[Math.cos(phi),0,Math.sin(phi)];
+    var A1=W(ua,h),A0=W(ua,0);
+    function cap(ang,A,sgn){
+      var M=rotAxis(T,ang,[0,0,0]),pts=[],NC=40,q,psi,du,dv;
+      for(q=0;q<NC;q++){
+        psi=2*Math.PI*q/NC;du=r*Math.sin(psi);dv=sgn*(r-r*Math.cos(psi));
+        pts.push(add(A,applyM(M,add(mulS(T,du),mulS([0,1,0],dv)))));
+      }
+      return pts;
+    }
+    var top=cap(90*DEG*(1-t),A1,1),bot=cap(-90*DEG*(1-t),A0,-1);
+    faces.push({p:top,c:0,k:'flat',sc:'peach',sw:3.2});
+    faces.push({p:bot,c:3,k:'flat',sc:'peach',sw:3.2});
+    var rimTop=[],rimBot=[];
+    for(i=0;i<=NU;i++){var u=U*i/NU;rimTop.push(W(u,h));rimBot.push(W(u,0))}
+    return {faces:faces,lines:[top.concat([top[0]]),bot.concat([bot[0]])],verts:[],keyLines:[rimTop,rimBot]};
+  }
+
+  /* ---- 원뿔 : 옆면은 부채꼴로 펴지고, 밑면 원은 접선을 축으로 접힘 ---- */
+  function coneGeom(t){
+    var r=0.78,L=2.15,h=Math.sqrt(L*L-r*r),sb0=r/L,beta0=Math.asin(sb0)/DEG,a0=2*Math.PI*sb0;
+    var sb=sb0+(1-sb0)*t,cb=Math.sqrt(Math.max(0,1-sb*sb));
+    function P(th,s){var phi=th/sb,rho=s*sb;return [rho*Math.sin(phi),(L-s)*cb,rho*Math.cos(phi)]}
+    var faces=[],NT=36,NS=4,i,j;
+    for(i=0;i<NT;i++){
+      var th0=a0*i/NT,th1=a0*(i+1)/NT;
+      for(j=0;j<NS;j++){
+        var s0=L*j/NS,s1=L*(j+1)/NS;
+        faces.push({p:[P(th0,s0),P(th1,s0),P(th1,s1),P(th0,s1)],c:1,k:'curve'});
+      }
+    }
+    var ta=a0/2,A=P(ta,L),phiA=ta/sb;
+    var T=[Math.cos(phiA),0,-Math.sin(phiA)];
+    var es=[sb*Math.sin(phiA),-cb,sb*Math.cos(phiA)];
+    var M=rotAxis(T,(90+beta0)*DEG*(1-t),[0,0,0]);
+    var cap=[],NC=40;
+    for(i=0;i<NC;i++){
+      var psi=2*Math.PI*i/NC,du=r*Math.sin(psi),dv=r-r*Math.cos(psi);
+      cap.push(add(A,applyM(M,add(mulS(T,du),mulS(es,dv)))));
+    }
+    faces.push({p:cap,c:0,k:'flat',sc:'peach',sw:3.2});
+    var apex=P(ta,0);
+    return {faces:faces,lines:[cap.concat([cap[0]])],verts:[apex],keyLines:[cap.concat([cap[0]])]};
+  }
+
+  /* ---- 쌓기나무 : 아래층 3×2(6개) + 위층 2개(가운데·오른쪽, 앞줄) = 8개 ---- */
+  var BLOCK_CELLS=(function(){var c=[],x,z;for(x=-1;x<=1;x++){for(z=-0.5;z<=0.5;z+=1){c.push([x,0.5,z])}}c.push([0,1.5,0.5]);c.push([1,1.5,0.5]);return c})();
+  function blocksGeom(){
+    var set={};BLOCK_CELLS.forEach(function(c){set[c[0]+','+c[1]+','+c[2]]=1});
+    function has(x,y,z){return !!set[x+','+y+','+z]}
+    var faces=[],s=0.5;
+    BLOCK_CELLS.forEach(function(c){
+      var x=c[0],y=c[1],z=c[2];
+      function P(dx,dy,dz){return [x+dx*s,y+dy*s,z+dz*s]}
+      if(!has(x,y+1,z))faces.push({p:[P(-1,1,-1),P(1,1,-1),P(1,1,1),P(-1,1,1)],c:3,k:'flat'});
+      if(!has(x,y-1,z))faces.push({p:[P(-1,-1,-1),P(1,-1,-1),P(1,-1,1),P(-1,-1,1)],c:0,k:'flat'});
+      if(!has(x,y,z+1))faces.push({p:[P(-1,-1,1),P(1,-1,1),P(1,1,1),P(-1,1,1)],c:1,k:'flat'});
+      if(!has(x,y,z-1))faces.push({p:[P(-1,-1,-1),P(1,-1,-1),P(1,1,-1),P(-1,1,-1)],c:1,k:'flat'});
+      if(!has(x+1,y,z))faces.push({p:[P(1,-1,-1),P(1,1,-1),P(1,1,1),P(1,-1,1)],c:2,k:'flat'});
+      if(!has(x-1,y,z))faces.push({p:[P(-1,-1,-1),P(-1,1,-1),P(-1,1,1),P(-1,-1,1)],c:2,k:'flat'});
+    });
+    var G={faces:faces};
+    var ev=edgesOf(faces);G.lines=ev.edges;G.verts=ev.verts;
+    return G;
+  }
+
+  /* ---- 회전체 만들기 : 평면도형을 축 주위로 0°→360° 회전 ---- */
+  var REV={
+    rect:{name:'직사각형 → 원기둥',hint:'직사각형을 세로 축으로 한 바퀴 돌리면 원기둥! 옆면은 직사각형이 휩쓸고 간 자리예요.',
+      pts:[[0,0],[0.85,0],[0.85,1.7],[0,1.7]]},
+    tri:{name:'직각삼각형 → 원뿔',hint:'직각삼각형을 세로 변(높이)을 축으로 한 바퀴 돌리면 원뿔! 빗변이 휩쓸고 간 자리가 옆면이 돼요.',
+      pts:[[0,0],[1.05,0],[0,1.7]]},
+    semi:{name:'반원 → 구',hint:'반원을 지름을 축으로 한 바퀴 돌리면 구! 구는 어느 방향에서 잘라도 단면이 원이에요.',
+      pts:(function(){var arr=[],a,r=1.0;for(a=90;a>=-90;a-=9){arr.push([r*Math.cos(a*DEG),Math.round(r*Math.sin(a*DEG)*1e6)/1e6])}return arr})()}
+  };
+  function revGeom(fig,sweepDeg){
+    var pts=REV[fig].pts,phi=sweepDeg*DEG,faces=[],steps=Math.max(1,Math.ceil(sweepDeg/12)),i,j;
+    function R(p,a){return [p[0]*Math.cos(a),p[1],p[0]*Math.sin(a)]}
+    if(sweepDeg>0.3){
+      for(i=0;i<pts.length;i++){
+        var A=pts[i],B=pts[(i+1)%pts.length];
+        if(A[0]<1e-6&&B[0]<1e-6)continue;
+        for(j=0;j<steps;j++){
+          var a0=phi*j/steps,a1=phi*(j+1)/steps;
+          faces.push({p:[R(A,a0),R(A,a1),R(B,a1),R(B,a0)],c:1,k:'curve'});
+        }
+      }
+    }
+    var cur=pts.map(function(p){return R(p,phi)});
+    faces.push({p:cur,c:3,k:'flat',sc:'peach',sw:3});
+    var start=pts.map(function(p){return R(p,0)});
+    return {faces:faces,lines:[],verts:[],dash:[start.concat([start[0]])]};
+  }
+
+  /* ---- 도형 목록 ---- */
+  var SHAPES={
+    cube:{name:'정육면체',note:'마주 보는 면이 서로 똑같고 평행해요! 손가락으로 빙글빙글 돌려 보세요!',net:true,counts:[8,12,6],
+      geom:function(t){return polyGeom(cuboidFaces(0.75,0.75,1.5),t)}},
+    cuboid:{name:'직육면체',note:'면 6개·모서리 12개·꼭짓점 8개! 뚜껑과 바닥처럼 서로 만나지 않는 두 면이 마주 보는 면이에요.',net:true,counts:[8,12,6],
+      geom:function(t){return polyGeom(cuboidFaces(1.0,0.62,1.3),t)}},
+    tri_prism:{name:'삼각기둥',note:'위아래 밑면은 똑같은 삼각형 2개, 옆면은 직사각형 3개! 면 5·모서리 9·꼭짓점 6개예요.',net:true,counts:[6,9,5],
+      geom:function(t){return polyGeom(triPrismFaces(1.45,1.6),t)}},
+    quad_prism:{name:'사각기둥',note:'밑면이 사각형인 기둥! 위아래 사각형 2개 + 옆면 4개 = 면 6개·모서리 12개·꼭짓점 8개예요.',net:true,counts:[8,12,6],
+      geom:function(t){return polyGeom(sqPrismFaces(1.0,1.6),t)}},
+    tri_pyramid:{name:'삼각뿔',note:'밑면 삼각형 1개 + 삼각형 옆면 3개! 뾰족한 꼭짓점 1개를 찾아보세요. 면 4·모서리 6·꼭짓점 4개예요.',net:true,counts:[4,6,4],
+      geom:function(t){return polyGeom(triPyramidFaces(1.7,1.5),t)}},
+    pyramid:{name:'사각뿔',note:'밑면 사각형 1개 + 삼각형 옆면 4개! 면 5·모서리 8·꼭짓점 5개예요.',net:true,counts:[5,8,5],
+      geom:function(t){return polyGeom(pyramidFaces(1.6,1.55),t)}},
+    cylinder:{name:'원기둥',note:'위아래 원 2개 + 옆면 1개! 옆면을 펼치면 직사각형이 되고, 그 가로는 밑면의 원주와 똑같아요!',net:true,counts:[0,2,3],
+      geom:cylinderGeom},
+    cone:{name:'원뿔',note:'밑면 원 1개 + 옆면 1개, 뾰족한 꼭짓점 1개! 옆면을 펼치면 부채꼴이 돼요.',net:true,counts:[1,1,2],
+      geom:coneGeom},
+    sphere:{name:'구',note:'어느 방향에서 봐도 동그랗고, 중심에서 표면까지 거리(반지름)가 어디든 똑같아요! 꼭짓점과 모서리는 0개!',net:false,counts:[0,0,1],
+      geom:function(){return {sphere:true,r:1.05}}},
+    blocks:{name:'쌓기나무',note:'위·앞·옆에서 보면 보이는 모양이 달라요! 위에서 보면 층수가 안 보이고, 위층이 덮은 아래층 나무는 숨었어요.',net:false,blocks:true,
+      geom:blocksGeom}
+  };
+
+  /* ---- 색 ---- */
+  function themeKey(){try{return matchMedia('(prefers-color-scheme: dark)').matches?'d':'l'}catch(e){return 'l'}}
+  function parseColor(str){
+    str=(str||'').trim();
+    if(str.charAt(0)==='#'){
+      if(str.length===4)return [parseInt(str[1]+str[1],16),parseInt(str[2]+str[2],16),parseInt(str[3]+str[3],16)];
+      return [parseInt(str.slice(1,3),16),parseInt(str.slice(3,5),16),parseInt(str.slice(5,7),16)];
+    }
+    var m=str.match(/rgba?\(([^)]+)\)/);
+    if(m){var q=m[1].split(',');return [parseInt(q[0],10)||0,parseInt(q[1],10)||0,parseInt(q[2],10)||0]}
+    return [120,120,120];
+  }
+  var PAL=null,palTheme='';
+  function getPalette(){
+    var cs=getComputedStyle(document.documentElement),v=function(n){return cs.getPropertyValue(n).trim()};
+    return {mint:parseColor(v('--mint')),sky:parseColor(v('--sky')),peach:parseColor(v('--peach')),gold:parseColor(v('--gold')),
+      stroke:parseColor(v('--stroke')),quiet:parseColor(v('--quiet')),ink:parseColor(v('--ink')),card:parseColor(v('--card')),ground:parseColor(v('--ground'))};
+  }
+  function rgba(c,a){return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'}
+  function shade(c,b){return [Math.min(255,Math.round(c[0]*b)),Math.min(255,Math.round(c[1]*b)),Math.min(255,Math.round(c[2]*b))]}
+  function mix(c1,c2,t){return [Math.round(c1[0]+(c2[0]-c1[0])*t),Math.round(c1[1]+(c2[1]-c1[1])*t),Math.round(c1[2]+(c2[2]-c1[2])*t)]}
+  function faceNormal(vp){
+    var a=vp[0],n=[0,0,1],i,u,v,cr;
+    for(i=1;i<vp.length-1;i++){
+      u=sub(vp[i],a);v=sub(vp[i+1],a);cr=cross(u,v);
+      if(vlen(cr)>1e-9){n=norm(cr);break}
+    }
+    return n;
+  }
+
+  /* ---- 그리기 ---- */
+  function drawShape(inst){
+    var cv=inst.canvas;
+    if(!cv||!cv.isConnected)return;
+    var W=cv.clientWidth,H=cv.clientHeight;
+    if(!W||!H)return;
+    var ctx=cv.getContext('2d');
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    var tk=themeKey();
+    if(!PAL||palTheme!==tk){PAL=getPalette();palTheme=tk}
+    var P=PAL;
+    var G=inst.kind==='shape'?SHAPES[inst.shape].geom(inst.fold):inst.geom();
+    var b=G.sphere?{c:[0,0,0],rad:G.r}:makeBounds(G);
+    var cy=Math.cos(inst.yaw),sy=Math.sin(inst.yaw),cp=Math.cos(inst.pitch),sp=Math.sin(inst.pitch);
+    var c=b.c,rad=b.rad;
+    var scale=Math.min(W*0.44,H*0.42)/rad;
+    function view(p){
+      var x=p[0]-c[0],y=p[1]-c[1],z=p[2]-c[2];
+      var x1=x*cy+z*sy,z1=-x*sy+z*cy;
+      var y2=y*cp-z1*sp,z2=y*sp+z1*cp;
+      return [x1,y2,z2];
+    }
+    function scr(q){return [W/2+q[0]*scale,H/2-q[1]*scale]}
+    var L=norm([-0.35,0.55,0.76]);
+    if(G.sphere){drawSphere(ctx,W,H,scale,view,scr,P,inst,G);return}
+    var list=[],i,j,f,vp,zc;
+    for(i=0;i<G.faces.length;i++){
+      f=G.faces[i];vp=new Array(f.p.length);zc=0;
+      for(j=0;j<f.p.length;j++){vp[j]=view(f.p[j]);zc+=vp[j][2]}
+      list.push({f:f,vp:vp,z:zc/f.p.length});
+    }
+    list.sort(function(a,b2){return a.z-b2.z});
+    var cols=[P.gold,P.mint,P.sky,P.peach];
+    for(i=0;i<list.length;i++){
+      var it=list[i];vp=it.vp;f=it.f;
+      var fa=inst.hl?0.42:(inst.kind==='rev'?0.60:(f.k==='curve'?1:0.94));
+      var n=faceNormal(vp);
+      var lit=0.80+0.28*Math.abs(dot(n,L));
+      var base=cols[f.c%4];
+      var fillC=shade(mix(base,P.card,0.5),lit);
+      ctx.beginPath();
+      for(j=0;j<vp.length;j++){var q=scr(vp[j]);if(j)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])}
+      ctx.closePath();
+      ctx.fillStyle=rgba(fillC,fa);
+      ctx.fill();
+      if(f.k==='curve'&&!f.sc&&fa>=0.9){ctx.strokeStyle=rgba(fillC,fa);ctx.lineWidth=1;ctx.lineJoin='round';ctx.stroke()}
+      if(f.k!=='curve'||f.sc){
+        var sc=f.sc?P[f.sc]:P.stroke;
+        ctx.strokeStyle=rgba(sc,f.k==='curve'?0.9:0.78);
+        ctx.lineWidth=f.sw||(inst.hl?1.3:1.8);
+        ctx.lineJoin='round';
+        ctx.stroke();
+      }
+    }
+    if(G.dash){
+      ctx.setLineDash([6,5]);ctx.strokeStyle=rgba(P.gold,0.95);ctx.lineWidth=2.2;
+      G.dash.forEach(function(poly){
+        ctx.beginPath();
+        poly.forEach(function(p,idx){var q=scr(view(p));if(idx)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+    }
+    if(G.keyLines){
+      ctx.strokeStyle=rgba(P.peach,0.95);ctx.lineWidth=3.4;ctx.lineCap='round';
+      G.keyLines.forEach(function(poly){
+        ctx.beginPath();
+        poly.forEach(function(p,idx){var q=scr(view(p));if(idx)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});
+        ctx.stroke();
+      });
+    }
+    if(inst.kind==='rev'){
+      var ymin=1e9,ymax=-1e9;
+      REV[inst.fig].pts.forEach(function(p){if(p[1]<ymin)ymin=p[1];if(p[1]>ymax)ymax=p[1]});
+      var a=scr(view([0,ymin-0.25,0])),b3=scr(view([0,ymax+0.25,0]));
+      ctx.setLineDash([5,5]);ctx.strokeStyle=rgba(P.quiet,0.8);ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b3[0],b3[1]);ctx.stroke();ctx.setLineDash([]);
+    }
+    if(inst.hl&&inst.kind==='shape'){
+      ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.strokeStyle=rgba(P.sky,0.95);ctx.lineWidth=3.2;
+      (G.lines||[]).forEach(function(line){
+        ctx.beginPath();
+        line.forEach(function(p,idx){var q=scr(view(p));if(idx)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});
+        ctx.stroke();
+      });
+      (G.verts||[]).forEach(function(p){
+        var q=scr(view(p));
+        ctx.beginPath();ctx.arc(q[0],q[1],6,0,6.2832);
+        ctx.fillStyle=rgba(P.gold,1);ctx.fill();
+        ctx.lineWidth=2;ctx.strokeStyle=rgba(P.card,1);ctx.stroke();
+      });
+    }
+  }
+  function drawSphere(ctx,W,H,scale,view,scr,P,inst,G){
+    var r=G.r,R=r*scale,cx=W/2,cy=H/2;
+    var g=ctx.createRadialGradient(cx-R*0.35,cy-R*0.4,R*0.1,cx,cy,R*1.02);
+    var base=mix(P.mint,P.card,0.45);
+    g.addColorStop(0,rgba(shade(base,1.18),0.95));
+    g.addColorStop(0.7,rgba(shade(base,0.86),0.95));
+    g.addColorStop(1,rgba(shade(base,0.66),0.95));
+    ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);ctx.fillStyle=g;ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle=rgba(P.stroke,0.85);ctx.stroke();
+    ctx.strokeStyle=rgba(P.card,0.85);ctx.lineWidth=1.6;
+    function poly(pts){
+      var started=false,k,v,q;
+      ctx.beginPath();
+      for(k=0;k<pts.length;k++){
+        v=view(pts[k]);
+        if(v[2]>=0){q=[W/2+v[0]*scale,H/2-v[1]*scale];if(started)ctx.lineTo(q[0],q[1]);else{ctx.moveTo(q[0],q[1]);started=true}}
+        else started=false;
+      }
+      ctx.stroke();
+    }
+    [-60,-30,0,30,60].forEach(function(deg){
+      var a=deg*DEG,rr=r*Math.cos(a),y=r*Math.sin(a),pts=[],k,t;
+      for(k=0;k<=48;k++){t=2*Math.PI*k/48;pts.push([rr*Math.cos(t),y,rr*Math.sin(t)])}
+      poly(pts);
+    });
+    for(var lon=0;lon<180;lon+=30){
+      var l=lon*DEG,pts=[],k,p2;
+      for(k=0;k<=48;k++){p2=2*Math.PI*k/48;pts.push([r*Math.sin(p2)*Math.cos(l),r*Math.cos(p2),r*Math.sin(p2)*Math.sin(l)])}
+      poly(pts);
+    }
+    if(inst.hl){
+      var c2=scr(view([0,0,0])),rv=view([0,0,r]),rs=[W/2+rv[0]*scale,H/2-rv[1]*scale];
+      ctx.setLineDash([5,4]);ctx.strokeStyle=rgba(P.gold,0.95);ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(c2[0],c2[1]);ctx.lineTo(rs[0],rs[1]);ctx.stroke();ctx.setLineDash([]);
+      ctx.beginPath();ctx.arc(c2[0],c2[1],6,0,6.2832);ctx.fillStyle=rgba(P.gold,1);ctx.fill();
+      ctx.lineWidth=2;ctx.strokeStyle=rgba(P.card,1);ctx.stroke();
+    }
+  }
+
+  /* ---- HTML ---- */
+  function countsHTML(id){
+    var S=SHAPES[id];
+    if(S.blocks)return '<span class="cnt f pop">🧱 쌓기나무 <b>8</b>개 (아래층 6 + 위층 2)</span><span class="cnt e pop">👀 보는 방향마다 모양이 달라요!</span>';
+    var c=S.counts;
+    return '<span class="cnt v pop"><i></i>꼭짓점 <b>'+c[0]+'</b>개</span>'+
+      '<span class="cnt e pop"><i></i>모서리 <b>'+c[1]+'</b>개</span>'+
+      '<span class="cnt f pop"><i></i>면 <b>'+c[2]+'</b>개'+(id==='sphere'?' (굽은 면)':'')+'</span>';
+  }
+  function blocksMiniHTML(){
+    return '<div class="mini3" hidden>'+
+      '<div class="mini"><div class="mt">위에서 본 모양<small>숫자 = 쌓인 나무 수</small></div><div class="mgrid mtop">'+
+        '<span class="mc">1</span><span class="mc">1</span><span class="mc">1</span>'+
+        '<span class="mc">1</span><span class="mc hi">2</span><span class="mc hi">2</span>'+
+      '</div></div>'+
+      '<div class="mini"><div class="mt">앞에서 본 모양<small>아래 3칸 + 위 2칸</small></div><div class="mgrid mfront">'+
+        '<span class="mc emp"></span><span class="mc hi"></span><span class="mc hi"></span>'+
+        '<span class="mc"></span><span class="mc"></span><span class="mc"></span>'+
+      '</div></div>'+
+      '<div class="mini"><div class="mt">옆에서 본 모양<small>왼쪽=앞 · 오른쪽=뒤</small></div><div class="mgrid mside">'+
+        '<span class="mc hi"></span><span class="mc emp"></span>'+
+        '<span class="mc"></span><span class="mc"></span>'+
+      '</div></div>'+
+    '</div>';
+  }
+  function labHTML(opt){
+    var shapes=opt.shapes,init=opt.init||shapes[0],S=SHAPES[init];
+    var chips='';
+    if(shapes.length>1){
+      chips='<div class="labshapes" role="tablist">'+shapes.map(function(id){
+        return '<button class="labchip'+(id===init?' on':'')+'" data-shape="'+id+'" role="tab" aria-selected="'+(id===init?'true':'false')+'">'+SHAPES[id].name+'</button>';
+      }).join('')+'</div>';
+    }
+    var hasCyl=shapes.indexOf('cylinder')>=0;
+    return '<section class="card lab3d" data-lab3d data-shapes="'+shapes.join(',')+'" data-init="'+init+'">'+
+      '<div class="labhead"><h3 class="jua">'+(opt.heading||'🧊 직접 돌려 보기')+'</h3><span class="labtip">손가락으로 돌려 보세요!</span></div>'+
+      '<div class="labstage"><canvas class="labcv" aria-label="3D 입체도형"></canvas>'+
+        '<div class="labhud"><span class="labname">'+S.name+'</span><span class="labstate">입체 모양</span></div></div>'+
+      chips+
+      '<div class="labctl">'+
+        '<button class="labbtn" data-view="front">정면</button>'+
+        '<button class="labbtn" data-view="top">위</button>'+
+        '<button class="labbtn" data-view="side">옆</button>'+
+        '<button class="labbtn on" data-rot="1" aria-pressed="true">🔄 자동 회전</button>'+
+      '</div>'+
+      '<div class="labctl"><button class="labbtn" data-hl="1" aria-pressed="false">🔍 꼭짓점·모서리·면 보기</button></div>'+
+      '<div class="labfold">'+
+        '<div class="labrow"><span class="labfoldlab">📄 전개도 접기 ↔ 펼치기</span><span class="labfoldval">입체 (0%)</span></div>'+
+        '<input type="range" class="labrange labfoldrange" min="0" max="100" step="1" value="0" aria-label="전개도 접기 펼치기">'+
+        '<div class="labrow labends"><span>접힌 입체</span><span>쫙 펼친 전개도</span></div>'+
+        '<div class="labnetnote" hidden>지금은 전개도예요 — 잘린 모서리가 두 줄로 보여요!</div>'+
+      '</div>'+
+      (hasCyl?'<div class="labcylkey" hidden>🟠 <b>밑면 둘레(원주)</b>가 <b>옆면 직사각형의 가로</b>와 딱 같아요 — 같은 주황색 선을 찾아보세요!</div>':'')+
+      '<div class="labcounts" hidden></div>'+
+      '<div class="labnote">'+S.note+'</div>'+
+      (shapes.indexOf('blocks')>=0?blocksMiniHTML():'')+
+    '</section>';
+  }
+  function revHTML(){
+    var init='rect';
+    return '<section class="card lab3d labrev" data-labrev data-init="'+init+'">'+
+      '<div class="labhead"><h3 class="jua">🔄 회전체 만들기</h3><span class="labtip">0°→360° 돌려 보세요!</span></div>'+
+      '<div class="labstage"><canvas class="labcv" aria-label="회전체 만들기"></canvas>'+
+        '<div class="labhud"><span class="labname">'+REV[init].name+'</span><span class="labstate labrevstate">회전 0°</span></div></div>'+
+      '<div class="labshapes">'+
+        '<button class="labchip on" data-fig="rect">직사각형 → 원기둥</button>'+
+        '<button class="labchip" data-fig="tri">직각삼각형 → 원뿔</button>'+
+        '<button class="labchip" data-fig="semi">반원 → 구</button>'+
+      '</div>'+
+      '<div class="labfold">'+
+        '<div class="labrow"><span class="labfoldlab">🔄 축을 중심으로 0° → 360°</span><span class="labrevval">0°</span></div>'+
+        '<input type="range" class="labrange labrevrange" min="0" max="360" step="1" value="0" aria-label="회전 각도">'+
+        '<div class="labrow labends"><span>0° 평면도형</span><span>180°</span><span>360° 완성!</span></div>'+
+      '</div>'+
+      '<div class="labctl"><button class="labbtn" data-revplay="1">▶ 한 바퀴 돌려 보기</button></div>'+
+      '<div class="labnote labrevnote">'+REV[init].hint+'</div>'+
+    '</section>';
+  }
+
+  /* ---- 인스턴스 ---- */
+  var live=[];
+  function killAll(){live.forEach(function(i){i.dead=true});live=[]}
+
+  function attachDrag(inst,cv){
+    var last=null,pid=null;
+    cv.addEventListener('pointerdown',function(e){
+      pid=e.pointerId;last={x:e.clientX,y:e.clientY};inst.dragging=true;inst.dirty=true;
+      try{cv.setPointerCapture(pid)}catch(_){}
+      if(e.cancelable)e.preventDefault();
+    });
+    cv.addEventListener('pointermove',function(e){
+      if(!inst.dragging||!last||e.pointerId!==pid)return;
+      var dx=e.clientX-last.x,dy=e.clientY-last.y;last={x:e.clientX,y:e.clientY};
+      inst.yaw+=dx*0.011;inst.pitch=clamp(inst.pitch+dy*0.011,-1.48,1.48);inst.dirty=true;
+    });
+    function up(e){if(e&&e.pointerId!==undefined&&e.pointerId!==pid)return;inst.dragging=false;last=null;try{cv.releasePointerCapture(pid)}catch(_){};pid=null}
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    cv.addEventListener('lostpointercapture',function(){inst.dragging=false;last=null;pid=null});
+  }
+
+  function makeShapeLab(el){
+    var ids=(el.getAttribute('data-shapes')||'cube').split(',');
+    var init=el.getAttribute('data-init')||ids[0];
+    var inst={kind:'shape',el:el,canvas:el.querySelector('canvas'),shape:init,fold:0,yaw:-0.62,pitch:0.36,auto:true,hl:false,dragging:false,dead:false,dirty:true,ids:ids};
+    var cv=inst.canvas;
+    var nameEl=el.querySelector('.labname'),stEl=el.querySelector('.labstate');
+    var foldBox=el.querySelector('.labfold'),foldRange=el.querySelector('.labfoldrange'),foldVal=el.querySelector('.labfoldval'),netNote=el.querySelector('.labnetnote');
+    var countsEl=el.querySelector('.labcounts'),noteEl=el.querySelector('.labnote'),miniEl=el.querySelector('.mini3');
+    var rotBtn=el.querySelector('[data-rot]'),hlBtn=el.querySelector('[data-hl]'),cylKey=el.querySelector('.labcylkey');
+    function refreshCounts(){
+      if(inst.hl){countsEl.hidden=false;countsEl.innerHTML=countsHTML(inst.shape)}else countsEl.hidden=true;
+    }
+    function applyShape(id){
+      inst.shape=id;inst.fold=0;inst.dirty=true;
+      if(foldRange)foldRange.value='0';
+      var S=SHAPES[id];
+      nameEl.textContent=S.name;if(noteEl)noteEl.textContent=S.note;stEl.textContent='입체 모양';
+      el.querySelectorAll('.labchip[data-shape]').forEach(function(c){
+        var on=(c.getAttribute('data-shape')===id);
+        c.classList.toggle('on',on);c.setAttribute('aria-selected',on?'true':'false');
+      });
+      if(foldBox){
+        if(S.net){foldBox.classList.remove('off');foldRange.disabled=false;foldVal.textContent='입체 (0%)'}
+        else{foldBox.classList.add('off');foldRange.disabled=true;foldVal.textContent='전개도가 없어요'}
+        if(netNote)netNote.hidden=true;
+      }
+      if(cylKey)cylKey.hidden=(id!=='cylinder');
+      if(miniEl)miniEl.hidden=(id!=='blocks');
+      refreshCounts();
+    }
+    el.querySelectorAll('.labchip[data-shape]').forEach(function(c){c.onclick=function(){applyShape(c.getAttribute('data-shape'))}});
+    el.querySelectorAll('[data-view]').forEach(function(b){
+      b.onclick=function(){
+        var v=b.getAttribute('data-view');
+        inst.auto=false;syncRot();
+        if(v==='front'){inst.yaw=0;inst.pitch=0}
+        else if(v==='top'){inst.yaw=0;inst.pitch=Math.PI/2-0.02}
+        else{inst.yaw=Math.PI/2;inst.pitch=0.06}
+        inst.dirty=true;
+        el.querySelectorAll('[data-view]').forEach(function(x){x.classList.toggle('on',x===b)});
+        setTimeout(function(){el.querySelectorAll('[data-view]').forEach(function(x){x.classList.remove('on')})},700);
+      };
+    });
+    function syncRot(){rotBtn.classList.toggle('on',inst.auto);rotBtn.setAttribute('aria-pressed',inst.auto?'true':'false')}
+    rotBtn.onclick=function(){inst.auto=!inst.auto;inst.dirty=true;syncRot()};
+    hlBtn.onclick=function(){
+      inst.hl=!inst.hl;hlBtn.classList.toggle('on',inst.hl);hlBtn.setAttribute('aria-pressed',inst.hl?'true':'false');
+      refreshCounts();inst.dirty=true;
+    };
+    if(foldRange)foldRange.oninput=function(){
+      inst.fold=parseInt(foldRange.value,10)/100;inst.dirty=true;
+      var pct=Math.round(inst.fold*100);
+      if(pct<=0){foldVal.textContent='입체 (0%)';stEl.textContent='입체 모양'}
+      else if(pct>=100){foldVal.textContent='쫙 펼친 전개도 (100%)';stEl.textContent='펼친 전개도'}
+      else{foldVal.textContent='접는 중… '+pct+'%';stEl.textContent='접는 중 '+pct+'%'}
+      if(netNote)netNote.hidden=!(inst.fold>0.04);
+    };
+    attachDrag(inst,cv);
+    function tick(){
+      if(inst.dead||!cv.isConnected)return;
+      if(inst.auto&&!inst.dragging){inst.yaw+=0.0105;inst.dirty=true}
+      if(inst.dirty){inst.dirty=false;try{drawShape(inst)}catch(err){if(window.console)console.error('lab3d',err)}}
+      requestAnimationFrame(tick);
+    }
+    applyShape(inst.shape);
+    live.push(inst);requestAnimationFrame(tick);
+    return inst;
+  }
+
+  function makeRevLab(el){
+    var init=el.getAttribute('data-init')||'rect';
+    var inst={kind:'rev',el:el,canvas:el.querySelector('canvas'),fig:init,sweep:0,yaw:-0.55,pitch:0.34,auto:true,dragging:false,dead:false,dirty:true,playing:null};
+    inst.geom=function(){return revGeom(inst.fig,inst.sweep)};
+    var cv=inst.canvas;
+    var nameEl=el.querySelector('.labname'),stEl=el.querySelector('.labrevstate'),noteEl=el.querySelector('.labrevnote');
+    var range=el.querySelector('.labrevrange'),valEl=el.querySelector('.labrevval'),playBtn=el.querySelector('[data-revplay]');
+    function setSweep(v){inst.sweep=v;range.value=String(v);valEl.textContent=v+'°';stEl.textContent='회전 '+v+'°';inst.dirty=true}
+    function applyFig(id){
+      inst.fig=id;inst.playing=null;playBtn.textContent='▶ 한 바퀴 돌려 보기';playBtn.classList.remove('on');
+      nameEl.textContent=REV[id].name;if(noteEl)noteEl.textContent=REV[id].hint;
+      el.querySelectorAll('.labchip[data-fig]').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-fig')===id)});
+      setSweep(0);
+    }
+    el.querySelectorAll('.labchip[data-fig]').forEach(function(c){c.onclick=function(){applyFig(c.getAttribute('data-fig'))}});
+    range.oninput=function(){inst.playing=null;playBtn.textContent='▶ 한 바퀴 돌려 보기';playBtn.classList.remove('on');setSweep(parseInt(range.value,10)||0)};
+    playBtn.onclick=function(){
+      if(inst.playing){inst.playing=null;playBtn.textContent='▶ 한 바퀴 돌려 보기';playBtn.classList.remove('on');return}
+      inst.playing={t0:performance.now(),dur:2600};playBtn.textContent='⏹ 멈추기';playBtn.classList.add('on');setSweep(0);
+    };
+    attachDrag(inst,cv);
+    function tick(){
+      if(inst.dead||!cv.isConnected)return;
+      if(inst.playing){
+        var e=(performance.now()-inst.playing.t0)/inst.playing.dur;
+        if(e>=1){e=1;inst.playing=null;playBtn.textContent='▶ 한 바퀴 돌려 보기';playBtn.classList.remove('on')}
+        setSweep(Math.round(360*e));
+      }
+      if(inst.auto&&!inst.dragging){inst.yaw+=0.008;inst.dirty=true}
+      if(inst.dirty){inst.dirty=false;try{drawShape(inst)}catch(err){if(window.console)console.error('lab3d',err)}}
+      requestAnimationFrame(tick);
+    }
+    applyFig(inst.fig);
+    live.push(inst);requestAnimationFrame(tick);
+    return inst;
+  }
+
+  function mount(root){
+    killAll();
+    if(!root||!root.querySelectorAll)return;
+    root.querySelectorAll('[data-lab3d]').forEach(function(el){makeShapeLab(el)});
+    root.querySelectorAll('[data-labrev]').forEach(function(el){makeRevLab(el)});
+  }
+  function info(){
+    return live.map(function(i){
+      if(i.kind==='shape')return {kind:'shape',shape:i.shape,fold:i.fold,yaw:i.yaw,pitch:i.pitch,auto:i.auto,hl:i.hl,alive:i.canvas.isConnected&&!i.dead};
+      return {kind:'rev',fig:i.fig,sweep:i.sweep,yaw:i.yaw,pitch:i.pitch,auto:i.auto,alive:i.canvas.isConnected&&!i.dead};
+    });
+  }
+  window.addEventListener('resize',function(){live.forEach(function(i){i.dirty=true})});
+
+  return {mount:mount,killAll:killAll,info:info,labHTML:labHTML,revHTML:revHTML,SHAPES:SHAPES,REV:REV,geomOf:function(id,t){return SHAPES[id].geom(t)},_live:function(){return live}};
+})();
+
+/* ================= 🧊 3D 도형관 연결 ================= */
+var LAB_UNITS={
+  u3:{shapes:['cube','cuboid'],init:'cube'},
+  u4:{shapes:['tri_prism','quad_prism','tri_pyramid','pyramid'],init:'tri_prism'},
+  u5:{shapes:['cuboid','cube'],init:'cuboid'},
+  u6:{shapes:['blocks'],init:'blocks'},
+  u8:{shapes:['cylinder','cone','sphere'],init:'cylinder',rev:true}
+};
+var LAB_ALL=['cube','cuboid','tri_prism','quad_prism','tri_pyramid','pyramid','cylinder','cone','sphere','blocks'];
+function labViewHTML(){
+  var init=(LAB_ALL.indexOf(view.labShape)>=0)?view.labShape:'cube';
+  return '<header class="lhead">'+
+    '<button class="lback" id="labback">‹ 홈으로</button>'+
+    '<div class="badges"><span class="badge mint">3D 도형관</span><span class="badge sky">입체도형 · 전개도 · 회전체</span></div>'+
+    '<h2 class="jua">🧊 3D 도형관</h2>'+
+    '<p class="labviewsub">손가락으로 빙글빙글 돌리고, 전개도를 접었다 펴고, 회전체도 만들어 보세요!</p></header>'+
+    LAB3D.labHTML({shapes:LAB_ALL,init:init,heading:'🧊 입체도형 실험실'})+
+    LAB3D.revHTML()+
+    '<p class="labfoot">🖐️ 도형을 드래그하면 360° 돌아가요 · 슬라이더로 전개도와 회전체를 움직여 보세요</p>';
+}
 render();
 window.__QA__=function(){
   return {units:UNITS.map(function(u){return {id:u.id,g:u.g,cat:u.cat,title:u.title,
