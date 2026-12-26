@@ -6999,7 +6999,7 @@ function renderHomeworkBoardMode(area) {
   const hwData = getHwData();
   const bans = ['초·중등부(알림톡대상)', '수지중2', '예비고1(중3)', '수지중1', '한빛중2', '초등부', '고등부(제외)', '전체'];
 
-  const highBans = ['홍천고1', '현암고1', '현암고2', '수지고2', '죽전고2'];
+  const highBans = ['홍천고1', '현암고1', '현암고2', '고3'];
   let filtered = ALL_STUDENTS;
   if (activeHwBan === '초·중등부(알림톡대상)') {
     filtered = ALL_STUDENTS.filter(s => !highBans.includes(s.ban) && s.ban !== '선생님');
@@ -7140,7 +7140,7 @@ function copySingleAlimtalk(sName) {
 
 function copyAllAlimtalk() {
   const hwData = getHwData();
-  const highBans = ['홍천고1', '현암고1', '현암고2', '수지고2', '죽전고2'];
+  const highBans = ['홍천고1', '현암고1', '현암고2', '고3'];
   let filtered = ALL_STUDENTS;
   if (activeHwBan === '초·중등부(알림톡대상)') {
     filtered = ALL_STUDENTS.filter(s => !highBans.includes(s.ban) && s.ban !== '선생님');
