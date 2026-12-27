@@ -185,6 +185,11 @@ button{transition:transform .12s ease-out}
 }
 .bnav button.on{color:var(--mint)}
 .bnav .hubexit{flex:.85; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--quiet); font-size:12.5px; font-weight:800; text-decoration:none; position:relative}
+.bnav .hgr{flex:.85; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--quiet); font-size:12.5px; font-weight:800; position:relative}
+.bnav .hgr .ico{display:inline-block}
+.bnav .hgr.spin .ico{animation:hgrspin .6s linear}
+@keyframes hgrspin{from{transform:rotate(0deg)} to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.bnav .hgr.spin .ico{animation:none}}
 .bnav .ico{font-size:20px; line-height:1}
 .bnav .nb{
   position:absolute; top:2px; right:calc(50% - 34px); min-width:19px; height:19px; border-radius:999px;
@@ -992,6 +997,7 @@ function renderNav(){
    '<button id="nav-lab" class="'+(view.name==='lab'?'on':'')+'"><span class="ico">🧊</span>3D 도형</button>'+
    '<button id="nav-wrong" class="'+(view.name==='wrong'?'on':'')+'"><span class="ico">📓</span>오답노트'+(n?'<span class="nb">'+n+'</span>':'')+'</button>'+
    '<a class="hubexit" href="../"><span class="ico">📚</span>공부방</a>'+
+   '<button id="nav-refresh" class="hgr" type="button" aria-label="새로고침" title="최신 버전 새로고침" onclick="hgRefresh(this)"><span class="ico" aria-hidden="true">🔄</span>새로고침</button>'+
    '</div>';
   document.getElementById('nav-home').onclick=function(){view={name:'home',filter:view.filter||'all',unit:null};qz=null;render()};
   document.getElementById('nav-lab').onclick=function(){view={name:'lab',filter:view.filter||'all',unit:null,labShape:view.labShape||'cube'};qz=null;window.scrollTo(0,0);render()};
@@ -1894,6 +1900,13 @@ window.__QA__=function(){
   return {units:UNITS.map(function(u){return {id:u.id,g:u.g,cat:u.cat,title:u.title,
     quiz:u.quiz.map(function(Q){return {lv:Q.lv,q:Q.q,o:Q.o,a:Q.a,ex:Q.ex,svg:Q.svg||null}})}})};
 };
+</script>
+<script>
+/* 🔄 최신 버전 새로고침 — 저장된 기록(localStorage)은 그대로 두고 페이지만 새로 받아요 */
+function hgRefresh(btn){
+  if(btn) btn.classList.add('spin');
+  location.replace(location.pathname + '?_r=' + Date.now());
+}
 </script>
 </body>
 </html>

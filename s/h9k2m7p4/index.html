@@ -74,13 +74,26 @@ body{
 .card .go{flex:0 0 auto; color:var(--acc); font-size:30px; font-weight:800; line-height:1}
 
 .foot{margin-top:26px; padding:0 4px; color:var(--faint); font-size:14px; line-height:1.6}
+.mast-row{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+.mast-row > div{flex:1; min-width:0}
+.hgr{flex:0 0 auto; width:44px; height:44px; min-width:44px; border-radius:50%; border:2px solid var(--line); background:var(--card); color:var(--ink); box-shadow:0 2px 0 var(--line); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; transition:transform .12s ease-out, border-color .12s ease-out; -webkit-tap-highlight-color:transparent}
+.hgr .ico{display:inline-block; font-size:20px; line-height:1}
+.hgr:active{transform:scale(.94); border-color:var(--mint)}
+.hgr.spin .ico{animation:hgrspin .6s linear}
+@keyframes hgrspin{from{transform:rotate(0deg)} to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.hgr.spin .ico{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="mast">
-    <h1>📚 나만의 공부방</h1>
-    <p class="note">하고 싶은 과목을 골라요!</p>
+    <div class="mast-row">
+      <div>
+        <h1>📚 나만의 공부방</h1>
+        <p class="note">하고 싶은 과목을 골라요!</p>
+      </div>
+      <button id="hg-refresh" class="hgr" type="button" aria-label="새로고침" title="최신 버전 새로고침" onclick="hgRefresh(this)"><span class="ico" aria-hidden="true">🔄</span></button>
+    </div>
   </header>
 
   <nav class="cards" aria-label="과목 고르기">
@@ -114,5 +127,12 @@ body{
 
   <p class="foot">⭐ 받은 별과 📓 오답노트는 이 아이패드에 저절로 저장돼요.</p>
 </div>
+<script>
+/* 🔄 최신 버전 새로고침 — 저장된 기록(localStorage)은 그대로 두고 페이지만 새로 받아요 */
+function hgRefresh(btn){
+  if(btn) btn.classList.add('spin');
+  location.replace(location.pathname + '?_r=' + Date.now());
+}
+</script>
 </body>
 </html>
