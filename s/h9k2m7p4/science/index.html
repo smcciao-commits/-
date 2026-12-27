@@ -1316,7 +1316,7 @@ function renderNav(){
    '<button id="nav-wrong" class="'+(onWrong?'on':'')+'"><span class="ico">📓</span>오답노트'+(n?'<span class="nb">'+n+'</span>':'')+'</button>'+
    '<button id="nav-terms" class="'+(onTerms?'on':'')+'"><span class="ico">📖</span>용어장</button>'+
    '<a class="hubexit" href="../"><span class="ico">📚</span>공부방</a>'+
-   '<button id="nav-refresh" class="hgr" type="button" aria-label="새로고침 v2" title="최신 버전(v2) 새로고침" onclick="hgRefresh(this)"><span class="hir"><span class="ico" aria-hidden="true">🔄</span><span class="hv" aria-hidden="true">v2</span></span>새로고침</button>'+
+   '<button id="nav-refresh" class="hgr" type="button" aria-label="새로고침 v3" title="최신 버전(v3) 새로고침" onclick="hgRefresh(this)"><span class="hir"><span class="ico" aria-hidden="true">🔄</span><span class="hv" aria-hidden="true">v3</span></span>새로고침</button>'+
    '</div>';
   document.getElementById('nav-home').onclick=function(){ goHome(); };
   document.getElementById('nav-wrong').onclick=function(){ openWrong(); };
@@ -1612,8 +1612,8 @@ window.__QA__=function(){
 render();
 </script>
 <script>
-/* 🔄 최신 버전 새로고침 — 저장된 기록(localStorage)은 그대로 두고 페이지만 새로 받아요 (버전 배지 v2 · 완료 토스트) */
-var STUDYROOM_VERSION = 'v2';
+/* 🔄 최신 버전 새로고침 — 저장된 기록(localStorage)은 그대로 두고 페이지만 새로 받아요 (버전 배지 v3 · 완료 토스트) */
+var STUDYROOM_VERSION = 'v3';
 function hgRefresh(btn){
   if(btn) btn.classList.add('spin');
   try{ sessionStorage.setItem('hg_refreshed', '1'); }catch(e){}

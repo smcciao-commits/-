@@ -98,8 +98,8 @@ body{
         <p class="note">하고 싶은 과목을 골라요!</p>
       </div>
       <div class="hgr-col">
-        <button id="hg-refresh" class="hgr" type="button" aria-label="새로고침 v2" title="최신 버전(v2) 새로고침" onclick="hgRefresh(this)"><span class="ico" aria-hidden="true">🔄</span></button>
-        <span class="verpill" aria-hidden="true">v2</span>
+        <button id="hg-refresh" class="hgr" type="button" aria-label="새로고침 v3" title="최신 버전(v3) 새로고침" onclick="hgRefresh(this)"><span class="ico" aria-hidden="true">🔄</span></button>
+        <span class="verpill" aria-hidden="true">v3</span>
       </div>
     </div>
   </header>
@@ -136,8 +136,8 @@ body{
   <p class="foot">⭐ 받은 별과 📓 오답노트는 이 아이패드에 저절로 저장돼요.</p>
 </div>
 <script>
-/* 🔄 최신 버전 새로고침 — 저장된 기록(localStorage)은 그대로 두고 페이지만 새로 받아요 (버전 배지 v2 · 완료 토스트) */
-var STUDYROOM_VERSION = 'v2';
+/* 🔄 최신 버전 새로고침 — 저장된 기록(localStorage)은 그대로 두고 페이지만 새로 받아요 (버전 배지 v3 · 완료 토스트) */
+var STUDYROOM_VERSION = 'v3';
 function hgRefresh(btn){
   if(btn) btn.classList.add('spin');
   try{ sessionStorage.setItem('hg_refreshed', '1'); }catch(e){}
