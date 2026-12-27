@@ -2124,6 +2124,8 @@ function wsApply(d, at, skipped) {
     list = wsScopeFilter(k, list);   /* v206: 8과 대화문 전용 어휘 제외 */
     for (var wi = 0; wi < list.length; wi++) { wsSplitEtym(list[wi]); h233NormalizeSchoolWord(k,list[wi]); }
     ALL_WORD_SETS[k] = { target: s.target || '전체', words: list };
+    var _ct = classSetTarget(k, s.target || '전체');   /* v256: 시트의 대상 반이 새 학년 이름이면 옛 이름으로 맞춘다(지금은 바뀌는 것 없음) */
+    if (_ct !== (s.target || '전체')) { ALL_WORD_SETS[k].rawTarget = s.target; ALL_WORD_SETS[k].target = _ct; }
     names[k] = 1; n++; w += list.length;
   }
   TOPEDU_WS = { count: n, words: w, at: at || '', skipped: Array.isArray(skipped) ? skipped : [], names: names };
@@ -2132,7 +2134,7 @@ function wsApply(d, at, skipped) {
 function wsCacheSave() {
   try {
     var sets = {};
-    for (var k in TOPEDU_WS.names) sets[k] = ALL_WORD_SETS[k];
+    for (var k in TOPEDU_WS.names) sets[k] = ALL_WORD_SETS[k].rawTarget ? { target: ALL_WORD_SETS[k].rawTarget, words: ALL_WORD_SETS[k].words } : ALL_WORD_SETS[k];
     localStorage.setItem(TOPEDU_WS_KEY, JSON.stringify({ sets: sets, at: TOPEDU_WS.at, skipped: TOPEDU_WS.skipped }));
   } catch (e) {}
 }
@@ -2594,6 +2596,10 @@ function getLiveRoomCode(ban) {
     '예비고1': 'YebiGo1',
     '현암고1': 'Hyeonam1',
     '현암고2': 'Hyeonam2',
+    '초6': 'Cho6',             /* v256: 새 학년 이름 — 없으면 모두 'Main' 한 방으로 겹친다 */
+    '수지중3': 'Suji3',
+    '고등반': 'Godeung',
+    '홍천고2': 'Hongcheon2',
     '고3': 'Go3',
     '선생님': 'Teacher',
     '전체': 'All'
@@ -2615,7 +2621,7 @@ function generateBattleQs(ban, dir, setNames) {
     var sName = allKeys[i];
     var sData = ALL_WORD_SETS[sName];
     if (Object.keys(want).length > 0 && !want[sName]) continue;
-    if (Object.keys(want).length === 0 && ban && sData.target && sData.target !== '전체' && sData.target.indexOf(ban) < 0 && sName.indexOf(ban) < 0) continue;
+    if (Object.keys(want).length === 0 && ban && sData.target && sData.target !== '전체' && sData.target.indexOf(classKey(ban)) < 0 && (sData.rawTarget || sName.indexOf(classKey(ban)) < 0)) continue;
     var wList = (sData && sData.words) || [];
     for (var j = 0; j < wList.length; j++) {
       var wObj = wList[j];
@@ -2729,7 +2735,7 @@ function sentSetsForBan(ban){
   return SENT_SETS.filter(function(s){
     if(!ban) return true;
     if(!s.bans || !s.bans.length) return true;   // 반 지정 없는 연습용 세트
-    return s.bans.indexOf(ban) >= 0;
+    return s.bans.indexOf(classKey(ban)) >= 0;
   });
 }
 function sentSetByName(n){
@@ -2798,8 +2804,306 @@ function getStudentProgressDB(ban, name){
    진도·연속학습·Day 완료 날짜가 새 반(고3) 화면에서 안 보이게 되는 것을 막는다.
    · 이 폰 저장소(localStorage) 안에서만 옛 키를 읽어 고3 키로 합친다(점수는 높은 쪽 유지). 옛 키는 지우지 않는다.
    · 서버 기록은 건드리지 않는다.  2027-01-01 학년 이름 일괄 변경 때도 이 표만 늘리면 같은 방식으로 이어받는다. */
-var CLASS_LEGACY_BANS = { '고3': ['수지고2', '죽전고2'] };
-function classLegacyBans(ban){ return CLASS_LEGACY_BANS[String(ban || '')] || []; }
+/* ====== [공용] v256: 2027 새 학년 반 이름 이어 주기 — 이 묶음은 index·reading·writing·listening·cats·edukids·harin 에 똑같이 들어 있다 ======
+   · 반 이름은 '사람을 구분하는 이름'(반|이름 열쇠 · 서버 저장)으로는 지금 이름을 그대로 쓰고,
+     '기능을 켜고 끄는 표'(홈 할 일 · 자기주도 · 숙제 계획 …)를 찾을 때만 classKey(반)으로 옛 이름을 찾는다.
+   · 표에 적힌 반 이름은 모두 2026년(옛) 이름이다. 새 표를 만들 때도 옛 이름으로 적고 classKey(반)으로 찾는다.
+   · 초6·수지중3·고등반·홍천고2·현암고2 는 새로 생기는 이름이라 이름만 보고 옛 반을 안다.
+   · 수지중1·수지중2 는 옛 이름이면서 새 이름이라 이름만으로는 알 수 없다. 서버 반 목록(getClasses·adminLogin)에
+     새 이름이 보일 때만 새 반으로 본다(classListSeen). 목록을 모르면 옛 이름 그대로 = 지금과 똑같다.
+   · 언제나 한 칸만 옮긴다(수지중3→수지중2 에서 멈춘다. 수지중1·풍덕초6 까지 내려가지 않는다). */
+var CLASS_LEGACY_BANS = {
+  '고3': ['수지고2', '죽전고2'],
+  '초6': ['초5'], '수지중1': ['풍덕초6'], '수지중2': ['수지중1'], '수지중3': ['수지중2'],
+  '고등반': ['예비고1'], '홍천고2': ['홍천고1'], '현암고2': ['현암고1']
+};
+var CLASS_GEN_KEY = 'topedu_class_gen_v256', CLASS_GEN = null;
+function classGen(){
+  if (!CLASS_GEN) {
+    try { CLASS_GEN = JSON.parse(localStorage.getItem(CLASS_GEN_KEY) || 'null'); } catch (e) { CLASS_GEN = null; }
+    if (!CLASS_GEN || typeof CLASS_GEN !== 'object') CLASS_GEN = {};
+    if (!Array.isArray(CLASS_GEN.l)) CLASS_GEN.l = [];
+  }
+  return CLASS_GEN;
+}
+function classHas(b){ return classGen().l.indexOf(b) >= 0; }
+/* 이 반 이름이 '새 학년 이름'으로 쓰이고 있는가 */
+function classIsNew(ban){
+  if (ban === '수지중1') return !!classGen().n1;
+  if (ban === '수지중2') return !!classGen().n2;
+  return ban !== '고3' && Object.prototype.hasOwnProperty.call(CLASS_LEGACY_BANS, String(ban || ''));
+}
+/* 기능 표를 찾을 때 쓰는 이름 — 새 이름이면 옛 이름(한 칸), 아니면 받은 값 그대로 */
+function classKey(ban){ return classIsNew(ban) ? CLASS_LEGACY_BANS[ban][0] : ban; }
+/* 이 폰 기록을 이어받을 옛 반 이름들 */
+function classLegacyBans(ban){ return (ban === '고3' || classIsNew(ban)) ? CLASS_LEGACY_BANS[ban] : []; }
+/* 옛 이름 → 지금 이름 (아직 안 바뀌었으면 그대로) */
+function classNow(old){
+  for (var n in CLASS_LEGACY_BANS) {
+    if (n === '고3' || CLASS_LEGACY_BANS[n][0] !== old) continue;
+    if (n === '수지중1' ? classGen().n1 : ((n === '수지중2' || n === '수지중3') ? classGen().n2 : classHas(n))) return n;
+  }
+  return old;
+}
+/* 서버 반 목록을 볼 때마다 부른다. 새 학년으로 바뀌었는지 판단이 달라졌으면 true */
+function classListSeen(list, day){
+  var l = [], g = classGen(), i, b;
+  for (i = 0; i < (list || []).length; i++) { b = String(list[i] || '').trim(); if (b && l.indexOf(b) < 0) l.push(b); }
+  if (l.length < 5) return false;              /* 덜 받은 목록으로는 판단하지 않는다 */
+  function has(x){ return l.indexOf(x) >= 0; }
+  if (!day) { var d = new Date(); day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var other = has('초6') || has('고등반') || has('홍천고2') || has('현암고2');
+  /* 새 이름이 하나도 없으면 아직 안 바꿨거나 되돌린 것 → 옛 이름 그대로 */
+  var none = !other && !has('수지중3');
+  /* 수지중2 가 새 반(옛 수지중1)인가: 수지중3 이 생겼고, 다른 새 이름도 있거나 새해가 지났을 때. 한 번 켜지면 유지 */
+  var n2 = !none && (!!g.n2 || (has('수지중3') && (other || day >= '2027-01-01')));
+  /* 수지중1 이 새 반(옛 풍덕초6)인가: 위에 더해 풍덕초6 이 목록에서 사라졌을 때(1/8 이후에는 새 풍덕초6 반이 생겨도) */
+  var n1 = n2 && (!!g.n1 || !has('풍덕초6') || day >= '2027-01-08');
+  var chg = n1 !== !!g.n1 || n2 !== !!g.n2 || (!none && l.join('|') !== g.l.join('|'));
+  CLASS_GEN = { l: l, n1: n1, n2: n2, at: day };
+  try { localStorage.setItem(CLASS_GEN_KEY, JSON.stringify(CLASS_GEN)); } catch (e) {}
+  return chg;
+}
+/* 화면에 보일 반 목록(옛 이름으로 적힌 것) → 지금 이름으로. 옛 이름 반이 따로 남아 있으면 그 반도 넣는다 */
+function classNowList(arr){
+  var out = [];
+  (arr || []).forEach(function (o) {
+    var n = classNow(o);
+    if (out.indexOf(n) < 0) out.push(n);
+    if (n !== o && classHas(o) && classKey(o) === o && out.indexOf(o) < 0) out.push(o);
+  });
+  return out;
+}
+/* ====== [공용] 끝 ====== */
+/* ---------- v256: 단어 세트 '대상 반' 맞추기 ----------
+   코드 안의 세트는 대상 반이 옛 이름으로 적혀 있어 그대로 두고, 시트에서 오는 세트의 대상 반만 옛 이름으로 맞춘다.
+   (세트 이름은 한 글자도 바꾸지 않는다. 시트의 원래 값은 rawTarget 에 남겨 폰 캐시에 그대로 저장한다) */
+var CLASS_OLD_SHEET_SETS = /^\[(수지중1|수지중2)\] (동아\(윤정미\) [678]과 (교과서 단어 전체|영영풀이)|2022개정 동아\(윤\) [78]과 본문 어휘|[78]과 영영풀이)$/;
+function classSetTarget(setName, target){
+  var t = String(target || ''), m = String(setName || '').match(CLASS_OLD_SHEET_SETS), ch = false;
+  var out = t.split(/([,，\/])/).map(function (x) {
+    var b = x.trim(), k;
+    if (!b || !Object.prototype.hasOwnProperty.call(CLASS_LEGACY_BANS, b) || b === '고3') return x;
+    k = m ? m[1] : classKey(b);          /* 2026년에 올린 수지중1·수지중2 세트는 이름표의 반이 주인이다 */
+    if (k === b) return x;
+    ch = true; return x.replace(b, k);
+  }).join('');
+  return ch ? out : target;
+}
+function classRetargetSets(){
+  try {
+    for (var k in (TOPEDU_WS.names || {})) {
+      var s = ALL_WORD_SETS[k]; if (!s) continue;
+      var raw = s.rawTarget || s.target, t = classSetTarget(k, raw);
+      s.target = t;
+      if (t !== raw) s.rawTarget = raw; else delete s.rawTarget;
+    }
+  } catch (e) {}
+}
+
+/* ---------- v256: 이 폰에 '반|이름' 으로 남은 기록을 새 반 이름으로 한 번만 옮겨 적는다 ----------
+   · 옛 기록은 지우지 않는다. 같은 자리에 새 기록이 이미 있으면 그것을 남긴다.
+   · 이름까지 같은 것만 옮기므로 한 폰을 형제가 같이 써도 섞이지 않는다.
+   · 진도·연속학습·Day 완료 날짜는 classMergeLegacyLocal 이 로그인할 때마다 합친다(점수는 높은 쪽). */
+var CLASS_MOVED_KEY = 'topedu_class_moved_v256';
+function classMoveLocalOnce(ban, name){
+  if (!ban || !name || !classIsNew(ban)) return false;
+  var old = CLASS_LEGACY_BANS[ban][0], mark = old + '>' + ban + '|' + name, moved = store(CLASS_MOVED_KEY) || {};
+  if (moved[mark]) return false;
+  function run(f){ try { f(); } catch (e) {} }
+  function setBan(v){
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+    var o = {}, k; for (k in v) o[k] = v[k];
+    if (o.ban === old) o.ban = ban;
+    if (o.b === old) o.b = ban;
+    return o;
+  }
+  /* 묶음 저장(한 칸에 여러 학생) — pre 로 시작하는 열쇠를 새 반 이름으로 복사 */
+  function map(key, conv){
+    run(function () {
+      var m = store(key), ch = false;
+      if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+      Object.keys(m).forEach(function (k) {
+        var nk = conv(k); if (!nk || nk === k) return;
+        if (typeof m[k] === 'number' && typeof m[nk] === 'number') { if (m[k] > m[nk]) { m[nk] = m[k]; ch = true; } return; }
+        if (m[nk] !== undefined) return;
+        m[nk] = setBan(m[k]); ch = true;
+      });
+      if (ch) store(key, m);
+    });
+  }
+  var a = old + '|' + name, b = ban + '|' + name;
+  function head(k){ return (k === a || k.indexOf(a + '|') === 0) ? b + k.slice(a.length) : ''; }
+  [EXW_TEST_KEY, RP_TEST_KEY, VQ_KEY, SHW_DONE_KEY, SS_ST_KEY, SS_SNAPS_KEY, 'topedu_writing_records_v1'].forEach(function (k) { map(k, head); });
+  map(HP_AUTO_KEY, function (k) { return (k.slice(10) === '|' + a) ? k.slice(0, 10) + '|' + b : ''; });
+  /* 따로따로 저장된 열쇠 — 새 열쇠가 없을 때만 복사 */
+  run(function () {
+    var i, ks = [], pre = [
+      ['topedu_wrong_' + old + '_' + name, 'topedu_wrong_' + ban + '_' + name, 1],
+      ['topedu_board_push_' + old + '_' + name, 'topedu_board_push_' + ban + '_' + name, 2],
+      ['topedu_dirpush_daily_' + old + '_' + name + '_', 'topedu_dirpush_daily_' + ban + '_' + name + '_', 0],
+      ['topedu_dirpush_ss_' + old + '_' + name + '_', 'topedu_dirpush_ss_' + ban + '_' + name + '_', 0]
+    ];
+    for (i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i));
+    ks.forEach(function (k) {
+      pre.forEach(function (p) {
+        if (String(k).indexOf(p[0]) !== 0) return;
+        var rest = k.slice(p[0].length);
+        if (p[2] === 1 && rest) return;
+        if (p[2] === 2 && rest && rest !== '_md') return;
+        if (localStorage.getItem(p[1] + rest) === null) localStorage.setItem(p[1] + rest, localStorage.getItem(k));
+      });
+    });
+  });
+  /* 연속학습의 최고 기록 · 마지막 완료일 · 알림 시간 설정 (날짜별 완료는 classMergeLegacyLocal 이 합친다) */
+  run(function () {
+    if (localStorage.getItem(streakKey(old, name)) === null) return;
+    var o = getStreakDB(old, name), c = getStreakDB(ban, name);
+    if (o.best > c.best) c.best = o.best;
+    if (String(o.lastDone || '') > String(c.lastDone || '')) c.lastDone = o.lastDone;
+    if (!c.notif.enabled) c.notif = o.notif;
+    saveStreakDB(ban, name, c);
+  });
+  /* 아직 서버에 못 올라간 기록·거절된 기록 — 새 반 이름으로 바꿔야 서버가 받는다 */
+  run(function () {
+    var q = saveQueueAll(), ch = false;
+    q.forEach(function (e) { if (e && e.ban === old && e.name === name) { e.ban = ban; e.next = 0; ch = true; } });
+    if (ch) saveQueueSet(q);
+  });
+  run(function () {
+    var r = saveRejectAll(), ch = false;
+    r.forEach(function (e) { if (e && e.ban === old && e.name === name) { e.ban = ban; e.next = 0; ch = true; } });
+    if (ch) saveRejectSet(r);
+  });
+  run(function () {        /* 듣기평가 화면의 보내기 대기 */
+    var q = store('topedu_listening_queue'), ch = false;
+    if (!Array.isArray(q)) return;
+    q.forEach(function (it) {
+      var b0; try { b0 = JSON.parse(it.body); } catch (e) { return; }
+      if (b0 && b0.ban === old && b0.name === name) { b0.ban = ban; it.body = JSON.stringify(b0); ch = true; }
+    });
+    if (ch) store('topedu_listening_queue', q);
+  });
+  /* 시트에서 받아 둔 내 기록 · 예전 공용 스냅샷 · 다른 화면(서술형·듣기·읽기)의 로그인 정보 */
+  run(function () {
+    var ch = false;
+    (TOPEDU_MY_ROWS || []).forEach(function (r) { if (r && String(r.b || '') === old && String(r.n || '') === name) { r.b = ban; ch = true; } });
+    if (ch) localStorage.setItem('topedu_myrows_v221', JSON.stringify(TOPEDU_MY_ROWS));
+  });
+  [SS_SNAP_KEY, 'topedu_push_state', 'topedu_writing_user_v1', 'topedu_writing_last', 'topedu_listening_user_v1', 'topedu_reading_user', 'last_user', 'topedu_student'].forEach(function (k) {
+    run(function () { var v = store(k); if (v && typeof v === 'object' && v.name === name && v.ban === old) store(k, setBan(v)); });
+  });
+  moved = store(CLASS_MOVED_KEY) || {}; moved[mark] = Date.now(); store(CLASS_MOVED_KEY, moved);
+  return true;
+}
+
+/* ---------- v256: 선생님 화면 — 옛 반 이름으로 남은 줄을 지금 반 학생에게 붙인다 ----------
+   명단에 '옛 반|이름'은 없고 '새 반|이름'이 있을 때만(= 반 이름이 실제로 바뀐 학생만) 새 반으로 읽는다. */
+var CLASS_ROSTER = { src: null, m: {} };
+function classRowBan(ban, name){
+  var n = classNow(ban);
+  if (n === ban) return ban;
+  if (CLASS_ROSTER.src !== TOPEDU_ALL_STUDENTS) {
+    CLASS_ROSTER = { src: TOPEDU_ALL_STUDENTS, m: {} };
+    (TOPEDU_ALL_STUDENTS || []).forEach(function (s) { if (s) CLASS_ROSTER.m[s.ban + '|' + s.name] = 1; });
+  }
+  return (!CLASS_ROSTER.m[ban + '|' + name] && CLASS_ROSTER.m[n + '|' + name]) ? n : ban;
+}
+function classRowsFix(rows){
+  (rows || []).forEach(function (r) { if (r && r.b && r.n) { var b = classRowBan(r.b, r.n); if (b !== r.b) r.b = b; } });
+  return rows;
+}
+/* '반|이름' 또는 '틀린개수:반|이름' 열쇠 → 지금 반 이름 */
+function classRowKey(k){
+  var p = String(k).match(/^(틀린개수:)?([^|]+)\|([^|]+)(\|[\s\S]*)?$/);
+  if (!p) return k;
+  var b = classRowBan(p[2], p[3]);
+  return b === p[2] ? k : ((p[1] || '') + b + '|' + p[3] + (p[4] || ''));
+}
+function classKeysFix(o){
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+  Object.keys(o).forEach(function (k) {
+    var nk = classRowKey(k); if (nk === k) return;
+    if (o[nk] === undefined) o[nk] = o[k];
+    else if (o[nk] && o[k] && typeof o[nk] === 'object' && typeof o[k] === 'object') { for (var x in o[k]) if (o[nk][x] === undefined) o[nk][x] = o[k][x]; }
+    else if (typeof o[nk] === 'string' && typeof o[k] === 'string' && /^\d{4}-\d{2}-\d{2} /.test(o[k]) && o[k] > o[nk]) o[nk] = o[k];
+    delete o[k];
+  });
+  return o;
+}
+/* 숙제체크 서버 응답 */
+function classHwFix(d){
+  if (!d || typeof d !== 'object') return d;
+  ['check', 'tsCheck', 'memo', 'tsMemo', 'tsSent'].forEach(function (f) { classKeysFix(d[f]); });
+  if (Array.isArray(d.sent)) d.sent = d.sent.map(classRowKey); else classKeysFix(d.sent);
+  return d;
+}
+/* 이 폰에 남은 숙제체크·틀린 개수·문자 보냄 표시 (명단을 받은 뒤, 여러 번 해도 결과가 같다) */
+function classTeacherFix(){
+  try {
+    if (!classGen().n2 && !classHas('초6') && !classHas('고등반') && !classHas('홍천고2') && !classHas('현암고2')) return;
+    [HWC_KEY2, HWC_MEMO_KEY, HWC_SMS_KEY].forEach(function (k) {
+      var all = store(k); if (!all || typeof all !== 'object') return;
+      Object.keys(all).forEach(function (d) { classKeysFix(all[d]); });
+      store(k, all);
+    });
+    var ts = store(HWS_TS_KEY);
+    if (ts && typeof ts === 'object') {
+      Object.keys(ts).forEach(function (k) {
+        var m = k.match(/^([cms]\|\d{4}-\d{2}-\d{2}\|)([\s\S]+)$/); if (!m) return;
+        var nk = m[1] + classRowKey(m[2]); if (nk === k) return;
+        if (!ts[nk] || ts[k] > ts[nk]) ts[nk] = ts[k];
+        delete ts[k];
+      });
+      store(HWS_TS_KEY, ts);
+    }
+    hwsQ();
+    (HWS.q || []).forEach(function (o) {
+      if (!o) return;
+      if (o.ban && o.name) o.ban = classRowBan(o.ban, o.name);
+      if (o.op === 'm' && o.group) o.group = classRowKey(o.group);
+    });
+    hwsQSave();
+    classRowsFix(TOPEDU_DB_ROWS); TOPEDU_DB_DAYMAP = null;
+    classKeysFix(STREAK_BOARD);
+    Object.keys(STREAK_BOARD).forEach(function (k) { var r = STREAK_BOARD[k]; if (r && r.b && r.n) r.b = classRowBan(r.b, r.n); });
+  } catch (e) {}
+}
+
+/* 서버 반 목록을 받았을 때 — 새 학년으로 바뀐 것을 처음 알게 되면 세트 대상 반을 다시 맞춘다 */
+function classSeen(list){
+  var ch = false;
+  try { ch = classListSeen(list); if (ch) classRetargetSets(); } catch (e) {}
+  return ch;
+}
+/* 로그인한 이름이 수지중1·수지중2·수지중3 인데 '새 학년'인지 아직 모르는 폰 — 하루 한 번만 반 목록을 확인한다 */
+function classAskOnce(me){
+  try {
+    if (!me || !(me.ban === '수지중3' ? !classGen().n2 : ((me.ban === '수지중1' || me.ban === '수지중2') && !classIsNew(me.ban)))) return;
+    var t = tdKey();
+    if (t < '2026-12-29' || t > '2027-12-31' || localStorage.getItem('topedu_class_ask_v256') === t) return;
+    srvCall('getClasses', []).then(function (r) {
+      try { localStorage.setItem('topedu_class_ask_v256', t); } catch (e) {}
+      if (!classSeen(r && r.classes) || !classIsNew(me.ban)) return;
+      if (!S.cred || S.cred.ban !== me.ban || S.cred.name !== me.name) return;
+      classMergeLegacyLocal(me.ban, me.name);
+      S.home = buildStudentHome(S.cred);
+      if (document.getElementById('btn_app_refresh')) showHome();
+    }).catch(function () {});
+  } catch (e) {}
+}
+/* 저장된 반 이름으로 로그인이 거절됐을 때 — 반 이름이 바뀐 것이면 새 반 이름의 로그인 정보를, 아니면 null 을 준다 */
+function classNextCred(c){
+  if (!c || !c.ban || !c.name) return Promise.resolve(null);
+  var k, known = false;
+  for (k in CLASS_LEGACY_BANS) if (k !== '고3' && CLASS_LEGACY_BANS[k][0] === c.ban) known = true;
+  if (!known) return Promise.resolve(null);
+  return call('getClasses').then(function (r) {
+    classSeen(r && r.classes);
+    var n = classNow(c.ban);
+    return n === c.ban ? null : { ban: n, name: c.name, pw: c.pw };
+  });
+}
 function classMergeLegacyLocal(ban, name){
   var olds = classLegacyBans(ban);
   if (!ban || !name || !olds.length) return;
@@ -2861,6 +3165,7 @@ function classMergeLegacyLocal(ban, name){
       if (ch2) { try { store(mk2, mp); } catch (e3) {} }
     });
   } catch (e) {}
+  try { classMoveLocalOnce(ban, name); } catch (e4) {}   /* v256: 나머지 기록(오답·숙제 완료·이어하기·보내기 대기 …)은 한 번만 */
 }
 
 function saveStudentProgressDB(ban, name, setName, mode, score){
@@ -2985,7 +3290,7 @@ function saveQueuePending() { return saveQueueAll().filter(function (e) { return
    · → 이 폰에 보관하고, 학생 홈에 경고를 띄우며, 주기적으로(그리고 [다시 보내기]로) 다시 보낸다. */
 var SAVE_REJ_KEY = 'topedu_save_rejected_v186';
 function saveRejectAll() { try { var a = JSON.parse(localStorage.getItem(SAVE_REJ_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-function saveRejectSet(a) { try { localStorage.setItem(SAVE_REJ_KEY, JSON.stringify((a || []).slice(-60))); } catch (e) {} }
+function saveRejectSet(a) { try { localStorage.setItem(SAVE_REJ_KEY, JSON.stringify((a || []).slice(-200))); } catch (e) {} }
 function saveRejectKey(x) { return [x && x.ban, x && x.name, x && x.s, x && x.m, (x && x.on) || ''].join('|'); }
 function saveRejectPush(entry) {
   if (!entry) return;
@@ -3369,6 +3674,7 @@ function dbRestoreStudent(ban,name,force){
       TOPEDU_DB_RESTORE_AT[key] = Date.now() - 45000;   /* 15초 뒤 다음 홈 진입 때 다시 시도 */
       return;
     }
+    if (classIsNew(ban)) d.rows.forEach(function(r){ if (r && r.b && classLegacyBans(ban).indexOf(r.b) >= 0) r.b = ban; });   /* v256 */
     var rows = dbRowsFixDay(d.rows);   /* v249: 학생 폰에 되살릴 때도 세트 이름의 (YYYY-MM-DD)를 원래 날짜로 쓴다 — 선생님 화면(v216)과 같은 규칙 */
     /* v221: 명예의 전당 '내 이번 달 일수'를 세려면 내 시트 행이 필요하다 — 이 폰에 보관 */
     try {
@@ -3425,6 +3731,7 @@ function dbAdminPull(force, cb, auto){
   dbFetch(ask, function(d){
     if(TOPEDU_DB_WAIT === wait) TOPEDU_DB_WAIT = null;
     if(d && d.rows){
+      classRowsFix(d.rows);   /* v256: 옛 반 이름으로 남은 행 → 지금 반 학생 */
       if(d.partial === true && ask.since) d.rows = dbMergePartial(TOPEDU_DB_ROWS, dbRowsFixDay(d.rows));
       else TOPEDU_DB_FULL_AT = Date.now();
       TOPEDU_DB_SRV_AT = Number(d.at) || 0;
@@ -3697,7 +4004,7 @@ function irregTodayPinned(ban, name){
 }
 /* 홈 단어장 맨 위 카드 (초5·풍덕초6 전용) */
 function irregHomeCard(me){
-  if (!me || (me.ban !== '초5' && me.ban !== '풍덕초6')) return '';
+  if (!me || (classKey(me.ban) !== '초5' && classKey(me.ban) !== '풍덕초6')) return '';
   var t = null;
   try { t = irregToday(me.ban, me.name); } catch (e) { return ''; }
   if (!t || !t.it) return '';
@@ -3779,7 +4086,7 @@ function ch5CumDayOf(ban, name, setName, when){
   return rpNormDay(when || ((RP_DAY_OVERRIDE && RP_DAY_OVERRIDE.set === setName) ? RP_DAY_OVERRIDE.date : '') || tdKey());
 }
 function ch5CumMark(ban, name, setName, score, when){
-  if (String(ban || '') !== '초5' || !name || String(setName || '').indexOf(CH5_DAY_PREFIX) !== 0) return;
+  if (classKey(String(ban || '')) !== '초5' || !name || String(setName || '').indexOf(CH5_DAY_PREFIX) !== 0) return;
   var day = ch5CumDayOf(ban, name, setName, when);
   if (!day) return;
   try {
@@ -3800,7 +4107,7 @@ function ch5CumMark(ban, name, setName, score, when){
 }
 /* 시트 행에서 처음 받을 때만 채우는 기록 — 이 폰에 그날 기록이 있으면 그대로 둔다 */
 function ch5CumSeed(ban, name, setName, score, when){
-  if (String(ban || '') !== '초5' || !name || String(setName || '').indexOf(CH5_DAY_PREFIX) !== 0) return;
+  if (classKey(String(ban || '')) !== '초5' || !name || String(setName || '').indexOf(CH5_DAY_PREFIX) !== 0) return;
   var day = ch5CumDayOf(ban, name, setName, when);
   if (!day) return;
   try {
@@ -4000,7 +4307,7 @@ function ch5DailyInfo(ban, name){
 function ch5ReviewHintHtml(){
   try {
     var c = S.cred || {};
-    if (String(c.ban || '') !== '초5') return '';
+    if (classKey(String(c.ban || '')) !== '초5') return '';
     var nm = (W.set && W.set.name) || '';
     if (String(nm).indexOf(CH5_DAY_PREFIX) !== 0 || ch5IsReviewSetName(nm)) return '';
     var ref = (RP_DAY_OVERRIDE && RP_DAY_OVERRIDE.set === nm && RP_DAY_OVERRIDE.date) ? RP_DAY_OVERRIDE.date : tdKey();
@@ -4112,8 +4419,8 @@ function exwShortName(n){
   return n.replace(/^\[[^\]]*\]\s*/, '').slice(0, 12);
 }
 function examWordWin(ban, ds){
-  if (!ban || !EXW_BANS[ban] || typeof SS_EXAM === 'undefined' || !SS_EXAM[ban]) return null;
-  var ex = SS_EXAM[ban], d = ds || tdKey();
+  if (!ban || !EXW_BANS[classKey(ban)] || typeof SS_EXAM === 'undefined' || !SS_EXAM[classKey(ban)]) return null;
+  var ex = SS_EXAM[classKey(ban)], d = ds || tdKey();
   var until = ex.until || '';
   if (!until || d < EXW_START || d > until) return null;
   /* v165: 단어 묶음(영영풀이 묶음 제외) 전부의 matches — 홍천고1처럼 지문마다 묶음이 따로인 반 */
@@ -4202,7 +4509,7 @@ function rpNormDay(s){
   var m = String(s || '').trim().replace(/[.\/]/g, '-').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   return m ? (m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2)) : '';
 }
-function rpSetsOf(ban){ return RP_REPEAT[ban] || null; }
+function rpSetsOf(ban){ return RP_REPEAT[classKey(ban)] || null; }
 function rpTodaySet(ban, ds){
   var list = rpSetsOf(ban);
   if (!list || !list.length) return null;
@@ -4268,7 +4575,7 @@ function dailyPlan(me){
   var cred = me || S.cred || {};
   var ban = cred.ban, name = cred.name;
   if (!ban || !name || ban === '선생님') return null;
-  if (ban === '초5') {
+  if (classKey(ban) === '초5') {
     var d = null;
     try { d = ch5DailyInfo(ban, name); } catch(e){}
     /* v234: 초5 이하린·손해솔도 다른 초5 처럼 기본 일일학습(능률VOCA 2 Day)을 쓴다 */
@@ -4390,7 +4697,7 @@ function buildStudentHome(me){
       var wList = Array.isArray(sData) ? sData : (sData.words || []);
       var target = (!Array.isArray(sData) && sData.target) ? sData.target : (sName.indexOf('하린') >= 0 || sName.indexOf('ORT') >= 0 || sName.indexOf('Hand') >= 0 || sName.indexOf('Insight') >= 0 ? '초5' : '전체');
       var targets = target.split(/[,，\/]/).map(function(x) { return x.trim(); });
-      if (target === '전체' || ban === '선생님' || targets.indexOf(ban) >= 0 || sName.indexOf(ban) >= 0) {
+      if (target === '전체' || ban === '선생님' || targets.indexOf(classKey(ban)) >= 0 || (!sData.rawTarget && sName.indexOf(classKey(ban)) >= 0)) {
         var sp = getStudentProgressDB(ban, name);
         sets.push({
           type: '단어',
@@ -4416,16 +4723,16 @@ function buildStudentHome(me){
       }
     }
     /* v111: 초5반은 원장님이 정한 7묶음 순서로 목록을 보여 준다 */
-    if (ban === '초5') { try { sets = sortCh5Sets(sets); } catch(e){} }
+    if (classKey(ban) === '초5') { try { sets = sortCh5Sets(sets); } catch(e){} }
     /* v212: 초5·풍덕초6 목록 맨 위에 '불규칙 3단변화 Day 01~05' 묶음을 둔다 */
-    if (ban === '초5') { try { sets = irregFirst(sets); } catch(e){} }
+    if (classKey(ban) === '초5') { try { sets = irregFirst(sets); } catch(e){} }
     /* v236/v237: 풍덕초6(서호준) — 불규칙 3단변화 맨 위 + [예비중1] 동아(윤정미) → 비상(황종배) 1~8과 단어(·영영풀이) 과 순서대로 */
-    if (ban === '풍덕초6') { try { sets = yj1First(sets); sets = irregFirst(sets); } catch(e){} }
+    if (classKey(ban) === '풍덕초6') { try { sets = yj1First(sets); sets = irregFirst(sets); } catch(e){} }
     /* v215: 수지중1 목록 맨 위에 '예비중2 1~8과 단어·영영풀이' 묶음을 과 순서대로 */
     /* v227: 수지중1 단어책 맨 위에 '불규칙 3단변화 Day 01~05' (본문 책은 본문 구역에 그대로) */
-    if (ban === '수지중1') { try { sets = yj2First(sets); sets = irregFirst(sets); } catch(e){} }
+    if (classKey(ban) === '수지중1') { try { sets = yj2First(sets); sets = irregFirst(sets); } catch(e){} }
     /* v216: 수지중2 목록 맨 위에 '예비중3 Lesson 1~7 + Special Lesson 단어·영영풀이' 묶음 */
-    if (ban === '수지중2') { try { sets = yj3First(sets); } catch(e){} }
+    if (classKey(ban) === '수지중2') { try { sets = yj3First(sets); } catch(e){} }
     return { sets: sets, ban: ban, name: name, me: { ban: ban, name: name } };
 }
 /* 선생님 화면의 세트 목록 (이 기기의 단어 세트 기준) */
@@ -5061,7 +5368,7 @@ function fillDefaultClasses(sel){
   if(!sel) return 0;
   var have={}, made=0;
   [].slice.call(sel.options).forEach(function(o){ have[o.value]=1; });
-  TOPEDU_DEFAULT_CLASSES.forEach(function(c){
+  classNowList(TOPEDU_DEFAULT_CLASSES).forEach(function(c){
     if(have[c]) return;
     var o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); made++;
   });
@@ -5077,6 +5384,7 @@ function showLogin(){
   /* v166: 먼저 기본 10개 반을 바로 채워 둔다 (0초 표시) */
   var sel0=$('#ban'); fillDefaultClasses(sel0);
   call('getClasses').then(function(r){
+    classSeen(r&&r.classes);   /* v256: 새 학년 반 이름으로 바뀌었는지 알아 둔다 */
     var sel=$('#ban'); if(!sel) return;
     var arr=((r&&r.classes)||[]).filter(function(c){ return c && String(c).trim(); });
     if(!arr.length) return;                 /* 빈 응답 → 기본 목록 그대로 둔다 */
@@ -5105,7 +5413,7 @@ function showLogin(){
   $('#adm').onclick=showAdminLogin;
 }
 var TOPEDU_AUTH_BUSY = 0;
-function login(c){
+function login(c, _again){
   TOPEDU_AUTH_BUSY = 1;
   return wsEnsure().then(function(){ return call('studentLogin', c); }).then(function(r){
     TOPEDU_AUTH_BUSY = 0;
@@ -5120,7 +5428,19 @@ function login(c){
     try { btMaybeResume(); } catch(e){}
     /* v252: 방금 showHome 이 같은 기록을 읽기 시작했으면 또 읽지 않는다 */
     try { if (TOPEDU_DB_RESTORE_AT[_rk] === _rt) dbRestoreStudent(me.ban, me.name, true); } catch(e){}
+    classAskOnce(me);   /* v256 */
   }).catch(function(e){
+    /* v256: 시트에서 반 이름이 바뀐 날 — 저장된 옛 반 이름이 거절되면 새 반 이름으로 한 번만 다시 로그인한다 */
+    if (!_again && !(e && e.offline)) {
+      return classNextCred(c).then(function(nc){
+        if (nc) return login(nc, 1);
+        loginFail(c, e);
+      }, function(e2){ loginFail(c, (e2 && e2.offline) ? e2 : e); });
+    }
+    loginFail(c, e);
+  });
+}
+function loginFail(c, e){
     TOPEDU_AUTH_BUSY = 0;
     /* v103: 인터넷이 없으면 로그인을 막되, 이미 로그인해 둔 폰의 정보는 지우지 않는다 */
     if (e && e.offline) {
@@ -5132,7 +5452,6 @@ function login(c){
     store('cred', null); S.cred = null;
     showLogin();
     var er = $('#err'); if (er) er.textContent = errMsg(e);
-  });
 }
 /* 오프라인 안내 — 로그인 정보는 그대로 두고, 연결되면 다시 시도 */
 function showOffline(c, msg){
@@ -5581,7 +5900,7 @@ function drawOwlWarnCard(name, note){
 function openReadingApp(mode) {
   var b = (S.cred ? S.cred.ban : (S.home && S.home.me ? S.home.me.ban : ''));
   var n = (S.cred ? S.cred.name : (S.home && S.home.me ? S.home.me.name : ''));
-  var c = (b === '예비고1' ? '예비고1-13' : b);
+  var c = (classKey(b) === '예비고1' ? '예비고1-13' : classKey(b));
   /* v214: 기말 본문·외부지문 정리 — reading.html에는 지금 예비고1 빠바 지문만 있다 */
   var p = '7';
   var m = (Number(mode) >= 1 && Number(mode) <= 5) ? '&mode=' + Number(mode) : '';
@@ -5613,7 +5932,7 @@ function lsListeningBest() {
   try { return JSON.parse(localStorage.getItem('topedu_listening_v1') || '{}') || {}; } catch (e) { return {}; }
 }
 function drawListeningCard(me) {
-  if (!me || (me.ban !== '예비고1' && me.ban !== '선생님')) return '';
+  if (!me || (classKey(me.ban) !== '예비고1' && me.ban !== '선생님')) return '';
   var best = lsListeningBest(), done = 0, total = 24, hi = 0;
   Object.keys(best).forEach(function (k) {
     done++;
@@ -5712,7 +6031,13 @@ var HWC_CLASS_ITEMS = {
 };
 /* 자동 발송 스위치 — 원장님이 켜라고 하시기 전까지 false 로 둡니다. */
 var HWC_SMS_AUTO = false;
-function hwcClassCfg(ban){ return HWC_CLASS_ITEMS[String(ban || '')] || null; }
+function hwcClassCfg(ban){
+  var k = String(classKey(ban) || ''), c = HWC_CLASS_ITEMS[k] || null, o, x;
+  if(!c || k === String(ban || '')) return c;
+  o = {}; for(x in c) o[x] = c[x];              /* v256: 항목은 그대로, 제목(학부모 문자)만 지금 반 이름으로 */
+  o.title = String(c.title).replace(k, String(ban));
+  return o;
+}
 /* 그 반의 항목 정보 [{name, short, max?, app?}] — 반별 설정이 없으면 공통 항목 */
 function hwcItemDefs(ban){
   var c = hwcClassCfg(ban);
@@ -5807,8 +6132,8 @@ function hwcWrongDef(ban){
   return null;
 }
 function hwcWrongTotal(ban, d){
-  var all = hwcWTotalAll();
-  if(Object.prototype.hasOwnProperty.call(all, ban)) return String(all[ban] == null ? '' : all[ban]).replace(/[^0-9]/g, '');
+  var all = hwcWTotalAll(), ck = classKey(ban);
+  if(Object.prototype.hasOwnProperty.call(all, ck)) return String(all[ck] == null ? '' : all[ck]).replace(/[^0-9]/g, '');
   d = d || hwcWrongDef(ban);
   return (d && d.total != null) ? String(d.total).replace(/[^0-9]/g, '') : '';
 }
@@ -5816,7 +6141,7 @@ function hwcWrongTotalSet(ban, v){
   var all = hwcWTotalAll();
   v = String(v == null ? '' : v).replace(/[^0-9]/g, '');
   if(v !== '') v = String(Math.min(999, parseInt(v, 10)));
-  all[ban] = v;
+  all[classKey(ban)] = v;
   store(HWC_WTOTAL_KEY, all);
 }
 /* 짧은 표기: -15/60 · 0/60 · -15개 · 0개 (총 문제수가 없으면 개수만) */
@@ -5939,6 +6264,8 @@ function hwcGroup(ban){
   if(/예비고/.test(ban)) return '예비고1';
   if(/중1/.test(ban)) return '중1';
   if(/중2/.test(ban)) return '중2';
+  if(/중3/.test(ban)) return '중3';          /* v256 */
+  if(ban === '고등반') return '고등반';     /* v256: 예비고1 이 따로 있던 것처럼 고등반도 따로 */
   if(/초/.test(ban)) return '초등';
   if(/고/.test(ban)) return '고등';
   return ban;
@@ -6249,7 +6576,7 @@ function hwcPanelHTML(date, items){
       h += '<div class="hwc-plab" style="margin-top:10px">🔢 ' + esc(w.ban) + ' 단어시험 총 문제수 <span style="font-weight:700">(비우면 총 문제수 없이 -15개로 표시)</span></div>';
       h += '<div class="hwc-prow"><input type="tel" inputmode="numeric" class="hwc-pin hwc-wtin" data-ban="' + esc(w.ban) + '" value="' + esc(wt) + '" maxlength="3" placeholder="예) 60 / 100" autocomplete="off"><button type="button" class="hwc-psave hwc-wtsave" data-ban="' + esc(w.ban) + '">저장</button></div>';
     });
-    h += '<div class="hwc-plab" style="margin-top:11px">공통 숙제 항목 (이름을 바꾸면 저장된 기록도 함께 옮겨져요 · 수지중1·수지중2·예비고1은 반별 고정 항목이라 여기서 안 바뀌어요)</div>';
+    h += '<div class="hwc-plab" style="margin-top:11px">공통 숙제 항목 (이름을 바꾸면 저장된 기록도 함께 옮겨져요 · ' + esc(['수지중1', '수지중2', '예비고1'].map(classNow).join('·')) + '은 반별 고정 항목이라 여기서 안 바뀌어요)</div>';
     h += '<div class="hwc-items">';
     items.forEach(function(it){
       h += '<div class="hwc-itemrow"><input type="text" class="hwc-item-in" data-old="' + esc(it) + '" value="' + esc(it) + '" maxlength="8">'
@@ -6274,6 +6601,9 @@ function renderHwCheck(){
   var day = hwcDayRaw(date);
   var list = hwcStudents().filter(function(s){ return HWC_FILTER === '전체' || hwcGroup(s.ban) === HWC_FILTER; });
   var chips = ['전체', '초등', '중1', '중2', '예비고1', '고등'];
+  var _hg = {}; hwcStudents().forEach(function(s){ _hg[hwcGroup(s.ban)] = 1; });
+  if(_hg['중3']) chips.splice(4, 0, '중3');
+  if(_hg['고등반']) chips.splice(chips.indexOf('예비고1'), _hg['예비고1'] ? 0 : 1, '고등반');
   HWC_APP = hwcAppBuild();
   /* v119: 반마다 항목이 달라서, 보이는 학생들의 ⭕ 항목을 합쳐 일괄 버튼을 만들어요(점수 항목 제외) */
   var bulkDefs = hwcUnionDefs(list).filter(function(d){ return !d.max && !d.wrong; });   /* v239: 틀린개수 칸도 일괄 ○/해제에서 빼요 */
@@ -7151,6 +7481,7 @@ function hwsPruneAbsent(d) {
 }
 function hwsMerge(d) {
   if (!d || !d.date) return false;
+  classHwFix(d);   /* v256 */
   var date = d.date, changed = false;
   var chk = d.check || {}, tsChk = d.tsCheck || {};
 
@@ -7417,9 +7748,9 @@ function bbBan() {
 function bbSees(bk, ban) {
   if (ban === '선생님') return true;
   if (!ban) return false;
-  if (bk.grade === '예비고1') return ban === '예비고1';
-  if (bk.grade === '중2') return /중2\s*$/.test(ban);
-  if (bk.grade === '중1') return /중1\s*$/.test(ban);
+  if (bk.grade === '예비고1') return classKey(ban) === '예비고1';
+  if (bk.grade === '중2') return /중2\s*$/.test(classKey(ban));
+  if (bk.grade === '중1') return /중1\s*$/.test(classKey(ban));
   return false;
 }
 function bbBooksFor(ban) { return BB_BOOKS.filter(function (b) { return bbSees(b, ban); }); }
@@ -8160,6 +8491,8 @@ function hofRank(ban, name) {
       var r = STREAK_BOARD[k];
       if (!r || !r.n) return;
       if (String(r.b || '') === String(ban) && String(r.n) === String(name)) return;
+      if (String(r.n) === String(name) && classIsNew(ban) && classLegacyBans(ban).indexOf(r.b) >= 0) return;   /* v256: 반 이름이 바뀌기 전의 내 기록 */
+      var _nk = classNow(r.b) + '|' + r.n; if (_nk !== k && STREAK_BOARD[_nk]) return;
       var t = String(r.t || '');
       var days = (t.indexOf(mon) === 0) ? Math.max(0, Number(r.md) || 0) : 0;
       if (days > 0) others++;
@@ -8302,7 +8635,7 @@ function bookShelfHtml(me){
   sets.forEach(function (s, i) {
     if (teach && tf) {
       var tg = String(s.target || '전체').split(/[,，\/]/).map(function (x) { return x.trim(); });
-      if (s.target && s.target !== '전체' && tg.indexOf(tf) < 0) return;
+      if (s.target && s.target !== '전체' && tg.indexOf(classKey(tf)) < 0) return;
     }
     items.push({ s: s, i: i, b: bsBookInfo(s.name) });
   });
@@ -8493,7 +8826,7 @@ function showHome(){
   /* v221: 🏆 성실왕 명예의 전당은 아래 3단 구역(자기주도 다음)에서 실시간 순위와 함께 그린다 */
 
   // 초등부 전용 '에듀키즈(edukids)' 독립 전용관 안내 카드
-  if (me.ban === '초5' || me.ban === '풍덕초6' || (me.ban === '선생님' && (S.tf === '초5' || S.tf === '풍덕초6' || !S.tf))) {
+  if (classKey(me.ban) === '초5' || classKey(me.ban) === '풍덕초6' || (me.ban === '선생님' && (classKey(S.tf) === '초5' || classKey(S.tf) === '풍덕초6' || !S.tf))) {
     _extra += '<div style="margin:10px 0 14px;padding:14px 16px;background:linear-gradient(135deg, #f3e8ff, #fce7f3);border:2px solid #c084fc;border-radius:18px;cursor:pointer;box-shadow:0 4px 14px rgba(124,77,255,0.15);" onclick="location.href=\'edukids.html\'">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;">' +
         '<div style="font-family:Maplestory,sans-serif;font-size:16px;font-weight:700;color:#4c1d95;">🎒 초등 전용 앱 \'에듀키즈 (edukids)\' 바로가기 →</div>' +
@@ -8506,8 +8839,8 @@ function showHome(){
   _extra += drawNotifCard(me);
 
   /* v214: 기말 본문·외부지문 정리 — 독해 배너는 지금 자료가 있는 예비고1(과 선생님 화면)에만 */
-  if (me.ban === '예비고1' || me.ban === '선생님') {
-  var rTitle = '📗 예비고1 빠바 13강 관계사 독해·변형 마스터';
+  if (classKey(me.ban) === '예비고1' || me.ban === '선생님') {
+  var rTitle = '📗 ' + (me.ban === '선생님' ? '예비고1' : me.ban) + ' 빠바 13강 관계사 독해·변형 마스터';
   var rSub = '13강 관계사의 이해 1 · 매운 음식·캠프 편지·극지 관광·쿨레쇼프·엑서게임 5지문 50제';
   if (me.ban === '선생님') {
     rTitle = '📗 지문·어법·변형 마스터 (예비고1 빠바)';
@@ -8522,7 +8855,7 @@ function showHome(){
 
   /* v86: ✍️ 내신 서술형(writing.html) 바로가기 — 로그인 세션 그대로 이어짐 */
   /* v118: writing.html은 중·고등부용 — 초등부(초5·풍덕초6)에서는 배너 숨김 */
-  if (me.ban !== '초5' && me.ban !== '풍덕초6' && me.ban !== '수지중1' && me.ban !== '수지중2') {   /* v214: 수지중1·2 기말 서술형 세트 정리 */
+  if (classKey(me.ban) !== '초5' && classKey(me.ban) !== '풍덕초6' && classKey(me.ban) !== '수지중1' && classKey(me.ban) !== '수지중2') {   /* v214: 수지중1·2 기말 서술형 세트 정리 */
   _extra += '<div style="margin:8px 0 12px;padding:12px 14px;background:linear-gradient(135deg,#f5f3ff,#faf5ff);border:2px solid #a78bfa;border-radius:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(139,92,246,0.14)" onclick="openWritingApp()">' +
     '<div><div style="font-family:Maplestory,sans-serif;font-weight:700;font-size:14.5px;color:#6d28d9">✍️ 내신 서술형 · 어순배열 마스터</div>' +
     '<div style="font-size:12px;color:#7c6a9c;margin-top:2px">어순배열 · 어형변화 · 조건영작 서술형 실전 훈련</div></div>' +
@@ -8534,7 +8867,7 @@ function showHome(){
   try { _extra += drawListeningCard(me); } catch(e){}
   _extra += drawLiveClassBanner(me.ban);
   /* v151: 🐱 캐츠 훈련관(cats.html)은 초등부 전체에게 똑같이 보여 줍니다 */
-  if (me.ban === '초5' || me.ban === '풍덕초6') {
+  if (classKey(me.ban) === '초5' || classKey(me.ban) === '풍덕초6') {
     _extra += '<div style="display:flex;gap:8px;margin:4px 0 12px">'+
       '<button class="btn" onclick="location.href=\'cats.html\'" style="flex:1.2;margin:0;background:linear-gradient(135deg,#7c4dff,#ec4899);color:#fff;font-weight:700">🐱 캐츠 훈련관</button>'+
       '<button class="btn dark" id="bjoin" style="flex:1;margin:0">⚔️ 대결</button>'+
@@ -8554,12 +8887,13 @@ function showHome(){
     var _hideB = { '예시반':1, '중1':1, '중1반':1, '중등부':1, '초5반':1, '풍덕초5':1 };
     var bans=[]; h.sets.forEach(function(s){ (s.target||'전체').split(/[,，\/]/).forEach(function(b){ b=b.trim(); if(b&&b!=='전체'&&!_hideB[b]&&bans.indexOf(b)<0) bans.push(b); }); });
     var _bp=['초5','풍덕초6','수지중1','수지중2','예비고1','홍천고1','현암고1','고3','선생님','전체'];
-    bans.sort(function(a,b){ var ia=_bp.indexOf(a), ib=_bp.indexOf(b); if(ia<0)ia=99; if(ib<0)ib=99; return ia-ib || (a<b?-1:a>b?1:0); });
+    bans=classNowList(bans);   /* v256: 버튼은 지금 반 이름으로 */
+    bans.sort(function(a,b){ var ia=_bp.indexOf(classKey(a)), ib=_bp.indexOf(classKey(b)); if(ia<0)ia=99; if(ib<0)ib=99; return ia-ib || (a<b?-1:a>b?1:0); });
     _extra+='<div class="sub">반을 고르면 그 반 학생이 보는 세트만 보여요.</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px">'+
       ['전체 보기'].concat(bans).map(function(b){ var v=b==='전체 보기'?'':b; return '<button class="chip tf'+(v===tf?' done':' todo')+'" data-b="'+esc(v)+'" style="border:0;cursor:pointer;padding:8px 12px">'+esc(b)+'</button>'; }).join('')+'</div>';
   }
   h.sets.forEach(function(s,i){
-    if(teach && tf && (s.target||'전체').split(/[,，\/]/).map(function(x){return x.trim();}).indexOf(tf)<0 && s.target!=='전체' && s.target) return;
+    if(teach && tf && (s.target||'전체').split(/[,，\/]/).map(function(x){return x.trim();}).indexOf(classKey(tf))<0 && s.target!=='전체' && s.target) return;
     _setsHtml+='<button class="set" data-i="'+i+'"><div class="ico '+(s.type==='단어'?'w">📘':'p">📝')+'</div>'+
       '<div class="grow" style="flex:1;min-width:0"><div class="nm">'+esc(s.name)+'</div><div class="small">'+(s.type==='단어'?'단어 '+s.count+'개':'문제 '+s.count+'개')+'</div></div>'+statusChip(s)+'</button>';
   });
@@ -8576,7 +8910,7 @@ function showHome(){
   if (_v220ban) { try { _ssStNow = ssTodayState(_meBan, me.name || '').st || 'none'; } catch (e2) { _ssStNow = 'none'; } }
   var _showSsCard = true, _showSsNote = false;
   if (_v220ban) {
-    if (_meBan === '초5') { _showSsCard = false; }
+    if (classKey(_meBan) === '초5') { _showSsCard = false; }
     else if (_ssDay) { _showSsCard = true; }
     else if (_ssStNow === 'ing' || _ssStNow === 'done') { _showSsCard = true; }
     else { _showSsCard = false; _showSsNote = true; }
@@ -9305,7 +9639,7 @@ var ACC_RATIO = 0.6;
 var ACC_MAX_SETS = { daily: 5, ss: 12 };
 /* 검증용: window.__accTestDay = '2026-12-15' 로 두면 그 날짜 기준으로 켜짐(앱 동작은 그대로) */
 function accToday() { try { return (window.__accTestDay || '') || tdKey(); } catch (e) { return tdKey(); } }
-function accOn(ban) { var d = ACC_DATES[String(ban || '')]; return !!d && accToday() >= d; }
+function accOn(ban) { var d = ACC_DATES[String(classKey(ban) || '')]; return !!d && accToday() >= d; }
 function accWKey(w) { return String(w == null ? '' : w).toLowerCase().replace(/\s+/g, ' ').trim(); }
 function accBadgeMenu() {
   try { if (accOn((S.cred || {}).ban)) return '<span style="font-size:11px;font-weight:800;color:#0f766e">🔁 누적 복습 40% 포함</span>'; } catch (e) {}
@@ -9328,6 +9662,7 @@ function accBelongs(ban, name) {
   var sd = ALL_WORD_SETS[name];
   if (!sd) return false;
   var t = Array.isArray(sd) ? '전체' : String(sd.target || '전체');
+  ban = classKey(ban);
   if (t.indexOf(ban) >= 0) return true;
   if (String(name).indexOf('[' + ban + ']') === 0) return true;
   return t === '전체';
@@ -9725,7 +10060,7 @@ function drawX12Card(me) {
   try {
     if (!me) return '';
     var isOwner = (me.ban === '선생님');
-    var isHarin = (me.ban === '초5' && String(me.name || '').indexOf('하린') >= 0);
+    var isHarin = (classKey(me.ban) === '초5' && String(me.name || '').indexOf('하린') >= 0);
     if (!isOwner && !isHarin) return '';
     var tIdx = x12TodayIdx();
     var examMorning = (x12DateKey() === '2026-11-30');   /* 월요일 시험일 아침에는 복습용으로 열어 준다 */
@@ -10090,7 +10425,7 @@ function getSpecialHw(ban) {
      → 이제는 원장님이 실제로 보낸 숙제(실시간 전달로 받은 것)만 보여 준다. (지운 반 표시 _del 은 빼고) */
   var raw = shwRaw(), all = {}, k;
   for (k in raw) { if (raw[k] && !raw[k]._del && raw[k].title) all[k] = raw[k]; }
-  return ban ? (all[ban] || null) : all;
+  return ban ? (all[classKey(ban)] || null) : all;
 }
 /* 저장된 원본(지운 반 표시 포함) */
 function shwRaw() {
@@ -10101,8 +10436,9 @@ function shwRaw() {
 }
 function shwRawSet(all) { try { localStorage.setItem('topedu_special_hw', JSON.stringify(all || {})); } catch (e) {} }
 
-function setSpecialHw(ban, data) {
+function setSpecialHw(ban, data, isKey) {
   var all = shwRaw(), now = Date.now();
+  if (!isKey) ban = classKey(ban);   /* v256: isKey = 저장된 칸 이름을 그대로 넘긴 것(삭제 버튼) */
   /* v157: 반마다 '바꾼 시각(_ts)'을 붙여, 여러 기기에서 저장해도 반별로 가장 새것이 이긴다.
      지운 반은 { _del:true } 로 남겨 학생 폰에서도 지워지게 한다. */
   if (!data) all[ban] = { _del: true, _ts: now };
@@ -10342,9 +10678,10 @@ function hpMerge(a, b){
   if (b) for (k in b) { if (k !== '__ts') o[k] = b[k]; }
   return o;
 }
-function hpGet(ban){ var all = hpAll(); return all[ban] || null; }
+function hpGet(ban){ var all = hpAll(); return all[classKey(ban)] || null; }
 function hpSave(ban, cfg){
   var all = hpAll();
+  ban = classKey(ban);   /* v256: 반 단위 설정은 옛 이름 칸에 그대로 이어 쓴다 */
   all[ban] = hpMerge(HP_DEFAULTS[ban] || {}, cfg);
   var raw = store(HP_KEY) || {}, out = {}, k;
   for (k in all) out[k] = all[k];
@@ -10470,11 +10807,11 @@ function hpWordName(book, day){
 /* 학생이 직접 체크하는 항목(문장 암기·독해) — 그 폰에만 저장 */
 var HP_TICK_KEY = 'topedu_hp_tick_v96';
 function hpTickGet(ban, date){
-  var a = store(HP_TICK_KEY) || {}, m = a[date + '|' + ban];
+  var a = store(HP_TICK_KEY) || {}, m = a[date + '|' + classKey(ban)];
   return (m && typeof m === 'object') ? m : {};
 }
 function hpTickSet(ban, date, k, on){
-  var a = store(HP_TICK_KEY) || {}, key = date + '|' + ban, m = a[key] || {};
+  var a = store(HP_TICK_KEY) || {}, key = date + '|' + classKey(ban), m = a[key] || {};
   if (on) m[k] = 1; else delete m[k];
   a[key] = m;
   try { store(HP_TICK_KEY, a); } catch (e) {}
@@ -10663,7 +11000,7 @@ function drawHomePlanCard(ban){
     h += '<div class="hp-item' + (sOn ? ' on' : '') + '">'
       + '<button type="button" class="hp-ck tap" onclick="hpToggleItem(\'sent\')" title="했으면 눌러서 체크">' + (sOn ? '✓' : '○') + '</button>'
       + '<div class="hp-itx"><b>본문·외부지문 문장 암기</b><span>' + esc(cfg.sentLabel || '본문·외부지문 어순배열로 문장 암기') + '</span></div>'
-      + '<button type="button" class="hp-go" onclick="' + (ban === '예비고1' ? 'openReadingApp(2)' : 'openWritingApp()') + '">쓰러가기 →</button>'
+      + '<button type="button" class="hp-go" onclick="' + (classKey(ban) === '예비고1' ? 'openReadingApp(2)' : 'openWritingApp()') + '">쓰러가기 →</button>'
       + '</div>';
   }
   if (read) {
@@ -10671,7 +11008,7 @@ function drawHomePlanCard(ban){
     h += '<div class="hp-item' + (rOn ? ' on' : '') + '">'
       + '<button type="button" class="hp-ck tap" onclick="hpToggleItem(\'read\')" title="했으면 눌러서 체크">' + (rOn ? '✓' : '○') + '</button>'
       + '<div class="hp-itx"><b>변형·독해 문제 풀기</b><span>' + esc(cfg.readLabel || '본문·외부지문 변형 문제 풀기') + '</span></div>'
-      + '<button type="button" class="hp-go" onclick="' + (ban === '예비고1' ? 'openReadingApp(3)' : 'openReadingApp()') + '">풀러가기 →</button>'
+      + '<button type="button" class="hp-go" onclick="' + (classKey(ban) === '예비고1' ? 'openReadingApp(3)' : 'openReadingApp()') + '">풀러가기 →</button>'
       + '</div>';
   }
   if (bb) {
@@ -10707,7 +11044,7 @@ function hpOpenWord(name, rpDate){
 
 /* ---------- 원장님 화면: 반별 집 숙제 지정 ---------- */
 function hpAdminHtml(){
-  var list = ['수지중1', '수지중2', '예비고1'];
+  var list = classNowList(['수지중1', '수지중2', '예비고1']);
   var sel = (HP_EDIT && list.indexOf(HP_EDIT) >= 0) ? HP_EDIT : list[0];
   var cfg = hpGet(sel) || {};
   var h = '<div class="card" style="border:2px solid #7c3aed;background:#faf5ff;border-radius:16px;padding:16px;margin-top:14px">';
@@ -10747,16 +11084,16 @@ function hpAdminHtml(){
   h += '<div style="height:12px"></div><label style="font-weight:700;color:#2d3748;margin-bottom:6px">7. 숙제 구성 <span style="font-weight:400;font-size:11.5px;color:#8b7ba8">(체크한 항목만 학생 카드에 떠요)</span></label>'
     + '<div style="background:#fff;border:1.5px solid #ddd6fe;border-radius:12px;padding:10px 12px">'
     + '<label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#4c1d95;margin:0 0 8px"><input type="checkbox" id="hpItemWord"' + (Number(cfg.itemWord) ? ' checked' : '') + ' style="width:18px;height:18px"> 📺 단어 (Day 인강 + 단어 암기/테스트)</label>'
-    + (sel === '수지중1' || sel === '수지중2'
-      ? '<div style="font-size:12px;font-weight:700;color:#7c3aed;background:#f5f3ff;border:1px dashed #c4b5fd;border-radius:9px;padding:8px 10px;line-height:1.5">🧩 수지중1·2 집 숙제는 <b>단어(자기주도 1단계 범위) + 과별 문법 10문제 + 과별 독해 5문제</b>로 나갑니다. 문법·독해는 앱에서 바로 풀고 채점·해설까지 봐요. (80점 이상이면 완료)</div>'
-      : sel === '예비고1'
-        ? '<div style="font-size:12px;font-weight:700;color:#7c3aed;background:#f5f3ff;border:1px dashed #c4b5fd;border-radius:9px;padding:8px 10px;line-height:1.5">🧩 예비고1 집 숙제는 <b>다음 화·목 자기주도 시험 볼 어원편 단어 미리 외우기 + 필수 구문 반복 + 월·수 듣기 17문항</b>으로 나갑니다.<br>(v220: 빠바 13강 문장 암기·변형 독해 고정 줄은 없앰)</div>'
+    + (classKey(sel) === '수지중1' || classKey(sel) === '수지중2'
+      ? '<div style="font-size:12px;font-weight:700;color:#7c3aed;background:#f5f3ff;border:1px dashed #c4b5fd;border-radius:9px;padding:8px 10px;line-height:1.5">🧩 ' + esc(classNow('수지중1') === '수지중1' ? '수지중1·2' : classNow('수지중1') + '·' + classNow('수지중2')) + ' 집 숙제는 <b>단어(자기주도 1단계 범위) + 과별 문법 10문제 + 과별 독해 5문제</b>로 나갑니다. 문법·독해는 앱에서 바로 풀고 채점·해설까지 봐요. (80점 이상이면 완료)</div>'
+      : classKey(sel) === '예비고1'
+        ? '<div style="font-size:12px;font-weight:700;color:#7c3aed;background:#f5f3ff;border:1px dashed #c4b5fd;border-radius:9px;padding:8px 10px;line-height:1.5">🧩 ' + esc(classNow('예비고1')) + ' 집 숙제는 <b>다음 화·목 자기주도 시험 볼 어원편 단어 미리 외우기 + 필수 구문 반복 + 월·수 듣기 17문항</b>으로 나갑니다.<br>(v220: 빠바 13강 문장 암기·변형 독해 고정 줄은 없앰)</div>'
         : ('<label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#4c1d95;margin:0 0 6px"><input type="checkbox" id="hpItemSent"' + (Number(cfg.itemSent) ? ' checked' : '') + ' style="width:18px;height:18px"> ✍️ 본문·외부지문 문장 암기</label>'
         + '<input id="hpSentLabel" value="' + esc(cfg.sentLabel || '') + '" placeholder="예: 동아(윤) 7·8과 본문 + 7과 외부 1·2번 어순배열" style="width:100%;padding:8px 10px;border:1.5px solid #e9d5ff;border-radius:9px;font-size:12.5px;margin-bottom:8px">'
         + '<label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#4c1d95;margin:0 0 6px"><input type="checkbox" id="hpItemRead"' + (Number(cfg.itemRead) ? ' checked' : '') + ' style="width:18px;height:18px"> 📖 변형·독해 문제 풀기</label>'
         + '<input id="hpReadLabel" value="' + esc(cfg.readLabel || '') + '" placeholder="예: 본문·외부지문 변형 10제 풀기" style="width:100%;padding:8px 10px;border:1.5px solid #e9d5ff;border-radius:9px;font-size:12.5px">'))
     + '</div>';
-  if (sel === '예비고1') {
+  if (classKey(sel) === '예비고1') {
     h += '<div style="height:12px"></div><label style="font-weight:700;color:#2d3748;margin-bottom:6px">8. 빠바 기초세우기 인강</label>'
       + '<select id="hpBbaba" style="width:100%;padding:10px 8px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13.5px">'
       + '<option value="0"' + (Number(cfg.bbaba) ? '' : ' selected') + '>추가 안 함</option>'
@@ -10785,7 +11122,7 @@ function hpAdminHtml(){
 }
 function hpReadForm(){
   var g = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
-  var ban = g('hpBan') || '수지중1';
+  var ban = g('hpBan') || classNow('수지중1');
   var rev = Number(g('hpReview')) || 0;
   var old = hpGet(ban) || {};
   var chk = function (id) { var e = document.getElementById(id); return (e && e.checked) ? 1 : 0; };
@@ -10796,7 +11133,7 @@ function hpReadForm(){
     perDay: Math.max(0, Number(g('hpPerDay')) || 0),
     reviewEvery: rev, reviewDays: rev ? 4 : 0,
     testDays: 4,
-    book: old.book || (HP_DEFAULTS[ban] || {}).book || 'eowon',
+    book: old.book || (HP_DEFAULTS[classKey(ban)] || {}).book || 'eowon',
     bbaba: Number(g('hpBbaba')) || 0,
     holdFrom: old.holdFrom || '', holdTo: old.holdTo || '',   /* v203: 숙제 쉬는 기간은 저장·미리보기에도 그대로 */
     itemWord: chk('hpItemWord'), itemSent: chk('hpItemSent'), itemRead: chk('hpItemRead'),
@@ -10804,7 +11141,7 @@ function hpReadForm(){
     readLabel: g('hpReadLabel') || old.readLabel || ''
   };
   /* v220: 예비고1은 빠바 13강 고정 문구(문장 암기·변형 독해) 숙제를 없앤다 */
-  if (ban === '예비고1') { o.itemSent = 0; o.itemRead = 0; o.sentLabel = ''; o.readLabel = ''; }
+  if (classKey(ban) === '예비고1') { o.itemSent = 0; o.itemRead = 0; o.sentLabel = ''; o.readLabel = ''; }
   return o;
 }
 function hpPreviewRefresh(){
@@ -10986,8 +11323,8 @@ function drawLiveClassBanner(ban) {
 
 function showLiveClassSetup() {
   var A = S.admin;
-  var classes = (A.info && A.info.classes) ? A.info.classes : ['수지중2', '수지중1', '초5', '예비고1', '홍천고1', '풍덕초6'];
-  var selBan = A.ban || '수지중2';
+  var classes = (A.info && A.info.classes) ? A.info.classes : classNowList(['수지중2', '수지중1', '초5', '예비고1', '홍천고1', '풍덕초6']);
+  var selBan = A.ban || classNow('수지중2');
 
   var html = topBar('📹 실시간 화상수업 개설 (호스트)') + '<div class="card">' +
     '<div style="background:#fff3f8;border-left:4px solid #4a154b;padding:12px 14px;border-radius:8px;margin-bottom:14px">' +
@@ -11092,7 +11429,9 @@ function showAdminLogin(){
     if(!p){ $('#err').textContent='선생님 비밀번호를 입력해 주세요.'; return; }
     call('adminLogin',p).then(function(r){
       /* v103: 명단은 서버(시트)에서 받아 이 기기에 '반·이름'만 저장합니다 */
+      classSeen(r.classes);   /* v256 */
       try { topeduRosterSet(r.roster || []); } catch(e){}
+      classTeacherFix();      /* v256 */
       if(!r.sets || !r.sets.length){ try { r.sets = buildAdminSets(); } catch(e){} }
       S.admin={pw:p,info:r,tab:'day',ban:'',day:r.today,set:''};
       store('apw',p); showAdmin();
@@ -11359,7 +11698,7 @@ function showAdmin(){
 
   html += '<div class="card"><label style="margin-top:0">반</label><select id="aban"><option value="">전체 반</option>'+I.classes.map(function(c){return '<option'+(c===A.ban?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select>';
   if(A.tab==='day') html+='<label>날짜</label><input type="date" id="aday" value="'+esc(A.day)+'">';
-  else html+='<label>세트</label><select id="aset"><option value="">세트를 고르세요</option>'+I.sets.filter(function(s){ return !A.ban||!s.target||s.target==='전체'||s.target.split(/[,，\/]/).map(function(x){return x.trim();}).indexOf(A.ban)>=0; }).map(function(s){ var v=s.type+'|'+s.name; return '<option value="'+esc(v)+'"'+(v===A.set?' selected':'')+'>['+s.type+'] '+esc(s.name)+'</option>'; }).join('')+'</select>';
+  else html+='<label>세트</label><select id="aset"><option value="">세트를 고르세요</option>'+I.sets.filter(function(s){ return !A.ban||!s.target||s.target==='전체'||s.target.split(/[,，\/]/).map(function(x){return x.trim();}).indexOf(classKey(A.ban))>=0; }).map(function(s){ var v=s.type+'|'+s.name; return '<option value="'+esc(v)+'"'+(v===A.set?' selected':'')+'>['+s.type+'] '+esc(s.name)+'</option>'; }).join('')+'</select>';
   html+='<button class="btn" id="arun">보기</button></div><div id="aout"></div>';
   app.innerHTML = html;
   $('#back').onclick = start;
@@ -11387,7 +11726,7 @@ function clogBans() {
     if (I && I.length) out = I.slice(0);
   } catch (e) { }
   out = out.filter(function (b) { return b && b !== '선생님'; });
-  if (!out.length) out = ['초5', '풍덕초6', '수지중1', '수지중2', '예비고1', '홍천고1', '현암고1', '고3'];
+  if (!out.length) out = classNowList(['초5', '풍덕초6', '수지중1', '수지중2', '예비고1', '홍천고1', '현암고1', '고3']);
   return out;
 }
 function clogSt() {
@@ -11692,7 +12031,7 @@ function renderAdminHwManager() {
   try { hpSubscribe(); } catch (e) {}   /* v157: 다른 기기에서 보낸 스페셜 숙제도 받아 현황에 보이게 */
   var A = S.admin, I = A.info;
   var currentHwAll = getSpecialHw();
-  var bans = I.classes || ['수지중2', '예비고1', '수지중1', '초5', '풍덕초6', '홍천고1', '현암고1', '고3'];
+  var bans = I.classes || classNowList(['수지중2', '예비고1', '수지중1', '초5', '풍덕초6', '홍천고1', '현암고1', '고3']);
   var selBan = A.selHwBan || bans[0];
 
   var html = '<div class="card" style="border:2px solid #14b8a6;background:#f0fdfa;border-radius:16px;padding:16px;margin-bottom:14px">' +
@@ -11746,7 +12085,7 @@ function renderAdminHwManager() {
       html += '<div style="padding:12px 14px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;display:flex;justify-content:space-between;align-items:flex-start">' +
         '<div>' +
           '<div style="display:flex;align-items:center;gap:6px">' +
-            '<span style="background:#e0f2fe;color:#0284c7;font-weight:700;padding:2px 8px;border-radius:6px;font-size:12px">' + esc(b) + '</span>' +
+            '<span style="background:#e0f2fe;color:#0284c7;font-weight:700;padding:2px 8px;border-radius:6px;font-size:12px">' + esc(classNow(b)) + '</span>' +
             '<b style="font-size:14px;color:#1e293b">' + esc(item.title) + '</b>' +
           '</div>' +
           '<div style="font-size:12.5px;color:#64748b;margin-top:4px">' + esc(item.desc) + '</div>' +
@@ -11767,7 +12106,7 @@ function renderAdminHwManager() {
   try { hpBindAdmin(); } catch(e){}
 
   // Pre-fill if current ban has homework
-  var curHw = currentHwAll[selBan];
+  var curHw = currentHwAll[classKey(selBan)];
   if (curHw) {
     var it = document.getElementById('inp_hwTitle'); if (it) it.value = curHw.title || '';
     var id = document.getElementById('inp_hwDesc'); if (id) id.value = curHw.desc || '';
@@ -11832,8 +12171,8 @@ function renderAdminHwManager() {
   [].forEach.call(document.querySelectorAll('.btnDelHw'), function(btn){
     btn.onclick = function() {
       var b = this.dataset.b;
-      if (confirm('[' + b + '] 반의 스페셜 숙제를 삭제하시겠습니까?')) {
-        setSpecialHw(b, null);
+      if (confirm('[' + classNow(b) + '] 반의 스페셜 숙제를 삭제하시겠습니까?')) {
+        setSpecialHw(b, null, true);
         /* v157: 지운 것도 학생 폰에 전달 */
         shwPublish(function (ok) {
           if (!ok) alert('⚠️ 이 폰에서는 지웠지만 학생 폰으로 전달하지 못했어요. 인터넷 연결을 확인한 뒤 다시 지워 주세요.');
@@ -11860,7 +12199,7 @@ function loadAdminDashboard(){
 /* v125: 반 필터 버튼 목록 — 기본 반 순서를 먼저 두고, 명단에만 있는 새 반은 뒤에 붙입니다. */
 var DASH_BAN_PRI = ['초5', '풍덕초6', '수지중1', '수지중2', '예비고1', '홍천고1', '현암고1', '고3'];
 function dashBanList(students){
-  var list = DASH_BAN_PRI.slice();
+  var list = classNowList(DASH_BAN_PRI);
   (students || []).forEach(function(s){
     var b = (s && s.ban) ? String(s.ban).trim() : '';
     if(!b || b === '전체') return;
@@ -12076,8 +12415,8 @@ function v169Dow(day){
   try { return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDay(); } catch(e){ return -1; }
 }
 function v169SsDays(ban){
-  if(V169_SS_DAYS[ban]) return V169_SS_DAYS[ban];
-  try { var w = OWL_SS_WIN[ban]; if(w && w.days && w.days.length) return w.days; } catch(e){}
+  if(V169_SS_DAYS[classKey(ban)]) return V169_SS_DAYS[classKey(ban)];
+  try { var w = OWL_SS_WIN[classKey(ban)]; if(w && w.days && w.days.length) return w.days; } catch(e){}
   return null;
 }
 /* 그 반의 자기주도 수업일인가 (수지중1 수·금 / 수지중2·예비고1 화·목) */
@@ -12499,7 +12838,7 @@ function drawDay(r){
     none = ssr.filter(function(s){ return !s._done && !s.v169.items; });
     title = '⏱️ 수업당일 자기주도';
     legend = '<div class="small" style="margin-top:6px">※ <b>자기주도 1~3단계 완주</b>(시트 <b>자기주도완주</b> · 학생 폰 완주 기록)만 완료예요. 단어만 푼 학생은 <b>진행 중(미완료)</b>으로 나옵니다.</div>'
-      + (ssr.length ? '' : '<div class="small" style="color:var(--no)">※ 이 날(' + esc(day) + (dow >= 0 ? ' ' + V169_DOW[dow] : '') + ')은 선택한 반의 자기주도 수업일이 아니에요. (수지중1 수·금 / 수지중2·예비고1 화·목)</div>');
+      + (ssr.length ? '' : '<div class="small" style="color:var(--no)">※ 이 날(' + esc(day) + (dow >= 0 ? ' ' + V169_DOW[dow] : '') + ')은 선택한 반의 자기주도 수업일이 아니에요. (' + esc(classNow('수지중1')) + ' 수·금 / ' + esc(classNow('수지중2') + '·' + classNow('예비고1')) + ' 화·목)</div>');
   } else if(mode === 'daily'){
     list.forEach(function(s){ s._done = !!s.v169.daily; s._msg = s._done ? s.v169.msg : s.v169.dailyMsg; });
     done = list.filter(function(s){ return s._done; });
@@ -12513,7 +12852,7 @@ function drawDay(r){
     low = list.filter(function(s){ return !s._done && s.v169.state === 'low'; });   /* v170: 테스트 80점 미만 */
     none = list.filter(function(s){ return !s._done && s.v169.state !== 'mid' && s.v169.state !== 'low'; });
     title = '📋 전체';
-    legend = '<div class="small" style="margin-top:6px">※ 자기주도 수업일(수지중1 수·금 / 수지중2·예비고1 화·목)은 그날 <b>자기주도 1~3단계 완주</b>까지 해야 완료예요. 단어만 푼 학생은 [진행 중]으로 나옵니다.</div>'
+    legend = '<div class="small" style="margin-top:6px">※ 자기주도 수업일(' + esc(classNow('수지중1')) + ' 수·금 / ' + esc(classNow('수지중2') + '·' + classNow('예비고1')) + ' 화·목)은 그날 <b>자기주도 1~3단계 완주</b>까지 해야 완료예요. 단어만 푼 학생은 [진행 중]으로 나옵니다.</div>'
       + '<div class="small">※ 단어 테스트는 <b>' + wordPassMin() + '점 이상</b>이라야 완료로 셈니다. ' + wordPassMin() + '점 미만만 있으면 [재시험 필요]로 나옵니다.</div>'
       + '<div class="small">※ 시트 진도DB + 학생 폰 알림 기록을 합쳐 판정합니다(방금 저장한 기록도 [보기]를 누르면 바로 반영).</div>';
   }
@@ -13151,7 +13490,7 @@ function showBattleSetup(){
 
     function fill(){
       var ban=$('#bban').value;
-      var list=B.sets.filter(function(s){ return !ban||!s.target||s.target==='전체'||s.target.split(/[,，\/]/).map(function(x){return x.trim();}).indexOf(ban)>=0; });
+      var list=B.sets.filter(function(s){ return !ban||!s.target||s.target==='전체'||s.target.split(/[,，\/]/).map(function(x){return x.trim();}).indexOf(classKey(ban))>=0; });
       $('#bset').innerHTML=list.map(function(s){ return '<option value="'+esc(s.name)+'">'+esc(s.name)+' ('+s.count+'개)</option>'; }).join('')||'<option value="">이 반 단어 세트가 없어요</option>';
     }
     function drawPicked(){
@@ -13197,7 +13536,7 @@ function showBattleSetup(){
           var ban=$('#bban').value;
           /* 그 반 전용 세트만 미리 체크한다(반 지정 없는 연습용 세트는 선생님이 직접 고를 때만) */
           if(ban) sentSetsForBan(ban).forEach(function(st){
-            if(st.bans && st.bans.indexOf(ban)>=0 && spicked.indexOf(st.name)<0) spicked.push(st.name);
+            if(st.bans && st.bans.indexOf(classKey(ban))>=0 && spicked.indexOf(st.name)<0) spicked.push(st.name);
           });
         }
         syncMode(); drawSent();
@@ -13936,7 +14275,8 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v255';   /* v255: 🔧 v253(초5 누적 반복) 버그 2건 수리 — ① 밀린 카드 🔁 복습에서 테스트를 통과하면 '그 날짜(ds)'와 '오늘' 양쪽에 기록돼 오늘의 복습 항목도 완료(ch5CumMark) · ② v253 배포(12-26) 전 날짜나 이미 일일완료한 지난 날짜는 누적 반복 묶음을 소급하지 않아 밀린 카드가 새로 뜨지 않음(ch5CumOverdueOk·ch5DayDailyDone) · 1/1 학년 변경 대비: reading 알림톡 고등부 제외에 홍천고2 추가, classMergeLegacyLocal 이 CH5_CUM_KEY 누적 복습 기록도 승계 · 반 이름 변경은 없음 · v254: 🏫 고2→고3 합반(12/26) — 수지고2·죽전고2 4명을 고3으로 합치고 능률VOCA 어원편 60세트·필수 구문 2세트 target, 문장 세트, 로그인 반 목록, 자동 누적 테스트(12/23~), 반 필터 목록에 고3 연결 · 옛 고2 반 키로 이 폰에 남은 진도·연속학습은 고3 로그인 때 한 번 이어받음(classMergeLegacyLocal) · 다른 반·기능 그대로 · v253: 🔁 초5 전용 — 능률VOCA 초등필수 '전날 2일 통째 누적 반복' (첫 시작 Day 01+02 → 🔁 Day 01 복습 + 🔁 Day 02 복습 + 📒 Day 03 → 🔁 Day 02 복습 + 🔁 Day 03 복습 + 📒 Day 04 … 마지막 정규 Day N이면 N-1·N 복습 + 새 Day) · 복습은 그날 테스트 80점 이상이면 완료 · v247 밀린 부엉이 카드도 같은 묶음(🔁 복습 표시) · '(복습)' 세트는 정규 Day가 아니라 이 흐름에서 뺌 · 다른 반·기존 기능 그대로 · v252: 겹치는 서버 요청 정리 — 앱을 열 때 학생 기록은 한 번만 읽기, 보내는 중인 기록은 다시 보내지 않기, 저장 응답 9초→25초 기다리기 · Pretendard 글씨체를 작은 판으로(빠진 글자는 assets/fonts/pretendard-gap.css로 보충, 모양 그대로) · v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
+var TOPEDU_APP_VERSION = 'v256';   /* v256: 2027 새 학년 반 이름 변경 준비 — 시트에서 반 이름만 바뀌어도 할 일·완료·기록이 이어지게(CLASS_LEGACY_BANS·classKey). 지금은 아무것도 바뀌지 않는다 */
+/* v255: 🔧 v253(초5 누적 반복) 버그 2건 수리 — ① 밀린 카드 🔁 복습에서 테스트를 통과하면 '그 날짜(ds)'와 '오늘' 양쪽에 기록돼 오늘의 복습 항목도 완료(ch5CumMark) · ② v253 배포(12-26) 전 날짜나 이미 일일완료한 지난 날짜는 누적 반복 묶음을 소급하지 않아 밀린 카드가 새로 뜨지 않음(ch5CumOverdueOk·ch5DayDailyDone) · 1/1 학년 변경 대비: reading 알림톡 고등부 제외에 홍천고2 추가, classMergeLegacyLocal 이 CH5_CUM_KEY 누적 복습 기록도 승계 · 반 이름 변경은 없음 · v254: 🏫 고2→고3 합반(12/26) — 수지고2·죽전고2 4명을 고3으로 합치고 능률VOCA 어원편 60세트·필수 구문 2세트 target, 문장 세트, 로그인 반 목록, 자동 누적 테스트(12/23~), 반 필터 목록에 고3 연결 · 옛 고2 반 키로 이 폰에 남은 진도·연속학습은 고3 로그인 때 한 번 이어받음(classMergeLegacyLocal) · 다른 반·기능 그대로 · v253: 🔁 초5 전용 — 능률VOCA 초등필수 '전날 2일 통째 누적 반복' (첫 시작 Day 01+02 → 🔁 Day 01 복습 + 🔁 Day 02 복습 + 📒 Day 03 → 🔁 Day 02 복습 + 🔁 Day 03 복습 + 📒 Day 04 … 마지막 정규 Day N이면 N-1·N 복습 + 새 Day) · 복습은 그날 테스트 80점 이상이면 완료 · v247 밀린 부엉이 카드도 같은 묶음(🔁 복습 표시) · '(복습)' 세트는 정규 Day가 아니라 이 흐름에서 뺌 · 다른 반·기존 기능 그대로 · v252: 겹치는 서버 요청 정리 — 앱을 열 때 학생 기록은 한 번만 읽기, 보내는 중인 기록은 다시 보내지 않기, 저장 응답 9초→25초 기다리기 · Pretendard 글씨체를 작은 판으로(빠진 글자는 assets/fonts/pretendard-gap.css로 보충, 모양 그대로) · v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
@@ -14260,7 +14600,7 @@ function renderPrintModal() {
   var el = document.getElementById('printModal');
   if (!el) return;
   var banOpts = '<option value="전체">전체 반 (모든 세트)</option>' + prtBanList().map(function (b) {
-    return '<option value="' + esc(b) + '"' + (PRT.ban === b ? ' selected' : '') + '>' + esc(b) + '</option>';
+    return '<option value="' + esc(b) + '"' + (PRT.ban === b ? ' selected' : '') + '>' + esc(classNow(b)) + '</option>';
   }).join('');
   function typeCard(k, ic, label, desc) {
     var on = PRT.type === k;
@@ -14442,7 +14782,7 @@ function renderPrintSetList() {
   } else {
     box.innerHTML = vis.map(function (s) {
       var on = !!PRT.sets[s.name];
-      return '<label class="prt-set' + (on ? ' on' : '') + '"><input type="checkbox" data-set="' + esc(s.name) + '"' + (on ? ' checked' : '') + '><span class="prt-setname">' + esc(s.name) + '</span><span class="prt-setmeta">' + esc(s.target) + ' · ' + s.count + '</span></label>';
+      return '<label class="prt-set' + (on ? ' on' : '') + '"><input type="checkbox" data-set="' + esc(s.name) + '"' + (on ? ' checked' : '') + '><span class="prt-setname">' + esc(s.name) + '</span><span class="prt-setmeta">' + esc(s.targets.map(classNow).join(', ') === s.targets.join(', ') ? s.target : s.targets.map(classNow).join(', ')) + ' · ' + s.count + '</span></label>';
     }).join('');
   }
   updatePrintCount();
@@ -14628,7 +14968,7 @@ function recordDailyStudy(ban,name,setName,isComplete,justCompleted){
     if(setName) d.doneSet = setName;
     db.lastDone = t;
     /* v111: 초5 '능률VOCA 초등필수 Day' 세트를 끝낸 날짜 기록 (하루 2 Day 오늘의 학습 판정용) */
-    if(ban === '초5' && setName && String(setName).indexOf('능률VOCA 초등필수 Day ') === 0){
+    if(classKey(ban) === '초5' && setName && String(setName).indexOf('능률VOCA 초등필수 Day ') === 0){
       try { localStorage.setItem('topedu_ch5_doneday', JSON.stringify({ date: t, set: setName, at: Date.now() })); } catch(e){}
     }
   }
@@ -14669,7 +15009,7 @@ function onDailyGoalComplete(ban,name,streak,setName){
    · 학원 가는 날(수업일)에는 이 카드 + ⏱️ 자기주도 카드 딱 2개만 보이게 한다(homeSsDay). */
 function homeSsDay(ban) {
   try { var cfg = hpGet(ban); if (cfg && hpIsClassDay(cfg, hpToday())) return true; } catch (e) {}
-  var w = OWL_SS_WIN[ban];
+  var w = OWL_SS_WIN[classKey(ban)];
   if (w && w.days && w.days.indexOf(new Date().getDay()) >= 0) return true;
   return false;
 }
@@ -14691,8 +15031,8 @@ var HW_GRAM = {"수지중1":[{"key":"1과","name":"Lesson 1 · The Future Is in 
 var HW_READ = {"수지중1":[{"key":"1과","title":"A Teenager in an Animal Shelter","pass":"Many teenagers want to help animals, but they don't know how to start. Mina is sixteen years old, and she volunteers at a small animal shelter near her school. She goes there every Saturday morning. She can clean the cages and feed the dogs, but she cannot give them medicine. Only the doctor can do that. Mina should also walk the big dogs carefully. At first, she was afraid of them. Now she knows what to do. Taking care of animals is hard work, but it makes Mina happy. “You should try it,” she says. “It is a great way to learn about love.”","qs":[{"t":"o","q":"What is the main idea of the passage?","p":"","c":["A teenager's volunteer work at an animal shelter","How to become a veterinarian in Korea","Why big dogs are dangerous for students","The history of animal shelters in the world","A school project about endangered animals"],"a":0,"d":"미나가 동물 보호소에서 봉사하며 느낀 점과 하는 일을 소개하는 글이에요."},{"t":"o","q":"Mina can give medicine to the dogs at the shelter.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":1,"d":"본문: she cannot give them medicine. Only the doctor can do that. — 약은 의사만 줄 수 있어요."},{"t":"o","q":"According to the passage, what does Mina do every Saturday morning?","p":"","c":["She cleans cages and feeds the dogs.","She studies to be a doctor.","She takes the animals to school.","She buys medicine for the shelter.","She teaches children about animals."],"a":0,"d":"본문: She can clean the cages and feed the dogs."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"______ care of animals is hard work, but it makes Mina happy.","c":["Taking","Take","Took","To take","Takes"],"a":0,"d":"문장의 주어 자리에는 동명사가 와요. Taking care of animals = 동물을 돌보는 것. 동명사 주어는 단수로 취급해 동사가 is."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["She can clean the cages.","She cannot give them medicine.","Mina should also walks the big dogs carefully.","Taking care of animals is hard work.","It makes Mina happy."],"a":2,"d":"should 뒤에는 동사원형이 와요. → should also walk."}]},{"key":"2과","title":"Text Better","pass":"Do you want to know how you can text better? Here are two tips. First, know who you are talking to. You can use short forms like “BRT” or “LOL” when you text your friends. However, be careful with such expressions when you write to your teachers. Some of them may not know what they mean. Second, remember that the same emoji can mean different things to different people. Your friend may use a smile to say “thank you.” Your mother may use the same smile to say “I am a little angry.” The problem is that we cannot see each other's faces in a text. This is because misunderstandings can easily happen on a phone.","qs":[{"t":"o","q":"What is the passage mainly about?","p":"","c":["Two tips for better texting","Why students hate short forms","How to make new friends online","The history of emojis in Korea","Why teachers use text messages"],"a":0,"d":"본문은 문자를 더 잘 하는 두 가지 방법을 알려 줘요."},{"t":"o","q":"The passage says you should use short forms like BRT when you text your teachers.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":1,"d":"본문: be careful with such expressions when you write to your teachers. — 선생님께는 조심해야 해요."},{"t":"o","q":"According to the passage, why can misunderstandings happen easily in a text?","p":"","c":["Because we cannot see each other's faces.","Because short forms are too long.","Because teachers never answer texts.","Because emojis are not allowed on phones.","Because friends use different languages."],"a":0,"d":"본문: we cannot see each other's faces in a text. This is because misunderstandings can easily happen."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"Do you want to know ______ you can text better?","c":["how","what","that","which","who"],"a":0,"d":"간접의문문 'how you can text better' = 어떻게 더 잘 문자할 수 있는지."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["Do you know who you are talking to?","Be careful with such expressions when you text your teachers.","Some of them may not know what they mean.","Can you tell me what is this?","This is because misunderstandings can easily happen."],"a":3,"d":"간접의문문은 '의문사 + 주어 + 동사' 어순이에요. → Can you tell me what this is?"}]},{"key":"3과","title":"The Sticky Note That Was Invented by Accident","pass":"In 1968, a scientist named Spencer Silver tried to make a very strong glue. However, the glue was too weak. It was not useful for anything. A few years later, another scientist, Arthur Fry, sang in a church choir. He needed to mark the pages of his songbook, but small pieces of paper kept falling out. Suddenly, he remembered Silver's weak glue. He put the glue on small pieces of paper, and the notes stayed on the pages. When he removed them, they did not damage the paper. The product was sold for the first time in 1980. It is called a Post-it note today, and it was invented by a small mistake.","qs":[{"t":"o","q":"What is the best title for the passage?","p":"","c":["A Small Mistake That Made a Famous Product","How to Make Strong Glue at Home","The History of Church Choirs in America","Why Paper Notes Damage Books","Spencer Silver's Failed Career"],"a":0,"d":"약한 접착제라는 '실수'가 포스트잇이라는 유명한 제품이 된 이야기예요."},{"t":"o","q":"Spencer Silver invented a very strong glue that was useful at once.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":1,"d":"본문: the glue was too weak. It was not useful for anything. — 처음에는 쓸모가 없었어요."},{"t":"o","q":"Why did Arthur Fry use Silver's glue?","p":"","c":["He needed to keep small papers on the pages of his songbook.","He wanted to sell the glue to a big company.","He was trying to make a new kind of paper.","He wanted to damage the church books.","He was making a present for Silver."],"a":0,"d":"본문: He needed to mark the pages of his songbook, but small pieces of paper kept falling out."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"The product ______ for the first time in 1980.","c":["was sold","sold","is selling","sell","has sold"],"a":0,"d":"'팔렸다'는 수동태 과거형 was sold. 뒤에 for the first time in 1980이 있어요."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["The glue was too weak to use.","Small pieces of paper kept falling out.","He put the glue on small pieces of paper.","They did not damaged the paper.","It was invented by a small mistake."],"a":3,"d":"조동사 did 뒤에는 동사원형이 와요. → They did not damage the paper."}]},{"key":"4과","title":"Why We Buy: Three Tricks","pass":"Do you think you are a smart shopper? Stores use many tricks to make us buy more. One trick is the “hunger” strategy. If a product is sold for only a short time, people feel hungry for it and buy it quickly. Another trick is the anchoring effect. A store may show a 50-dollar lipstick first. Then a 40-dollar lipstick looks cheap, even when it is not. The last trick is viral marketing. If a product becomes hot on social media, people who see it want to have it. These tricks influence our decisions, but we can learn about them. Smart shoppers ask one question before they buy: “Do I really need this?”","qs":[{"t":"o","q":"What is the passage mainly about?","p":"","c":["Marketing tricks that make people buy more","How to get a job in a big store","Why lipsticks are cheaper than other things","The bad effects of social media on health","How to make your own products"],"a":0,"d":"가게에서 쓰는 세 가지 마케팅 전략을 설명하고, 현명한 소비자가 되자고 해요."},{"t":"o","q":"According to the passage, a 40-dollar lipstick is really cheaper than a 50-dollar one.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":1,"d":"본문: Then a 40-dollar lipstick looks cheap, even when it is not. — 싸 보일 뿐, 실제로 싼 것은 아니에요."},{"t":"o","q":"What question does the passage say smart shoppers ask?","p":"","c":["Do I really need this?","Is this the cheapest product?","Who made this product?","Can I sell this later?","Is this product famous?"],"a":0,"d":"본문 마지막 문장: Smart shoppers ask one question before they buy: “Do I really need this?”"},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"______ a product is sold for only a short time, people buy it quickly.","c":["If","That","What","Which","Who"],"a":0,"d":"'만약 ~하면'이라는 조건의 접속사 If가 문장 앞에 와요."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["Stores use many tricks to make us buy more","people who see it want to have it","a 40-dollar lipstick looks cheap","These tricks influences our decisions","we can learn about them"],"a":3,"d":"주어 These tricks가 복수라 influence가 맞아요."}]},{"key":"5과","title":"When Walls Talk","pass":"In many cities, walls are not just walls. They are canvases. Street artists paint large pictures on old buildings, and these pictures make the city more colorful. Some people used to think that all street art was vandalism. Today, however, many cities are going to invite artists to paint on walls. In one city, an artist painted a huge whale on a parking building. People who saw the whale from the subway smiled. The painting became famous, and the city is now one of the most popular places for street art. The city gives artists a place to work, and the artists give the city a new face.","qs":[{"t":"o","q":"What is the main idea of the passage?","p":"","c":["Street art can give a city a new and colorful face.","Street artists should stop painting on buildings.","Parking buildings are the best places to paint.","Subways are more popular than street art.","All street art is illegal vandalism."],"a":0,"d":"거리 예술이 도시를 더 아름답고 유명하게 만든다는 내용이에요."},{"t":"o","q":"Some people used to think that street art was vandalism.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":0,"d":"본문: Some people used to think that all street art was vandalism. — 맞아요."},{"t":"o","q":"What happened after the artist painted a whale?","p":"","c":["People who saw it from the subway smiled, and the painting became famous.","The city closed the parking building.","The artist stopped painting on walls.","The subway station was moved.","People destroyed the painting."],"a":0,"d":"본문: People who saw the whale from the subway smiled. The painting became famous."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"The city is now one of the most popular places for street art, ______ makes many artists happy.","c":["which","who","what","whose","when"],"a":0,"d":"선행사 the city(사물)를 받는 주격 관계대명사 which."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["Walls are not just walls in many cities.","These pictures make the city more colorful.","Many cities are going to invite artists.","An artist painted a huge whale on a building.","The city gives to artists a place to work."],"a":4,"d":"4형식은 give + 사람 + 사물 순서예요. → The city gives artists a place to work."}]},{"key":"6과","title":"The Dog That Waited","pass":"Every morning, an old dog named Bori sits in front of a small station. People who pass by hear him crying softly. Bori is waiting for his owner. Ten years ago, the man took Bori to the station and never came back. Some people said the dog would forget and leave. But Bori waited. He was so loyal that the station workers began to bring him food. Last year, a photographer saw Bori sleeping in the snow and took a picture. The picture became famous, and now many people visit the station to see the dog. Bori still waits, but he is not alone anymore.","qs":[{"t":"o","q":"What is the passage mainly about?","p":"","c":["A loyal dog that keeps waiting for his owner","How to take care of old station dogs","A photographer who lost his camera","Why people should not take dogs to stations","The coldest winter in the country"],"a":0,"d":"주인을 기다리는 충직한 개 보리의 이야기예요."},{"t":"o","q":"Bori stopped waiting for his owner after one year.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":1,"d":"본문: Some people said the dog would forget and leave. But Bori waited. — 계속 기다렸어요."},{"t":"o","q":"Why did the station workers begin to bring Bori food?","p":"","c":["Because he was so loyal that they wanted to help him.","Because the owner asked them to.","Because the photographer paid them.","Because Bori was a famous movie star.","Because they wanted him to leave the station."],"a":0,"d":"본문: He was so loyal that the station workers began to bring him food."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"He was ______ loyal that the station workers began to bring him food.","c":["so","very","too","such","much"],"a":0,"d":"so + 형용사 + that ~ = '너무 ~해서 …하다'."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["People who pass by hears him crying softly.","The man took Bori to the station ten years ago.","Some people said the dog would forget.","A photographer saw Bori sleeping in the snow.","Many people visit the station to see the dog."],"a":0,"d":"주어 People이 복수이므로 hear가 맞아요. → People who pass by hear him crying."}]},{"key":"7과","title":"The Lantern Festival","pass":"Every spring, our town holds a lantern festival. Hundreds of people come to the river and make their own lanterns. It is fun to carry a lantern with your family. People call this night “the night of light.” The streets are decorated with colorful paper lanterns, and music is played all evening. Taking part in the festival is free, but you should bring a warm coat. At nine o'clock, everyone sends a lantern onto the river. It is beautiful to watch hundreds of lights moving on the water. The festival is held every year, and it is one of the most popular events in our town.","qs":[{"t":"o","q":"What is the passage about?","p":"","c":["A town's lantern festival in spring","How to make paper at home","A music concert on the river","Why spring is colder than winter","The history of our town's schools"],"a":0,"d":"봄에 열리는 등 축제의 모습을 소개하는 글이에요."},{"t":"o","q":"You have to pay money to take part in the festival.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":1,"d":"본문: Taking part in the festival is free — 무료예요."},{"t":"o","q":"What happens at nine o'clock?","p":"","c":["Everyone sends a lantern onto the river.","The music stops and people go home.","People make lanterns for the first time.","The streets are decorated with lights.","The festival ends with a speech."],"a":0,"d":"본문: At nine o'clock, everyone sends a lantern onto the river."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"______ is fun to carry a lantern with your family.","c":["It","That","This","There","What"],"a":0,"d":"가주어 It ~ to부정사: It is fun to carry a lantern."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["Hundreds of people come to the river","People call this night “the night of light”","The streets are decorated with colorful paper lanterns","music is played all evening","The festival is hold every year"],"a":4,"d":"수동태는 be동사 + 과거분사예요. → is held."}]},{"key":"8과","title":"A Letter from the Future","pass":"Have you ever written a letter to yourself? Last week, our class did a special project. We wrote letters about our dreams and put them in a small box. Our teacher said, “We will open this box in ten years.” I have never written a letter like this before. In my letter, I asked myself some questions. Have I become a better soccer player? Have I visited the country I dreamed of? I also drew a small picture of my family. My friend Jinu said that he had already finished his letter. He wrote, “Do not forget this day.” I think our box will be a time machine for us.","qs":[{"t":"o","q":"What is the passage mainly about?","p":"","c":["A class project of writing letters to the future","How to become a famous soccer player","A trip to another country with family","Why students should not write letters","The history of time machines"],"a":0,"d":"10년 뒤에 열어 볼 편지를 쓰는 교실 프로젝트 이야기예요."},{"t":"o","q":"The class will open the box in ten years.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":0,"d":"본문: Our teacher said, “We will open this box in ten years.” — 맞아요."},{"t":"o","q":"What did Jinu write in his letter?","p":"","c":["Do not forget this day.","I have become a soccer player.","I will visit many countries.","Please open this box tomorrow.","I have never written a letter."],"a":0,"d":"본문: He wrote, “Do not forget this day.”"},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"______ you ever written a letter to yourself?","c":["Have","Has","Do","Did","Are"],"a":0,"d":"경험을 묻는 현재완료 의문문 Have you ever + 과거분사? 주어가 I/you라서 Have."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["I have never written a letter like this before","Have I become a better soccer player?","he had already finished his letter","I think our box will be a time machine","I have saw a time machine last year"],"a":4,"d":"현재완료는 have + 과거분사예요. see의 과거분사는 seen. → I have seen."}]}],"수지중2":[{"key":"1과","title":"Games Children Play around the World","pass":"Games are a kind of language. Children in different countries play different games, but the rules are often similar. In Korea, children play a game called Dakssaum, which means “rooster fight.” They hold one leg and try to push others down. In Brazil, children play a game that is very similar. They also stand on one leg and bump into each other. In Indonesia, there is a game with three hand shapes: an ant, a man, and an elephant. It is like rock, paper, scissors, which everyone knows. These games are simple, but they teach children how to wait, how to lose, and how to laugh together.","qs":[{"t":"o","q":"What is the main idea of the passage?","p":"","c":["Children's games around the world are different but share similar rules.","Korean games are the most difficult in the world.","Rock, paper, scissors is not popular in Indonesia.","Children should not play games with their legs.","Every country has exactly the same games."],"a":0,"d":"나라마다 다른 놀이지만 규칙이 비슷하고, 함께 웃는 법을 배운다는 내용이에요."},{"t":"o","q":"The Indonesian hand game with an ant, a man, and an elephant is similar to rock, paper, scissors.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":0,"d":"본문: It is like rock, paper, scissors — 맞아요."},{"t":"o","q":"According to the passage, what do these games teach children?","p":"","c":["How to wait, how to lose, and how to laugh together","How to win money from their friends","How to make their own rules alone","How to become stronger than adults","How to study math with their legs"],"a":0,"d":"본문 마지막 문장: they teach children how to wait, how to lose, and how to laugh together."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["Dakssaum is a game, which means “rooster fight.”","Children in different countries play different games.","It is like rock, paper, scissors, that everyone knows.","They also stand on one leg and bump into each other.","These games are simple, but they teach children a lot."],"a":2,"d":"콤마로 이어 주는 계속적 용법에는 that을 쓸 수 없어요. → rock, paper, scissors, which everyone knows."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"They teach children ______ to lose and how to laugh together.","c":["how","what","which","who","whose"],"a":0,"d":"의문사 + to부정사: how to play = 어떻게 하는지, how to lose = 지는 법."}]},{"key":"2과","title":"Words Born from Myths","pass":"Many English words come from Greek myths. The word “muse” comes from the Muses, who were nine goddesses of the arts and sciences in Greek stories. A museum is a place where the Muses' work is kept. The word “phobia” comes from Phobos, the god of fear. People who are afraid of high places have acrophobia. Another word is “mentor.” In the story, Mentor was a wise friend who taught a young hero. Today, a mentor is a person who gives advice to someone with less experience. These words, which we use every day, still carry the stories of long ago.","qs":[{"t":"o","q":"What is the passage mainly about?","p":"","c":["English words that came from Greek myths","Why Greek people were afraid of high places","How to become a mentor at school","The history of museums in Greece","Why myths are not true stories"],"a":0,"d":"그리스 신화에서 나온 영어 단어들의 유래를 설명해요."},{"t":"o","q":"The word “mentor” comes from a wise friend in a Greek story.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":0,"d":"본문: In the story, Mentor was a wise friend who taught a young hero. — 맞아요."},{"t":"o","q":"What is a museum, according to the passage?","p":"","c":["A place where the Muses' work is kept","A place where people go to be afraid","A school for young heroes","A temple for the god of fear","A shop that sells old words"],"a":0,"d":"본문: A museum is a place where the Muses' work is kept."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["The word “muse” comes from the Muses, who were nine goddesses","A museum is a place where the Muses' work is kept","People who are afraid of high places have acrophobia","Mentor was a wise friend who taught a young hero","These words, that we use every day, still carry old stories"],"a":4,"d":"콤마로 이어 주는 계속적 용법에는 that을 쓸 수 없어요. → These words, which we use every day."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"A museum is a place ______ old art is kept.","c":["where","which","that","who","what"],"a":0,"d":"장소 선행사 a place + 완전한 절 → 관계부사 where."}]},{"key":"3과","title":"The Day I Lost My Keys","pass":"Last Friday, I lost my keys. I had put them on the kitchen table before I left, but they were not there when I came back. I looked for them for an hour. I checked my bag, my coat, and even the refrigerator. Then my sister asked me, “Did you look in the door?” I had not looked there. The keys were in the door! I had been so busy that I forgot to take them out. My sister laughed and said, “You only see what you want to see.” I had never thought about that before. Now I always check the door twice.","qs":[{"t":"o","q":"What is the passage mainly about?","p":"","c":["An experience that taught the writer to check carefully","How to open a door without keys","Why refrigerators are dangerous places","A sister who lost her bag at school","The best way to find a new apartment"],"a":0,"d":"열쇠를 문에 꽂아 둔 채 잠가 버린 경험에서 '보이는 것만 본다'는 교훈을 얻는 이야기예요."},{"t":"o","q":"The writer found the keys in the refrigerator.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":1,"d":"본문: The keys were in the door! — 냉장고가 아니라 문에 있었어요."},{"t":"o","q":"Why did the writer lose the keys?","p":"","c":["Because he/she had been so busy that they forgot to take them out of the door.","Because the sister hid them in a bag.","Because the keys fell into the refrigerator.","Because the door was broken.","Because someone stole them at school."],"a":0,"d":"본문: I had been so busy that I forgot to take them out."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["I had put them on the kitchen table","they were not there when I came back","Did you look in the door?","I had not looked there","I had never think about that before"],"a":4,"d":"과거완료는 had + 과거분사예요. → I had never thought."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"I ______ lost my keys before I left home.","c":["had","has","have","was","were"],"a":0,"d":"과거보다 더 이전에 잃어버린 일이므로 과거완료 had + 과거분사."}]},{"key":"4과","title":"The Traveler and the Tiny Kingdom","pass":"A traveler once came to a very small kingdom. The people there fought about one thing: how to open an egg. Some opened it at the big end, and others opened it at the small end. The king did not let the two groups talk to each other. He made them live in different parts of the kingdom. The traveler was surprised. “What you fight about is very small,” he said. The king was angry and asked him to leave. The traveler left, but he wrote a book about the kingdom. What he wrote made people laugh for hundreds of years.","qs":[{"t":"o","q":"What is the passage mainly about?","p":"","c":["A story that makes fun of a foolish quarrel","How to cook eggs in a small kingdom","A traveler who became a king","The best way to write a book","Why small kingdoms are dangerous"],"a":0,"d":"아주 사소한 일로 싸우는 나라를 풍자한 이야기예요."},{"t":"o","q":"The king let the two groups talk to each other.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":1,"d":"본문: The king did not let the two groups talk to each other. — 대화를 허락하지 않았어요."},{"t":"o","q":"Why did the traveler have to leave the kingdom?","p":"","c":["Because the king was angry at what he said.","Because he wanted to write a book.","Because he opened an egg the wrong way.","Because the people asked him to be king.","Because he could not find any eggs."],"a":0,"d":"본문: The king was angry and asked him to leave."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["A traveler once came to a very small kingdom","The king did not let the two groups talk","He made them live in different parts","What you fight about is very small","What he wrote made people to laugh"],"a":4,"d":"사역동사 make 뒤 목적격보어는 동사원형이에요. → made people laugh."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"______ you fight about is very small.","c":["What","That","Which","Who","It"],"a":0,"d":"선행사를 포함하는 관계대명사 what이 문장의 주어로 와요. What you fight about = 네가 싸우는 것."}]},{"key":"5과","title":"The Long Journey of Bread","pass":"Bread is one of the oldest foods in the world. It is believed that people made the first bread about 12,000 years ago. The first bread was flat, and it was baked on hot stones. Then, around 3,000 BC, the Egyptians discovered wild yeast. It is interesting that yeast made the dough rise and become soft. Bread was much more than food in ancient Egypt. It was used as money, and workers were paid with bread. Today we can buy bread at any store, but the story of bread is still important. It shows how a small discovery changed people's lives.","qs":[{"t":"o","q":"What is the passage mainly about?","p":"","c":["The history of bread and its meaning in the past","How to make bread at home without yeast","Why Egyptians did not eat bread","The best store to buy bread today","How stones are used to build houses"],"a":0,"d":"빵의 오랜 역사와 고대 이집트에서의 의미를 설명해요."},{"t":"o","q":"The first bread was soft because people used yeast from the beginning.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":1,"d":"본문: The first bread was flat. Then, around 3,000 BC, the Egyptians discovered wild yeast. — 처음 빵은 납작했어요."},{"t":"o","q":"How was bread used in ancient Egypt besides as food?","p":"","c":["It was used as money.","It was used to build houses.","It was used as medicine for animals.","It was used to make clothes.","It was used only for festivals."],"a":0,"d":"본문: It was used as money, and workers were paid with bread."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["Bread is one of the oldest foods in the world","It is believed that people made the first bread","It is interesting that yeast made the dough rise","Bread was much more than food","It shows how a small discovery change people's lives"],"a":4,"d":"show 뒤 간접의문문 안의 동사는 시제에 맞춰 과거형이 되어야 해요. → how a small discovery changed people's lives."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"______ is believed that people made the first bread long ago.","c":["It","That","This","There","What"],"a":0,"d":"가주어 It ~ that절: It is believed that ~ = ~라고 믿어진다."}]},{"key":"6과","title":"When a Machine Learned to Play Go","pass":"In 2016, a computer program called AlphaGo played Go against Lee Sedol, one of the best Go players in the world. Many people believed that a machine could not win. Go is a game that needs intuition, and they thought only humans had it. In the second game, however, AlphaGo played a move that no one expected. Lee Sedol was so surprised that he needed almost fifteen minutes to answer it. People call it “Move 37.” After the match, Lee said that the move changed his belief about AI. He also said that humans and AI do not have to fight. It is important for us to learn how to live with new technology.","qs":[{"t":"o","q":"What is the passage mainly about?","p":"","c":["A historic Go match between a human and an AI program","How to play Go with fifteen minutes","Why Lee Sedol stopped playing Go","The rules of the game called Move 37","How to make a computer program at home"],"a":0,"d":"인간과 AI의 역사적인 바둑 대결과 그 의미를 다뤄요."},{"t":"o","q":"Lee Sedol answered AlphaGo's Move 37 in less than a minute.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":1,"d":"본문: he needed almost fifteen minutes to answer it. — 1분이 아니라 15분쯤 걸렸어요."},{"t":"o","q":"What did Lee Sedol say after the match?","p":"","c":["The move changed his belief about AI, and humans and AI do not have to fight.","Machines should never play Go again.","He would stop playing Go forever.","Move 37 was not important at all.","Only humans can play Go well."],"a":0,"d":"본문: the move changed his belief about AI. He also said that humans and AI do not have to fight."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["AlphaGo played Go against Lee Sedol","Go is a game that needs intuition","AlphaGo played a move that no one expected","Lee Sedol was so surprised that he needed time","It is important for us learn how to live with AI"],"a":4,"d":"It is important for us to learn ~ : for 뒤에 to부정사가 와요."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"It is important ______ us to learn about new technology.","c":["for","of","to","with","by"],"a":0,"d":"It is + 형용사 + for + 목적격 + to부정사 구문이에요."}]},{"key":"7과","title":"The Girl Who Wanted to Play","pass":"Jinju loved soccer more than anything. She played every day after school, but her father did not want her to play. He wanted her to study and become a doctor. “Soccer is for boys,” he said. Jinju did not stop. She practiced in secret and became the best player on her team. One day, her father watched her play. She was as fast as any boy on the field, and she scored a goal. After the game, her father was quiet for a long time. Then he said, “If I were you, I would not give up.” Jinju smiled. She knew that her dream was not a small thing.","qs":[{"t":"o","q":"What is the passage mainly about?","p":"","c":["A girl who kept her dream of playing soccer","How to become a doctor in Korea","Why boys play soccer better than girls","A father who hated all sports","The rules of a school soccer team"],"a":0,"d":"축구를 포기하지 않은 진주의 이야기와 아버지의 변화를 담았어요."},{"t":"o","q":"Jinju's father wanted her to become a soccer player from the beginning.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":1,"d":"본문: He wanted her to study and become a doctor. — 처음에는 의사가 되길 바랐어요."},{"t":"o","q":"What did the father say after watching the game?","p":"","c":["If I were you, I would not give up.","You must stop playing soccer now.","Soccer is only for boys.","You should study harder than before.","I will never watch your game again."],"a":0,"d":"본문: Then he said, “If I were you, I would not give up.”"},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["She played every day after school","her father did not want her to play","She practiced in secret and became the best player","She was as fast as any boy on the field","If I was you, I would not give up"],"a":4,"d":"가정법 과거에서는 주어가 I여도 were를 써요. → If I were you."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"She was as fast ______ any boy on the field.","c":["as","than","so","more","to"],"a":0,"d":"원급 비교 as ~ as: as fast as any boy = 어느 소년만큼이나 빠르게."}]},{"key":"Special Lesson","title":"Two Speeches, One Message","pass":"Every year, many students hear graduation speeches, but they often forget them. Some speeches, however, stay in our hearts for a long time. Steve Jobs told students that failure is not the end. He said that he had been fired from his own company, but he still loved his work. J.K. Rowling told students that imagination is important. She said that imagination helps us understand other people's pain. Both speakers gave the same message: do not be afraid of failure. Everything you do, even a small mistake, can become a dot that connects to your future. Whatever you do, they said, do it with courage.","qs":[{"t":"o","q":"What is the passage mainly about?","p":"","c":["The message of two famous graduation speeches","How to write a graduation speech","Why students forget all speeches","The history of Steve Jobs's company","How to become a famous writer"],"a":0,"d":"두 연설이 전하는 같은 메시지(실패를 두려워하지 말고 용기를 내라)를 정리한 글이에요."},{"t":"o","q":"According to the passage, J.K. Rowling said that imagination is important.","c":["O (본문과 같다)","X (본문과 다르다)"],"a":0,"d":"본문: J.K. Rowling told students that imagination is important. — 맞아요."},{"t":"o","q":"What message did both speakers give?","p":"","c":["Do not be afraid of failure.","Only big successes matter.","Never try new things.","You should stop imagining.","Failure is the end of your life."],"a":0,"d":"본문: Both speakers gave the same message: do not be afraid of failure."},{"t":"o","q":"다음 중 어법상 틀린 문장은?","p":"","c":["Some speeches stay in our hearts for a long time.","He said that he had been fired from his own company.","Everything you do, even a small mistake, can become a dot.","He asked me what did I want to be.","Whatever you do, do it with courage."],"a":3,"d":"간접의문문은 '의문사 + 주어 + 동사' 어순이에요. → He asked me what I wanted to be."},{"t":"o","q":"빈칸에 들어갈 말로 가장 알맞은 것은?","p":"Steve Jobs told students ______ failure is not the end.","c":["that","what","which","who","whose"],"a":0,"d":"told + 사람 + that절: '~에게 …라고 말하다'."}]}]};
 var HWQ = null;
 
-function hwGramSets(ban) { return HW_GRAM[ban] || []; }
-function hwReadSets(ban) { return HW_READ[ban] || []; }
+function hwGramSets(ban) { return HW_GRAM[classKey(ban)] || []; }
+function hwReadSets(ban) { return HW_READ[classKey(ban)] || []; }
 /* '1과 본문 · The Future Is in Our Hands' → '1과' / 'Special Lesson 본문 A · …' → 'Special Lesson' */
 function hwLessonKey(t) {
   var m = String(t || '').match(/^(Special Lesson|\d+과)/);
@@ -14709,7 +15049,7 @@ function hwSsTarget(ban, ds) {
   /* 방학 코스 시작 전(예: 12/16)에는 시작일의 1회차를 미리 보여 준다 */
   if (!ex) {
     try {
-      var cf = SS_EXAM[ban] && SS_EXAM[ban].from;
+      var cf = SS_EXAM[classKey(ban)] && SS_EXAM[classKey(ban)].from;
       if (cf && cf > d) { d = cf; ex = ssExam(ban, d); }
     } catch (e) {}
   }
@@ -14721,7 +15061,7 @@ function hwSsTarget(ban, ds) {
   hwReadSets(ban).forEach(function (s) { if (s.key === key) r = s; });
   var p = String(d).split('-');
   var when = (+p[1]) + '/' + (+p[2]) + '(' + hpWDof(d) + ')';
-  var pre = (ban === '수지중1' ? '[예비중2]' : '[예비중3]') + ' 동아(윤정미) ';
+  var pre = (classKey(ban) === '수지중1' ? '[예비중2]' : '[예비중3]') + ' 동아(윤정미) ';
   var days = [];
   try { days = ssDayWalkDays(ban, Number(ex.dayAdd) || 4, ex.dayBook || '', today); } catch (e) { days = []; }
   return {
@@ -14756,7 +15096,7 @@ function hwRowsPanel(ban, name, day) {
   var h = '';
   /* ① 자기주도 1단계에서 시험 볼 단어 — 그 과 단어 + 영영풀이 */
   if (t.wordSet && ALL_WORD_SETS[t.wordSet]) {
-    h += _shRow('📒', '<b>' + esc(t.key) + ' 단어 · ' + esc(t.when) + ' 자기주도 시험 범위</b><span>자기주도 1단계 = 능률VOCA ' + (t.dayCount ? t.dayCount + ' Day' + (ban === '수지중2' ? ' + 어원편 1 Day' : '') + ' + ' : '') + esc(t.key) + ' 단어·영영풀이 — 매일 미리 외우고 테스트</span>', '단어장 →', "hpOpenWord('" + String(t.wordSet).replace(/'/g, "\\'") + "')", '', 0);
+    h += _shRow('📒', '<b>' + esc(t.key) + ' 단어 · ' + esc(t.when) + ' 자기주도 시험 범위</b><span>자기주도 1단계 = 능률VOCA ' + (t.dayCount ? t.dayCount + ' Day' + (classKey(ban) === '수지중2' ? ' + 어원편 1 Day' : '') + ' + ' : '') + esc(t.key) + ' 단어·영영풀이 — 매일 미리 외우고 테스트</span>', '단어장 →', "hpOpenWord('" + String(t.wordSet).replace(/'/g, "\\'") + "')", '', 0);
   }
   if (t.defSet && ALL_WORD_SETS[t.defSet]) {
     h += _shRow('🔤', '<b>' + esc(t.key) + ' 영영풀이</b><span>영어 뜻을 보고 단어 고르기 — 자기주도 1단계 시험에 그대로 나와요</span>', '영영풀이 →', "hpOpenWord('" + String(t.defSet).replace(/'/g, "\\'") + "')", '', 0);
@@ -14995,7 +15335,7 @@ function hwSaveResult() {
      (오늘 이미 진행 중 ing 이거나 완료 done 기록이 있으면 그 카드를 그대로 보여 준다.)
    · 초5(하린)는 학원 영어 수업이 없어 자기주도 카드를 아예 숨기고 매일 집 할 일만 보여 준다. */
 var HOME_V220 = { '초5': 1, '풍덕초6': 1, '수지중1': 1, '수지중2': 1, '예비고1': 1 };
-function homeV220(ban) { return !!HOME_V220[ban]; }
+function homeV220(ban) { return !!HOME_V220[classKey(ban)]; }
 function v220Jsq(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 function v220DailyQuest() { try { openDailyQuest(S.cred); } catch (e) {} }
 /* 다음 학원 수업일(오늘이 수업일이면 오늘) — 집 숙제 '다음 자기주도 시험 범위' 기준일 */
@@ -15007,7 +15347,7 @@ function v220NextClassDate(ban, ds) {
     var nc = hpNextClass(cfg, today); if (nc) return nc;
   }
   try {
-    var w = OWL_SS_WIN[ban];
+    var w = OWL_SS_WIN[classKey(ban)];
     if (w && w.days && w.days.length) {
       var d = hpParse(today);
       for (var i = 0; i <= 14; i++) { var x = hpAdd(d, i); if (w.days.indexOf(x.getDay()) >= 0) return hpFmt(x); }
@@ -15085,7 +15425,7 @@ function e25SetDone(ban, name, it){
   return false;
 }
 function e25TodayDay(ban, name){
-  if (ban !== E25_BAN || !name) return null;
+  if (classKey(ban) !== E25_BAN || !name) return null;
   var list = e25List();
   if (!list.length) return null;
   var t = tdKey(), allDone = true, firstOpen = null;
@@ -15150,7 +15490,7 @@ function o27SetDone(ban, name, it){
 }
 /* 오늘의 할 일 — 하루 1 Unit (다음에 할 Unit 하나) */
 function o27TodayUnit(ban, name){
-  if (ban !== O27_BAN || !name) return null;
+  if (classKey(ban) !== O27_BAN || !name) return null;
   var list = o27List();
   if (!list.length) return null;
   var t = tdKey(), allDone = true, firstOpen = null;
@@ -15178,7 +15518,7 @@ function v220O27Row(ban, name){
 }
 /* 자기주도 1단계 — 다음에 할 Unit 2개 (오늘 이미 끝낸 Unit 이 있으면 그 Unit 부터 고정) */
 function o27SsDays(ban){
-  if (ban !== O27_BAN) return [];
+  if (classKey(ban) !== O27_BAN) return [];
   var name = (S.cred && S.cred.name) || '';
   if (!name) return [];
   var list = o27List();
@@ -15235,7 +15575,7 @@ function bbSetDone(ban, name, it){
 }
 /* 오늘의 할 일 — 하루 1세트 (15강부터 아직 안 끝낸 다음 세트) */
 function bbToday(ban, name){
-  if (ban !== BB_BAN || !name) return null;
+  if (classKey(ban) !== BB_BAN || !name) return null;
   var list = bbList();
   if (!list.length) return null;
   var t = tdKey(), allDone = true, firstOpen = null;
@@ -15263,7 +15603,7 @@ function v220BbRow(ban, name){
 }
 /* 자기주도 1단계 — 오늘의 할 일과 같은 1세트 (오늘 이미 끝낸 세트가 있으면 그 세트로 고정) */
 function bbSsDays(ban){
-  if (ban !== BB_BAN) return [];
+  if (classKey(ban) !== BB_BAN) return [];
   var name = (S.cred && S.cred.name) || '';
   if (!name) return [];
   var list = bbList();
@@ -15286,7 +15626,7 @@ function bbSsDays(ban){
    · 8과까지 통과하면 더 넣지 않는다. 오늘의 할 일·완료 판정·다른 반은 그대로. bb:1 = Day 가 아닌 추가 묶음 표시. */
 var HJ_BAN = '풍덕초6';
 function hjSsDays(ban){
-  if (ban !== HJ_BAN) return [];
+  if (classKey(ban) !== HJ_BAN) return [];
   var name = (S.cred && S.cred.name) || '', db = {};
   if (!name) return [];
   try { db = getStudentProgressDB(ban, name) || {}; } catch (e) {}
@@ -15580,14 +15920,14 @@ function vqSubmit() {
    · 오늘 정한 분량 고정: 초6 예습은 오늘 끝낸 과, 능률VOCA는 오늘 끝낸 Day, 캐츠는 active(오늘 완료분) 그대로 유지.
    · 중복 제거: 하린이의 오늘의 할 일에서 🎬 영상 & 독후퀴즈(ORT) 줄은 뺀다(캐츠와 겹침). */
 var H231_BAN = '초5', H231_NAME = '이하린';
-function h233HasSchoolPlan(ban, name) { return String(ban || '') === '초5' && ['이하린','손해솔'].indexOf(String(name || '')) >= 0; }
-function h233IsHaesol(ban,name){return String(ban||'')==='초5'&&String(name||'')==='손해솔';}
+function h233HasSchoolPlan(ban, name) { return classKey(String(ban || '')) === '초5' && ['이하린','손해솔'].indexOf(String(name || '')) >= 0; }
+function h233IsHaesol(ban,name){return classKey(String(ban||''))==='초5'&&String(name||'')==='손해솔';}
 function h233NormalizeSchoolWord(setName,w){
  if(setName==='[초6] 천재(함) 2022 4과'&&w&&/^congratulations?$/i.test(String(w.w||''))){w.w='congratulations';w.m='[감] 축하합니다!';w.e='Congratulations on your black belt!';w.k='검정 띠를 딴 것을 축하해요!';}
 }
 function h233SchoolPrefix(ban,name){return h233IsHaesol(ban,name)?'[초6] 아이스크림(박유미) 2022 ':'[초6] 천재(함) 2022 ';}
 function h233SchoolLabel(ban,name){return h233IsHaesol(ban,name)?'아이스크림미디어 박유미 초6 (2022 개정)':'천재교육 함순애 초6 (2022 개정)';}
-function h231CatsKey(ban, name) { return 'cats_weekday_v1:' + encodeURIComponent(ban || '') + ':' + encodeURIComponent(name || '') + (h233IsHaesol(ban,name)?':school:iscream-park-2022':''); }
+function h231CatsKey(ban, name) { return 'cats_weekday_v1:' + encodeURIComponent(classKey(ban) || '') + ':' + encodeURIComponent(name || '') + (h233IsHaesol(ban,name)?':school:iscream-park-2022':''); }
 function h231CatsState(ban, name) {
   try { var raw = localStorage.getItem(h231CatsKey(ban, name)); if (!raw) return null; var st = JSON.parse(raw); return (st && st.version === 1) ? st : null; } catch (e) { return null; }
 }
@@ -15622,7 +15962,7 @@ function h231OneDayPlan(ban, name, d) {
     label: dayShort(pick), todaySet: pick, openSet: pick, nextSet: pick };
 }
 function h231HarinTodo(me, today) {
-  var ban = H231_BAN, name = (me && me.name) || '';
+  var ban = (me && me.ban) || H231_BAN, name = (me && me.name) || '';
   var g6 = null; try { g6 = h231G6Today(ban, name); } catch (e) {}
   var g6ok = false; try { g6ok = !!(g6 && isSetCompleteByName(ban, name, g6.name)); } catch (e) {}
   var plan = null; try { plan = dailyPlan(me); } catch (e) {}
@@ -15640,7 +15980,7 @@ function h231OpenWordStart() {
   } catch (e) { try { v220DailyQuest(); } catch (e2) {} }
 }
 function h231HarinTodoHtml(me, today) {
-  var ban = H231_BAN, name = me.name || '';
+  var ban = me.ban || H231_BAN, name = me.name || '';
   var t = h231HarinTodo(me, today);
   var dn = (t.plan && t.plan.days && t.plan.days.length) ? t.plan.days.map(dayShort).join(' + ') : 'Day 01';
   var h = '<div class="sh-sec" id="sh_home_todo">' + v220TodoHead('매일');
@@ -15686,7 +16026,7 @@ function h231HarinTodoHtml(me, today) {
 }
 /* 초5(하린·해솔) — 학원 영어 수업 없음. 매일 집 할 일만: ① 초6 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈 + 에듀키즈 */
 function v220TodoElem5(me, today) {
-  var ban = '초5', name = me.name || '';
+  var ban = me.ban, name = me.name || '';
   /* v234: 초5 이하린·손해솔도 ① 자기 교과서 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈(ORT) 로 똑같이 (교과서 출판사만 다름) */
   var plan = null; try { plan = dailyPlan(me); } catch (e) {}
   var h = '<div class="sh-sec" id="sh_home_todo">' + v220TodoHead('매일');
@@ -15715,7 +16055,7 @@ function v220TodoElem5(me, today) {
     _planRow += _shRow('📒', '<b>능률VOCA 초등필수</b><span>오늘의 학습 세트를 찾는 중…</span>', '🚀 시작하기', 'v220DailyQuest()', '', 0);
   }
   /* v223: 불규칙 3단변화는 '단어 · 본문 책 목록'에서만 — 오늘의 할 일 3번째 칸은 영상 & 독후퀴즈 */
-  var g6 = v220G6Today('초5', name);
+  var g6 = v220G6Today(ban, name);
   if (g6) {
     var g6ok = false; try { g6ok = isSetCompleteByName(ban, name, g6.name); } catch (e) {}
     _g6Row += _shRow(g6ok ? '✅' : '🎒',
@@ -15723,7 +16063,7 @@ function v220TodoElem5(me, today) {
         + (g6ok ? '오늘 과 끝! 🎉' : '단어와 예문 미리 보기 (내년 6학년 예습)') + '</span>',
       g6ok ? '🔁 복습' : '단어장 →', "hpOpenWord('" + v220Jsq(g6.name) + "')", '', 0);
   }
-  _vqRow = vqHomeRow('초5', name);
+  _vqRow = vqHomeRow(ban, name);
   h += _g6Row + _planRow + _vqRow;
   h += _shRow('🎒', '<b>에듀키즈 · 초등 전용 앱</b><span>캐츠 스튜디오 · Hand in Hand 영상 · 15분 보상 플래너</span>', '열기 →', "location.href='edukids.html'", '', 0);
   h += '<div class="sh-note2">매일 30~40분 · 학원 영어 수업 없이 집에서만 하는 숙제예요.<br>능률VOCA 초등필수는 🔁 전날 2일 복습 + 📒 새 Day 1개로 매일 누적 반복해요.</div></div>';
@@ -15731,7 +16071,7 @@ function v220TodoElem5(me, today) {
 }
 /* 풍덕초6(서호준 · 수·금) — 집에 있는 날: 다음 수·금 자기주도 시험 볼 단어 + 불규칙 3단변화 미리 외우기 */
 function v220TodoElem6(me, today) {
-  var ban = '풍덕초6', name = me.name || '';
+  var ban = me.ban, name = me.name || '';
   var nc = v220NextClassDate(ban);
   var when = nc ? (hpMMDD(nc) + '(' + hpWDof(nc) + ')') : '';
   var days = v220NextSsDays(ban);
@@ -15764,20 +16104,20 @@ function v220TodoMid(me, today) {
   var rows = ''; try { rows = hwRowsPanel(ban, name, today); } catch (e) { rows = ''; }
   var h = '<div class="sh-sec" id="sh_home_todo">' + v220TodoHead(cfg.pattern ? (cfg.pattern + '반') : '');
   h += '<div class="sh-planline" style="margin-bottom:2px">' + (when ? ('다음 수업 <b>' + esc(when) + '</b> 자기주도 시험 준비 — ') : '')
-    + '단어·영영풀이 + 과별 문법 10 + 독해 5' + (ban === '수지중1' ? ' + 불규칙 3단변화' : '') + (ban === '수지중2' ? ' + 능률VOCA 어원편 1 Day' : '') + '</div>';
+    + '단어·영영풀이 + 과별 문법 10 + 독해 5' + (classKey(ban) === '수지중1' ? ' + 불규칙 3단변화' : '') + (classKey(ban) === '수지중2' ? ' + 능률VOCA 어원편 1 Day' : '') + '</div>';
   if (rows) h += rows;
   else h += '<div class="sh-planline">오늘은 준비된 집 숙제가 없어요.</div>';
   /* v227: 수지중1 — 불규칙 3단변화 하루 1 Day(12동사). 오늘 Day 를 오늘의 할 일에 넣는다 */
-  if (ban === '수지중1') { try { h += v220IrregRow(ban, name, true); } catch (e) {} }
+  if (classKey(ban) === '수지중1') { try { h += v220IrregRow(ban, name, true); } catch (e) {} }
   /* v242: 수지중2 — 능률VOCA 어원편 고등 2025 하루 1 Day */
-  if (ban === '수지중2') { try { h += v220E25Row(ban, name); } catch (e) {} }
+  if (classKey(ban) === '수지중2') { try { h += v220E25Row(ban, name); } catch (e) {} }
   h += '<div class="sh-note2">' + esc(cfg.pattern || '') + '반 · 학원 오는 날에는 학원에서 ⏱️ 자기주도 1시간만! · 집에서는 오늘의 할 일 30~40분</div></div>';
   return h;
 }
 /* 예비고1(화·목) — 집에 있는 날: 다음 자기주도 시험 볼 어원편 단어 미리 외우기 + 필수 구문 + 월·수 듣기 17문항
    (v220: 빠바 13강 고정 문구 sentLabel·readLabel 줄은 없앴다) */
 function v220TodoEg1(me, today) {
-  var ban = '예비고1', name = me.name || '';
+  var ban = me.ban, name = me.name || '';
   var cfg = null; try { cfg = hpGet(ban) || {}; } catch (e) { cfg = {}; }
   var nc = v220NextClassDate(ban);
   var when = nc ? (hpMMDD(nc) + '(' + hpWDof(nc) + ')') : '';
@@ -15833,7 +16173,7 @@ function v247Pad2(n) { n = String(Number(n) || 0); return n.length < 2 ? ('0' + 
 function v247IsHomeDay(ban, ds) {
   try { var cfg = hpGet(ban); if (cfg && hpIsClassDay(cfg, ds)) return false; } catch (e) {}
   try {
-    var w = OWL_SS_WIN[ban], d = hpParse(ds);
+    var w = OWL_SS_WIN[classKey(ban)], d = hpParse(ds);
     if (w && w.days && d && w.days.indexOf(d.getDay()) >= 0) return false;
   } catch (e2) {}
   return true;
@@ -16000,14 +16340,14 @@ function v247ItemsMid(ban, name, ds) {
       }
     } catch (e4) {}
   }
-  if (ban === '수지중1') {
+  if (classKey(ban) === '수지중1') {
     try {
       var ir = v247SeqOn(irregSetList(), ban, name, ds);
       if (ir && !v247SetDone(ban, name, ir.name)) out.push({ id: 'irreg', ic: '🔥', title: '불규칙 3단변화 Day ' + v247Pad2(ir.day) + ' (1 Day)',
         sub: ir.count + '동사 · 원형-과거-과거분사', done: false, btn: '시작 →', js: "hpOpenWord('" + v220Jsq(ir.name) + "')" });
     } catch (e5) {}
   }
-  if (ban === '수지중2') {
+  if (classKey(ban) === '수지중2') {
     try {
       var el = e25List(), ei = v247SeqOn(el, ban, name, ds);
       if (el.length && ei && !v247SetDone(ban, name, ei.name)) out.push({ id: 'e25', ic: '📗', title: '능률VOCA 어원편 2025 Day ' + v247Pad2(ei.day) + ' (1 Day)',
@@ -16078,10 +16418,10 @@ function v247ItemsEg1(ban, name, ds) {
   return out;
 }
 function v247ItemsForDay(ban, name, ds) {
-  if (ban === '초5') return v247ItemsElem5(ban, name, ds);
-  if (ban === '풍덕초6') return v247ItemsElem6(ban, name, ds);
-  if (ban === '수지중1' || ban === '수지중2') return v247ItemsMid(ban, name, ds);
-  if (ban === '예비고1') return v247ItemsEg1(ban, name, ds);
+  if (classKey(ban) === '초5') return v247ItemsElem5(ban, name, ds);
+  if (classKey(ban) === '풍덕초6') return v247ItemsElem6(ban, name, ds);
+  if (classKey(ban) === '수지중1' || classKey(ban) === '수지중2') return v247ItemsMid(ban, name, ds);
+  if (classKey(ban) === '예비고1') return v247ItemsEg1(ban, name, ds);
   return [];
 }
 /* 최근 7일(또는 시작일 이후) ~ 어제 중 미완료 항목이 남은 "집" 날 — 오래된 날이 앞 */
@@ -16151,10 +16491,10 @@ function v247OverdueHtml(me) {
 }
 function v220HomeTodo(me, today) {
   var ban = me && me.ban;
-  if (ban === '초5') return v220TodoElem5(me, today);
-  if (ban === '풍덕초6') return v220TodoElem6(me, today);
-  if (ban === '수지중1' || ban === '수지중2') return v220TodoMid(me, today);
-  if (ban === '예비고1') return v220TodoEg1(me, today);
+  if (classKey(ban) === '초5') return v220TodoElem5(me, today);
+  if (classKey(ban) === '풍덕초6') return v220TodoElem6(me, today);
+  if (classKey(ban) === '수지중1' || classKey(ban) === '수지중2') return v220TodoMid(me, today);
+  if (classKey(ban) === '예비고1') return v220TodoEg1(me, today);
   return '';
 }
 /* 오늘의 할 일 진행(몇 개 중 몇 개 끝) — 오늘 태그·부엉이 상태용 */
@@ -16163,7 +16503,7 @@ function v220HomeTodoStatus(me) {
   var ban = me.ban, name = me.name || '', total = 0, done = 0;
   function add(ok) { total++; if (ok) done++; }
   try {
-    if (ban === '초5') {
+    if (classKey(ban) === '초5') {
       var p = null; try { p = dailyPlan(me); } catch (e) {}
       add(!!(p && p.done));
       var ir = null; try { ir = irregToday(ban, name); } catch (e) {}
@@ -16172,14 +16512,14 @@ function v220HomeTodoStatus(me) {
       add(ird);
       var g6 = v220G6Today(ban, name), g6d = false; try { g6d = !!(g6 && isSetCompleteByName(ban, name, g6.name)); } catch (e) {}
       add(g6d);
-    } else if (ban === '풍덕초6') {
+    } else if (classKey(ban) === '풍덕초6') {
       var ds = v220NextSsDays(ban), all = ds.length > 0;
       ds.forEach(function (d) { var o = false; try { o = isSetCompleteByName(ban, name, d.name); } catch (e) {} if (!o) all = false; });
       add(all);
       var ir2 = null; try { ir2 = irregToday(ban, name); } catch (e) {}
       var ird2 = false; try { ird2 = !!(ir2 && (ir2.allDone || isSetCompleteByName(ban, name, ir2.it.name))); } catch (e) {}
       add(ird2);
-    } else if (ban === '수지중1' || ban === '수지중2') {
+    } else if (classKey(ban) === '수지중1' || classKey(ban) === '수지중2') {
       var t = null; try { t = hwSsTarget(ban); } catch (e) {}
       if (t) {
         var wok = false, dok = false;
@@ -16191,19 +16531,19 @@ function v220HomeTodoStatus(me) {
         try { rdd = !!hwDone(ban, name, hpToday(), 'read'); } catch (e) {}
         add(gdd); add(rdd);
         /* v227: 수지중1 — 불규칙 3단변화 오늘 Day 도 오늘의 할 일 */
-        if (ban === '수지중1') {
+        if (classKey(ban) === '수지중1') {
           var ir5 = null; try { ir5 = irregTodayPinned(ban, name); } catch (e) {}
           var ir5d = false; try { ir5d = !!(ir5 && ir5.it && (ir5.allDone || isSetCompleteByName(ban, name, ir5.it.name))); } catch (e) {}
           add(ir5d);
         }
       }
       /* v242: 수지중2 — 능률VOCA 어원편 고등 2025 오늘 Day 1개도 오늘의 할 일 */
-      if (ban === '수지중2') {
+      if (classKey(ban) === '수지중2') {
         var e25o = null; try { e25o = e25TodayDay(ban, name); } catch (e) {}
         var e25d = false; try { e25d = !!(e25o && e25o.it && (e25o.done || e25SetDone(ban, name, e25o.it))); } catch (e) {}
         add(e25d);
       }
-    } else if (ban === '예비고1') {
+    } else if (classKey(ban) === '예비고1') {
       var ds3 = v220NextSsDays(ban), all3 = ds3.length > 0;
       ds3.forEach(function (d) { var o = false; try { o = isSetCompleteByName(ban, name, d.name); } catch (e) {} if (!o) all3 = false; });
       add(all3);
@@ -16272,10 +16612,10 @@ function v220MarkSsGoal(ban, name) {
 function v220TouchedToday(ban, name) {
   var t = tdKey();
   try {
-    if (ban === '풍덕초6' || ban === '예비고1') {
+    if (classKey(ban) === '풍덕초6' || classKey(ban) === '예비고1') {
       var ds = v220NextSsDays(ban);
       for (var i = 0; i < ds.length; i++) if (dayDoneAt(ban, name, ds[i].name) === t) return true;
-      if (ban === '풍덕초6') {
+      if (classKey(ban) === '풍덕초6') {
         var ir = null; try { ir = irregToday(ban, name); } catch (e) {}
         if (ir && ir.it && dayDoneAt(ban, name, ir.it.name) === t) return true;
       } else {
@@ -16284,21 +16624,21 @@ function v220TouchedToday(ban, name) {
       }
       return false;
     }
-    if (ban === '초5') {
+    if (classKey(ban) === '초5') {
       var p = null; try { p = dailyPlan({ ban: ban, name: name }); } catch (e) {}
       if (p && p.done) return true;
       try { if (vqDoneToday(ban, name)) return true; } catch (e) {}
       try { var g6 = v220G6Today(ban, name); if (g6 && dayDoneAt(ban, name, g6.name) === t) return true; } catch (e) {}
       return false;
     }
-    if (ban === '수지중1' || ban === '수지중2') {
+    if (classKey(ban) === '수지중1' || classKey(ban) === '수지중2') {
       try { if (hwDone(ban, name, t, 'gram') || hwDone(ban, name, t, 'read')) return true; } catch (e) {}
       var tt = null; try { tt = hwSsTarget(ban); } catch (e) {}
       if (tt) {
         if (tt.wordSet && dayDoneAt(ban, name, tt.wordSet) === t) return true;
         if (tt.defSet && dayDoneAt(ban, name, tt.defSet) === t) return true;
       }
-      if (ban === '수지중1') {
+      if (classKey(ban) === '수지중1') {
         var ir7 = null; try { ir7 = irregTodayPinned(ban, name); } catch (e) {}
         if (ir7 && ir7.it && dayDoneAt(ban, name, ir7.it.name) === t) return true;
       }
@@ -16351,7 +16691,7 @@ function homeSsLockedCard(ban) {
   try { var cfg = hpGet(ban); if (cfg) nc = hpNextClass(cfg, hpToday()); } catch (e) {}
   if (!nc) {
     try {
-      var w = OWL_SS_WIN[ban];
+      var w = OWL_SS_WIN[classKey(ban)];
       if (w && w.days && w.days.length) {
         var d = hpParse(hpToday());
         for (var i = 1; i <= 14; i++) { var x = hpAdd(d, i); if (w.days.indexOf(x.getDay()) >= 0) { nc = hpFmt(x); break; } }
@@ -16480,25 +16820,25 @@ function homeTaskPanel(me) {
       try { h += hwRowsPanel(ban, name, today); } catch (e) {}
       /* v153: 중1·중2는 학교 교과서(동아 윤정미) 인강으로 연결 */
       var _tbk = null;
-      try { _tbk = bbFindBook(ban === '수지중1' ? 'donga68' : (ban === '수지중2' ? 'donga78' : '')); } catch (e) {}
+      try { _tbk = bbFindBook(classKey(ban) === '수지중1' ? 'donga68' : (classKey(ban) === '수지중2' ? 'donga78' : '')); } catch (e) {}
       if (_tbk) h += _shRow('📺', '<b>' + esc(_tbk.name) + '</b><span>' + esc(_tbk.cardSub) + '</span>', '보기 →', "openBbaba('" + _tbk.key + "')", '', 0);
       if (w.type === 'class' && bk && bk.mode === 'day') {
         var tmr0 = hpFmt(hpAdd(hpParse(today), 1)), tw0 = hpWalkCfg(cfg, tmr0);
         if (tw0 && tw0.type === 'new') h += _shRow('📹', '내일(' + esc(hpWDof(tmr0)) + ') <b>' + esc(hpRangeTxt(tw0)) + '</b> 단어 인강 미리 보기', '인강 →',
           "hpOpenVideo('" + bk.key + "'," + tw0.from + ")", '', 0);
       }
-      if (Number(cfg.itemSent) && !(typeof HW_GRAM !== 'undefined' && HW_GRAM[ban])) {
+      if (Number(cfg.itemSent) && !(typeof HW_GRAM !== 'undefined' && HW_GRAM[classKey(ban)])) {
         /* v185: 손 체크 + writing.html·reading.html 실제 완료 기록 — v217: 문제 은행이 있는 반은 아래 hwRowsPanel 줄로 */
         var sOn = false; try { sOn = hpAreaDone(ban, name, today, 'sent'); } catch (e) {}
         var sEx = '';
         try { var sp1 = hpAutoPassages(ban, name, today, 'sent'); if (sp1 > 0 && !hpTick(ban, today, 'sent')) sEx = ' · 오늘 ' + sp1 + '지문 끝냄'; } catch (e) {}
-        h += _shRow('', '<b>본문·외부지문 문장 암기</b><span>' + esc(cfg.sentLabel || '본문 어순배열로 문장 암기') + sEx + '</span>', '쓰러가기 →', (ban === '예비고1' ? 'openReadingApp(2)' : 'openWritingApp()'), 'sent', sOn);
+        h += _shRow('', '<b>본문·외부지문 문장 암기</b><span>' + esc(cfg.sentLabel || '본문 어순배열로 문장 암기') + sEx + '</span>', '쓰러가기 →', (classKey(ban) === '예비고1' ? 'openReadingApp(2)' : 'openWritingApp()'), 'sent', sOn);
       }
-      if (Number(cfg.itemRead) && !(typeof HW_GRAM !== 'undefined' && HW_GRAM[ban])) {
+      if (Number(cfg.itemRead) && !(typeof HW_GRAM !== 'undefined' && HW_GRAM[classKey(ban)])) {
         var rOn = false; try { rOn = hpAreaDone(ban, name, today, 'read'); } catch (e) {}
         var rEx = '';
         try { var rp1 = hpAutoPassages(ban, name, today, 'read'); if (rp1 > 0 && !hpTick(ban, today, 'read')) rEx = ' · 오늘 ' + rp1 + '지문 끝냄'; } catch (e) {}
-        h += _shRow('', '<b>변형·독해 문제 풀기</b><span>' + esc(cfg.readLabel || '본문·외부지문 변형 문제') + rEx + '</span>', '풀러가기 →', (ban === '예비고1' ? 'openReadingApp(3)' : 'openReadingApp()'), 'read', rOn);
+        h += _shRow('', '<b>변형·독해 문제 풀기</b><span>' + esc(cfg.readLabel || '본문·외부지문 변형 문제') + rEx + '</span>', '풀러가기 →', (classKey(ban) === '예비고1' ? 'openReadingApp(3)' : 'openReadingApp()'), 'read', rOn);
       }
       var bbw = null;
       try { bbw = hpBbaba(cfg, today); } catch (e) {}
@@ -16694,7 +17034,7 @@ function owlSsSnapToday(name) {
   return null;
 }
 function owlSsWarnNow(ban, now) {
-  var r = OWL_SS_WIN[ban]; if (!r) return false;
+  var r = OWL_SS_WIN[classKey(ban)]; if (!r) return false;
   now = now || new Date();
   if (r.days.indexOf(now.getDay()) < 0) return false;
   var m = now.getHours() * 60 + now.getMinutes();
@@ -16734,7 +17074,7 @@ function owlPlanAllDone(ban) {
     if (sent) { need++; if (hpAreaDone(ban, hnm, today, 'sent')) got++; }
     if (read) { need++; if (hpAreaDone(ban, hnm, today, 'read')) got++; }
     /* v217: 수지중1·2는 과별 문법 10문제·독해 5문제도 오늘 몫에 넣는다 */
-    if (typeof HW_GRAM !== 'undefined' && HW_GRAM[ban]) {
+    if (typeof HW_GRAM !== 'undefined' && HW_GRAM[classKey(ban)]) {
       if (Number(cfg.itemGram)) { need++; try { if (hpAutoNote(ban, hnm, today, 'gram')) got++; } catch (e) {} }
       if (!read) { need++; try { if (hpAutoNote(ban, hnm, today, 'read')) got++; } catch (e) {} }
     }
@@ -16760,7 +17100,7 @@ function owlState(me, info) {
   if (homeV220(me.ban)) {
     try {
       if (homeSsDay(me.ban)) {
-        var _rw = OWL_SS_WIN[me.ban], _afterWin = false;
+        var _rw = OWL_SS_WIN[classKey(me.ban)], _afterWin = false;
         if (_rw) { var _hm = now.getHours() * 60 + now.getMinutes(); _afterWin = _hm >= owlHM(_rw.to); }
         if (!_afterWin) return 'happy';
         return now.getHours() >= 18 ? 'angry' : 'sad';
@@ -17367,6 +17707,8 @@ function getRealStreakMap(){
       var ban = rest.slice(0, u), nm = rest.slice(u + 1);
       if(!ban || !nm) continue;
       var info = getStreakInfo(ban, nm);
+      var ab = classRowBan(ban, nm);   /* v256 */
+      if (ab !== ban) { if (!out[ab + '|' + nm]) out[ab + '|' + nm] = { n: nm, b: ab, s: info.streak, d: info.todayDone ? 1 : 0, t: tdKey(), ts: Date.now(), local: true }; continue; }
       out[ban + '|' + nm] = { n: nm, b: ban, s: info.streak, d: info.todayDone ? 1 : 0, t: tdKey(), ts: Date.now(), local: true };
     }
   } catch(e){}
@@ -17374,6 +17716,7 @@ function getRealStreakMap(){
 }
 function mergeStreakBoard(row){
   if(!row || !row.n) return;
+  if(row.b) row.b = classRowBan(row.b, row.n);   /* v256 */
   var k = (row.b || '') + '|' + row.n;
   var cur = STREAK_BOARD[k];
   /* v152: 같은 날 이미 '완료'가 남아 있으면 나중에 온 미완료 이벤트로 완료 표시를 지우지 않는다 */
@@ -17895,7 +18238,7 @@ function pullMyTeacherNote(me, force){
           if(!d || d.event !== 'message' || !d.message) return;
           var row = JSON.parse(d.message);
           if(!row || row.n !== me.name || !row.msg) return;
-          if(row.b && me.ban && row.b !== me.ban) return;
+          if(row.b && me.ban && classKey(row.b) !== classKey(me.ban)) return;   /* v256: 반 이름이 바뀌기 전후의 쪽지도 받는다 */
           var ts = row.ts || ((d.time || 0) * 1000);
           if(!best || ts > best.ts){ row.ts = ts; best = row; }
         } catch(e){}
@@ -18145,7 +18488,7 @@ SS_EXAM['예비고1'] = {"listenHwFrom": "2026-11-30", "listen": ["2024_3_g1", "
 SS_EXAM['홍천고1'] = {"from": "2026-11-26", "until": "2026-12-31", "days": [0, 1, 2, 3, 4, 5, 6], "title": "기말 대비 · 외부지문 1~18 + 10월 모의고사 6지문 단어", "s1": [{"lbl": "외부1 단어", "matches": ["^홍천 ?외부 ?1(?!\\d)"], "size": 25}, {"lbl": "외부2 단어", "matches": ["^홍천 ?외부 ?2(?!\\d)"], "size": 25}, {"lbl": "외부3 단어", "matches": ["^홍천 ?외부 ?3(?!\\d)"], "size": 25}, {"lbl": "외부4 단어", "matches": ["^홍천 ?외부 ?4(?!\\d)"], "size": 25}, {"lbl": "외부5 단어", "matches": ["^홍천 ?외부 ?5(?!\\d)"], "size": 25}, {"lbl": "외부6 단어", "matches": ["^홍천 ?외부 ?6(?!\\d)"], "size": 25}, {"lbl": "외부7 단어", "matches": ["^홍천 ?외부 ?7(?!\\d)"], "size": 25}, {"lbl": "외부8 단어", "matches": ["^홍천 ?외부 ?8(?!\\d)"], "size": 25}, {"lbl": "외부9 단어", "matches": ["^홍천 ?외부 ?9(?!\\d)"], "size": 25}, {"lbl": "외부10 단어", "matches": ["^홍천 ?외부 ?10(?!\\d)"], "size": 25}, {"lbl": "외부11 단어", "matches": ["^홍천 ?외부 ?11(?!\\d)"], "size": 25}, {"lbl": "외부12 단어", "matches": ["^홍천 ?외부 ?12(?!\\d)"], "size": 25}, {"lbl": "외부13 단어", "matches": ["^홍천 ?외부 ?13(?!\\d)"], "size": 25}, {"lbl": "외부14 단어", "matches": ["^홍천 ?외부 ?14[^()]*[(]학교 2차어휘[)]$"], "size": 25}, {"lbl": "외부15 단어", "matches": ["^홍천 ?외부 ?15[^()]*[(]학교 2차어휘[)]$"], "size": 25}, {"lbl": "외부16 단어", "matches": ["^홍천 ?외부 ?16[^()]*[(]학교 2차어휘[)]$"], "size": 25}, {"lbl": "외부17 단어", "matches": ["^홍천 ?외부 ?17(?!\\d)"], "size": 25}, {"lbl": "외부18 단어", "matches": ["^홍천 ?외부 ?18(?!\\d)"], "size": 25}, {"lbl": "10월 모의 22번", "matches": ["^\\[홍천고1\\] 10월 모고 22번"], "size": 25}, {"lbl": "10월 모의 23번", "matches": ["^\\[홍천고1\\] 10월 모고 23번"], "size": 25}, {"lbl": "10월 모의 30번", "matches": ["^\\[홍천고1\\] 10월 모고 30번"], "size": 25}, {"lbl": "10월 모의 31번", "matches": ["^\\[홍천고1\\] 10월 모고 31번"], "size": 25}, {"lbl": "10월 모의 34번", "matches": ["^\\[홍천고1\\] 10월 모고 34번"], "size": 25}, {"lbl": "10월 모의 35번", "matches": ["^\\[홍천고1\\] 10월 모고 35번"], "size": 25}], "s1Count": 4, "defEvery": 99, "sent": [{"ko": "북쪽 어두운 바다에 한 마리 물고기가 있는데, 그 이름은 곤(鯤)이다.", "en": "In the northern darkness there is a fish and his name is Kun.", "tag": "18번 · there is 구문 / and 병렬"}, {"ko": "그 곤은 너무 거대해서 그 길이가 몇 천 리나 되는지 나는 알 수 없다.", "en": "The Kun is so huge I don't know how many thousand li he measures.", "tag": "18번 · so ~ (that) 생략 / 간접의문문 how many"}, {"ko": "그는 변하여 그 이름이 붕(鵬)인 새가 된다.", "en": "He changes and becomes a bird whose name is Peng.", "tag": "18번 · 소유격 관계대명사 whose"}, {"ko": "붕의 등은 (내가 알 수 없을 만큼) 너비가 몇 천 리이고, 그가 솟아올라 날아오르면 그 날개는 온 하늘을 덮은 구름과 같다.", "en": "The back of the Peng measures (I don't know) how many thousand li across, and when he rises up and flies off, his wings are like clouds all over the sky.", "tag": "18번 · when 시간부사절 / like(전치사)"}, {"ko": "바다가 움직이기 시작하면 이 새는 남쪽 어두운 바다, 곧 하늘의 못을 향해 출발한다.", "en": "When the sea begins to move, this bird sets off for the southern darkness, which is the Lake of Heaven.", "tag": "18번 · 계속적 용법의 which"}, {"ko": "『제해(齊諧)』에는 여러 가지 기이한 일이 기록되어 있는데, 거기에는 이렇게 적혀 있다. \"붕이 남쪽 어두운 바다로 갈 때면 물결이 삼천 리에 걸쳐 요동친다.", "en": "The Universal Harmony records various wonders, and it says: \"When the Peng journeys to the southern darkness, the waters are roiled for three thousand li.", "tag": "18번 · 인용문 / 수동태 are roiled"}, {"ko": "그는 회오리바람을 치며 구만 리를 솟아올라 육월(음력 6월)의 큰바람을 타고 출발한다.\"", "en": "He beats the whirlwind and rises ninety thousand li, setting off on the sixth-month gale.\"", "tag": "18번 · 분사구문 setting off"}, {"ko": "아지랑이, 먼지, 바람에 흩날리는 살아 있는 것들 — 하늘은 몹시 푸르게 보인다.", "en": "Wavering heat, bits of dust, living things blown about by the wind — the sky looks very blue.", "tag": "18번 · 과거분사 blown about의 수식"}, {"ko": "저것이 하늘 본래의 색일까, 아니면 너무 멀리 있고 끝이 없기 때문일까?", "en": "Is that its real color, or is it because it is so far away and has no end?", "tag": "18번 · 선택의문문 or / because 이유절"}, {"ko": "그 새가 아래를 내려다보면, 그가 보는 것 또한 모두 푸르다.", "en": "When the bird looks down, all he sees is blue, too.", "tag": "18번 · all (that) he sees (관계대명사 생략)"}, {"ko": "물이 충분히 깊게 쌓이지 않으면, 물은 큰 배를 떠받칠 힘을 갖지 못한다.", "en": "If water is not piled up deep enough, it won't have the strength to bear up a big boat.", "tag": "18번 · 조건의 if / 형용사적 to부정사"}, {"ko": "물 한 컵을 마루의 움푹 파인 곳에 부으면, 쓰레기 조각들이 배처럼 그 위에 떠다닐 것이다.", "en": "Pour a cup of water into a hollow in the floor, and bits of trash will sail on it like boats.", "tag": "18번 · 명령문 + and(조건) / 조동사 will"}, {"ko": "그러나 그 자리에 컵을 놓으면 컵은 단단히 붙어 꼼짝하지 않을 것이다. 물이 너무 얕고 배가 너무 크기 때문이다.", "en": "But set the cup there, and it will stick fast, for the water is too shallow and the boat too large.", "tag": "18번 · for(이유) / too ~ to 생략"}, {"ko": "바람이 충분히 깊게 쌓이지 않으면, 바람은 커다란 날개를 떠받칠 힘을 갖지 못한다.", "en": "If wind is not piled up deep enough, it won't have the strength to bear up great wings.", "tag": "18번 · 조건의 if / 앞 문장 동사구 생략"}, {"ko": "그러므로 붕이 구만 리를 솟아오를 때에는, 그 밑에 그처럼 바람을 두고 있어야 한다.", "en": "Therefore when the Peng rises ninety thousand li, he must have the wind under him like that.", "tag": "18번 · when 시간부사절 / have + 목적어 + 전치사구"}, {"ko": "그제야 그는 바람의 등에 올라타 푸른 하늘을 짊어질 수 있고, 그를 막거나 가로막을 것은 아무것도 없다.", "en": "Only then can he mount on the back of the wind, shoulder the blue sky, and nothing can hinder or block him.", "tag": "18번 · Only then 도치(can he) / and 병렬"}, {"ko": "그제야 그는 눈을 남쪽으로 향할 수 있다.", "en": "Only then can he set his eyes to the south.", "tag": "18번 · Only then 도치"}, {"ko": "매미와 작은 비둘기는 이것을 비웃으며 말한다. \"우리가 힘써 날아오르면 느릅나무나 사판목(무명나무)까지는 갈 수 있지만, 때로는 해내지 못하고 그냥 땅에 떨어지기도 한다.", "en": "The cicada and the little dove laugh at this, saying, \"When we make an effort and fly up, we can get as far as the elm or the sapanwood tree, but sometimes we don't make it and just fall down on the ground.", "tag": "18번 · 분사구문 saying / as far as"}, {"ko": "그런데 어떻게 누가 구만 리나 남쪽까지 가겠는가!\"", "en": "Now how is anyone going to go ninety thousand li to the south!\"", "tag": "18번 · 의문사 how + be going to"}, {"ko": "가까운 푸른 숲으로 떠나면 세 끼분의 음식을 챙겨 갔다가 배가 여전히 부른 채로 돌아올 수 있다.", "en": "If you go off to the green woods nearby, you can take along food for three meals and come back with your stomach as full as ever.", "tag": "18번 · with + 명사 + 형용사(상태) / as ~ as ever"}, {"ko": "백 리를 가려면 그 전날 밤에 곡식을 갈아야 하고, 천 리를 가려면 석 달 전에 미리 식량을 준비하기 시작해야 한다.", "en": "If you are going a hundred li, you must grind your grain the night before; and if you are going a thousand li, you must start getting the provisions together three months in advance.", "tag": "18번 · if 조건 / must + 동사원형 / in advance"}, {"ko": "이 두 생물이 무엇을 이해하겠는가?", "en": "What do these two creatures understand?", "tag": "18번 · What 의문문"}, {"ko": "작은 앎은 큰 앎에 미치지 못하고, 수명이 짧은 것은 수명이 긴 것에 미치지 못한다.", "en": "Little understanding cannot come up to great understanding; the short-lived cannot come up to the long-lived.", "tag": "18번 · cannot come up to / the + 형용사"}], "probs": [{"k": "ox", "type": "18번 · 내용이해 OX", "q": "다음 문장이 본문 내용과 같으면 <b>O</b>, 다르면 <b>X</b>를 누르세요.", "p": "북쪽 어두운 바다에 곤(鯤)이라는 물고기가 살고, 그것은 붕(鵬)이라는 새로 변한다.", "c": ["O", "X"], "a": 0, "d": "본문 1~3: In the northern darkness there is a fish and his name is Kun. / He changes and becomes a bird whose name is Peng. — 맞는 문장이에요."}, {"k": "ox", "type": "18번 · 내용이해 OX", "q": "다음 문장이 본문 내용과 같으면 <b>O</b>, 다르면 <b>X</b>를 누르세요.", "p": "The Peng must have the wind under him like that before he can mount on it and shoulder the blue sky.", "c": ["O", "X"], "a": 0, "d": "본문 14~16: If wind is not piled up deep enough, it won't have the strength to bear up great wings. / Therefore when the Peng rises ninety thousand li, he must have the wind under him like that. — 맞는 문장이에요."}, {"k": "ox", "type": "18번 · 내용이해 OX", "q": "다음 문장이 본문 내용과 같으면 <b>O</b>, 다르면 <b>X</b>를 누르세요.", "p": "붕이 남쪽 어두운 바다로 갈 때 물결은 삼천 리에 걸쳐 잔잔해진다.", "c": ["O", "X"], "a": 1, "d": "본문 6: the waters are roiled for three thousand li — 물결이 '요동친다'이지 잔잔해지는 것이 아니에요."}, {"k": "ox", "type": "18번 · 내용이해 OX", "q": "다음 문장이 본문 내용과 같으면 <b>O</b>, 다르면 <b>X</b>를 누르세요.", "p": "『제해』에는 붕이 회오리바람을 치며 구만 리를 솟아올라 육월(음력 6월)의 큰바람을 타고 출발한다고 기록되어 있다.", "c": ["O", "X"], "a": 0, "d": "본문 6~7: ... it says: \"When the Peng journeys to the southern darkness, the waters are roiled for three thousand li. / He beats the whirlwind and rises ninety thousand li, setting off on the sixth-month gale.\" — 맞는 문장이에요."}, {"k": "ox", "type": "18번 · 내용이해 OX", "q": "다음 문장이 본문 내용과 같으면 <b>O</b>, 다르면 <b>X</b>를 누르세요.", "p": "Water in a hollow in the floor has to be deep before it can hold a cup fast.", "c": ["O", "X"], "a": 1, "d": "본문 12~13: 물이 얕으면 쓰레기 조각은 배처럼 떠다니고, 컵을 놓으면 오히려 단단히 붙어 꼼짝하지 않아요. (But set the cup there, and it will stick fast, for the water is too shallow) — 깊어서가 아니라 얕아서 붙는 것이에요."}, {"k": "ox", "type": "18번 · 내용이해 OX", "q": "다음 문장이 본문 내용과 같으면 <b>O</b>, 다르면 <b>X</b>를 누르세요.", "p": "매미와 작은 비둘기는 붕을 부러워하며 자신들도 구만 리를 날 수 있다고 말한다.", "c": ["O", "X"], "a": 1, "d": "본문 18~19: laugh at this — 붕을 비웃으며, 자신들은 느릅나무나 사판목까지만 갈 수 있다고 말해요. 부러워한 것이 아니고, 구만 리를 날 수 있다는 말도 없어요."}, {"k": "ox", "type": "18번 · 내용이해 OX", "q": "다음 문장이 본문 내용과 같으면 <b>O</b>, 다르면 <b>X</b>를 누르세요.", "p": "A cicada and a little dove laugh at the Peng, saying they can fly only as far as the elm or the sapanwood tree.", "c": ["O", "X"], "a": 0, "d": "본문 18: The cicada and the little dove laugh at this, saying, \"When we make an effort and fly up, we can get as far as the elm or the sapanwood tree ...\" — 맞는 문장이에요."}, {"k": "ox", "type": "18번 · 내용이해 OX", "q": "다음 문장이 본문 내용과 같으면 <b>O</b>, 다르면 <b>X</b>를 누르세요.", "p": "작은 앎이 큰 앎보다 뛰어나고, 수명이 짧은 것이 수명이 긴 것보다 낫다.", "c": ["O", "X"], "a": 1, "d": "본문 23: Little understanding cannot come up to great understanding — 작은 앎은 큰 앎에 미치지 못하고, 수명이 짧은 것은 수명이 긴 것에 미치지 못해요."}, {"k": "fix", "type": "18번 · 어법 고치기", "q": "밑줄 친 부분을 바르게 고친 것은?", "p": "Only then <u>he can</u> mount on the back of the wind and shoulder the blue sky.", "c": ["can he", "he can", "he could", "does he", "he does"], "a": 0, "d": "'Only then' 같은 한정어가 문두에 오면 조동사가 주어 앞으로 나가요: Only then <b>can he</b> mount ~."}, {"k": "fix", "type": "18번 · 어법 고치기", "q": "밑줄 친 부분을 바르게 고친 것은?", "p": "He changes and becomes a bird <u>who name is</u> Peng.", "c": ["whose name is", "who name is", "which name is", "whom name is", "what name is"], "a": 0, "d": "'그 이름이 ~인'은 소유격 관계대명사 whose로 받아요: a bird <b>whose name is</b> Peng."}, {"k": "fix", "type": "18번 · 어법 고치기", "q": "밑줄 친 부분을 바르게 고친 것은?", "p": "When the sea begins to move, this bird sets off for the southern darkness, <u>that is</u> the Lake of Heaven.", "c": ["which is", "that is", "what is", "who is", "it is"], "a": 0, "d": "앞말을 이어받아 덧붙여 설명하는 계속적 용법에는 that을 쓸 수 없어요: , <b>which is</b> the Lake of Heaven."}, {"k": "fix", "type": "18번 · 어법 고치기", "q": "밑줄 친 부분을 바르게 고친 것은?", "p": "He beats the whirlwind and rises ninety thousand li, <u>set</u> off on the sixth-month gale.", "c": ["setting", "set", "to set", "sets", "being set"], "a": 0, "d": "주어 He와 능동 관계이므로 현재분사로 시작하는 분사구문을 써요: , <b>setting</b> off on the sixth-month gale."}, {"k": "fix", "type": "18번 · 어법 고치기", "q": "밑줄 친 부분을 바르게 고친 것은?", "p": "If water <u>are not piled up</u> deep enough, it won't have the strength to bear up a big boat.", "c": ["is not piled up", "are not piled up", "be not piled up", "is not pile up", "not is piled up"], "a": 0, "d": "주어 water는 셀 수 없는 명사라 단수 취급해요: If water <b>is not piled up</b> deep enough."}, {"k": "fix", "type": "18번 · 어법 고치기", "q": "밑줄 친 부분을 바르게 고친 것은?", "p": "The cicada and the little dove <u>laughs</u> at this, saying, \"We can get as far as the elm or the sapanwood tree.\"", "c": ["laugh", "laughs", "is laugh", "has laugh", "was laughs"], "a": 0, "d": "주어가 The cicada and the little dove로 두 마리(복수)예요: <b>laugh</b>."}, {"k": "fix", "type": "18번 · 어법 고치기", "q": "밑줄 친 부분을 바르게 고친 것은?", "p": "Only then can he set <u>him</u> eyes to the south.", "c": ["his", "him", "he", "they", "them"], "a": 0, "d": "eyes를 꾸미는 소유격이 와야 해요: set <b>his</b> eyes to the south."}, {"k": "fix", "type": "18번 · 어법 고치기", "q": "밑줄 친 부분을 바르게 고친 것은?", "p": "If you are going a hundred li, you <u>must to grind</u> your grain the night before.", "c": ["must grind", "must to grind", "must grinding", "must grinds", "must be grind"], "a": 0, "d": "조동사 must 뒤에는 동사원형이 와요: you <b>must grind</b> your grain."}], "sentMin": 8, "probMin": 20, "s3plan": {"blank": 8, "ox": 5, "fix": 5}, "blanks": [{"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "He changes and becomes a bird ______ name is Peng.", "c": ["whose", "who", "which", "what", "whom"], "a": 0, "d": "본문: a bird <b>whose</b> name is Peng — 소유격 관계대명사 whose는 '그 이름이 ~인'으로 뒤 명사를 꾸며요."}, {"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "When he rises up and flies off, his wings are ______ clouds all over the sky.", "c": ["like", "as", "alike", "likely", "unlike"], "a": 0, "d": "본문: his wings are <b>like</b> clouds — like는 '~와 같은' 전치사예요. alike는 서술 형용사라 명사 앞에 쓸 수 없고, as는 '~로서'가 되어 뜻이 달라져요."}, {"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "When the sea begins to move, this bird sets off for the southern darkness, ______ is the Lake of Heaven.", "c": ["which", "that", "what", "who", "where"], "a": 0, "d": "본문: ..., <b>which</b> is the Lake of Heaven — 앞말을 이어받아 설명을 덧붙이는 계속적 용법에는 that을 쓸 수 없어요."}, {"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "He beats the whirlwind and rises ninety thousand li, ______ off on the sixth-month gale.", "c": ["setting", "set", "to set", "sets", "being set"], "a": 0, "d": "본문: ..., <b>setting</b> off on the sixth-month gale — 주어 He와 능동 관계의 분사구문이에요."}, {"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "If water is not piled up deep enough, it won't have the ______ to bear up a big boat.", "c": ["strength", "effort", "weight", "depth", "courage"], "a": 0, "d": "본문: won't have the <b>strength</b> to bear up a big boat — '떠받칠 힘'. 뒤의 to부정사가 '~할 힘'을 설명해요."}, {"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "Pour a cup of water into a hollow in the floor, and bits of trash will ______ on it like boats.", "c": ["sail", "sails", "sailing", "sailed", "to sail"], "a": 0, "d": "본문: bits of trash will <b>sail</b> on it — 조동사 will 뒤에는 항상 동사원형이 와요."}, {"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "But set the cup there, and it will stick fast, ______ the water is too shallow and the boat too large.", "c": ["for", "so", "but", "or", "and"], "a": 0, "d": "본문: ..., <b>for</b> the water is too shallow — for는 '왜냐하면'의 뜻으로 이유를 이끄는 접속사예요."}, {"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "Only then ______ he mount on the back of the wind, shoulder the blue sky, and nothing can hinder or block him.", "c": ["can", "he can", "does", "he does", "is"], "a": 0, "d": "본문: Only then <b>can</b> he mount — Only then 같은 한정어가 문두에 오면 '조동사 + 주어' 어순으로 도치돼요. 뒤에 shoulder, ... 가 그대로 이어지므로 조동사 can이 와요."}, {"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "If you are going a hundred li, you must grind your grain the night before; and if you are going a thousand li, you must start getting the provisions together three months ______.", "c": ["in advance", "at advance", "on advance", "by advance", "for advance"], "a": 0, "d": "본문: three months <b>in advance</b> — in advance = 미리, 사전에."}, {"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "The cicada and the little dove laugh at this, ______, \"When we make an effort and fly up, we can get as far as the elm or the sapanwood tree.\"", "c": ["saying", "said", "to say", "says", "say"], "a": 0, "d": "본문: ..., <b>saying</b>, \"...\" — 주어와 능동 관계의 분사구문으로 '~라고 말하며'의 뜻이에요."}, {"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "______ understanding cannot come up to great understanding; the short-lived cannot come up to the long-lived.", "c": ["Little", "A little", "Few", "Smaller", "Least"], "a": 0, "d": "본문: <b>Little</b> understanding = '작은 앎'. few는 셀 수 있는 복수명사와만 쓰고, A little은 '조금은 있는'으로 뜻이 달라져요."}, {"k": "blank", "type": "18번 · 본문 빈칸", "pass": "18번 Free and Easy Wandering", "q": "본문과 같은 표현이 들어갈 곳으로 알맞은 것은?", "p": "The back of the Peng measures (I don't know) how many thousand li ______, and when he rises up and flies off, his wings are like clouds all over the sky.", "c": ["across", "through", "along", "over", "into"], "a": 0, "d": "본문: how many thousand li <b>across</b> — across는 '가로지른 너비가 ~인'을 나타내요."}]};
 
 function ssExam(ban, ds) {
-  var e = SS_EXAM[ban];
+  var e = SS_EXAM[classKey(ban)];
   if (!e) return null;
   var t = ds || bbDayStr();
   if (e.from && t < e.from) return null;
@@ -18161,10 +18504,10 @@ function ssExam(ban, ds) {
   /* v155: 강(lesson)이 날짜에 따라 바뀌는 반(예비고1 빠바 13강→14강) — 오늘 강의 문제 세트를 얹어서 돌려준다 */
   /* v208: 반별 자기주도 휴식일(수지중1 12/13) */
   try {
-    if (SS_REST && SS_REST[ban] && SS_REST[ban][t]) {
+    if (SS_REST && SS_REST[classKey(ban)] && SS_REST[classKey(ban)][t]) {
       var oR = {}, kR;
       for (kR in e) oR[kR] = e[kR];
-      oR.rest = SS_REST[ban][t];
+      oR.rest = SS_REST[classKey(ban)][t];
       e = oR;
     }
   } catch (er) {}
@@ -18295,7 +18638,7 @@ function ssDefKoMap(e) {
 }
 function ssExamChunks(ban) {
   /* v208: 그날(byDate) 1단계 묶음도 반영 — 날짜별로 다른 영영풀이 묶음을 쓰는 반(수지중1 4일 플랜) */
-  var e = ssExam(ban) || SS_EXAM[ban];
+  var e = ssExam(ban) || SS_EXAM[classKey(ban)];
   if (!e) return [];
   var wordG = [], defG = [], exDef = ssDefExtraMap(e), exKo = ssDefKoMap(e);
   (e.s1 || []).forEach(function (g) {
@@ -18333,7 +18676,7 @@ function ssExamChunks(ban) {
       if (!part.length) continue;
       var lbl = g.lbl + (n > 1 ? ' ' + (SS_CIRC[c] || (c + 1)) : '');
       /* v215: 방학 예습 코스(예비중2)는 기록 이름에 '기말'이 붙지 않게 courseTag 로 표기 */
-      var _cpfx = (e && e.courseTag) ? ('[' + ban + ' ' + e.courseTag + '] ') : ('[' + ban + ' 기말] ');
+      var _cpfx = (e && e.courseTag) ? ('[' + classKey(ban) + ' ' + e.courseTag + '] ') : ('[' + classKey(ban) + ' 기말] ');
       arr.push({ lbl: lbl, name: _cpfx + lbl, words: part, def: !!g.def });
     }
     (g.def ? defG : wordG).push(arr);
@@ -18397,7 +18740,7 @@ function ssExamNextClass(e) {
   }
   return bbDayStr();
 }
-function ssOvGet(ban) { try { var c = ssCfgAll()[ban] || {}; return c.ov || null; } catch (e) { return null; } }
+function ssOvGet(ban) { try { var c = ssCfgAll()[classKey(ban)] || {}; return c.ov || null; } catch (e) { return null; } }
 /* 아직 유효한 덮어쓰기(앞으로 있을 '1번만' 포함) */
 function ssOvLive(ban) {
   var ov = ssOvGet(ban);
@@ -18421,7 +18764,7 @@ function ssExamSkipSet(e, ban, st) {
   var sk = {};
   if (!ban || !st) return sk;
   try {
-    var c = ssCfgAll()[ban] || {};
+    var c = ssCfgAll()[classKey(ban)] || {};
     ((c.exSkip || {})[st] || []).forEach(function (x) { sk[x] = 1; });
     var ov = c.ov;
     if (ov && !ov.once && ov.date && ssOvOn(ov['s' + st])) ssExamClassDates(e, ov.date, bbDayStr()).forEach(function (x) { sk[x] = 1; });
@@ -18501,7 +18844,7 @@ function ssExamUntilTxt(e) { var p = String(e.until || '').split('-'); return p.
 var SS3_ELEM = [{"type": "be동사", "q": "빈칸에 알맞은 것은?  My brother ____ ten years old.", "p": "", "c": ["am", "is", "are", "be"], "a": 1, "d": "주어 My brother는 한 사람(3인칭 단수)이라서 be동사 is를 써요."}, {"type": "be동사 (복수 주어)", "q": "빈칸에 알맞은 것은?  Tom and I ____ good friends.", "p": "", "c": ["is", "am", "are", "be"], "a": 2, "d": "Tom and I는 두 사람(복수)이라서 are를 써요."}, {"type": "3인칭 단수 -s", "q": "빈칸에 알맞은 것은?  She ____ to school by bus every day.", "p": "", "c": ["go", "goes", "going", "to go"], "a": 1, "d": "주어가 She(3인칭 단수)이고 매일 하는 일이라서 동사에 -es를 붙인 goes를 써요."}, {"type": "부정문", "q": "빈칸에 알맞은 것은?  He ____ like carrots.", "p": "", "c": ["don't", "doesn't", "isn't", "aren't"], "a": 1, "d": "일반동사 like의 부정문이고 주어가 He라서 doesn't를 써요."}, {"type": "의문문", "q": "빈칸에 알맞은 것은?  ____ you like pizza?", "p": "", "c": ["Do", "Does", "Are", "Is"], "a": 0, "d": "일반동사 like가 있는 의문문이고 주어가 you라서 Do를 써요."}, {"type": "명사 복수형", "q": "단수와 복수의 짝이 바르지 않은 것은?", "p": "", "c": ["box - boxes", "baby - babies", "child - childs", "tooth - teeth"], "a": 2, "d": "child의 복수형은 children이에요. childs라고 쓰지 않아요."}, {"type": "현재진행형", "q": "빈칸에 알맞은 것은?  Look! The children ____ in the pool.", "p": "", "c": ["swim", "swims", "are swimming", "is swimming"], "a": 2, "d": "Look!은 지금 하고 있는 일을 말해요. 주어 The children이 복수라서 are swimming을 써요."}, {"type": "조동사 can", "q": "빈칸에 알맞은 것은?  Can you ____ the piano?", "p": "", "c": ["play", "plays", "playing", "played"], "a": 0, "d": "can 뒤에는 동사원형이 와요."}, {"type": "There is / are", "q": "빈칸에 알맞은 것은?  There ____ two apples in the basket.", "p": "", "c": ["is", "are", "be", "am"], "a": 1, "d": "two apples는 복수라서 There are를 써요."}, {"type": "지시대명사", "q": "가까이 있는 여러 개를 가리킬 때, 빈칸에 알맞은 것은?  ____ are my shoes.", "p": "", "c": ["This", "That", "These", "It"], "a": 2, "d": "가까이 있는 것 여러 개는 These를 써요. (This·That·It은 하나일 때)"}, {"type": "소유격", "q": "우리말과 같도록 빈칸에 알맞은 것은?  This is ____ bag. (이것은 그녀의 가방이야.)", "p": "", "c": ["she", "her", "hers", "she's"], "a": 1, "d": "명사 bag 앞에서 '그녀의'는 her를 써요."}, {"type": "위치 전치사", "q": "우리말과 같도록 빈칸에 알맞은 것은?  The cat is ____ the table. (고양이가 탁자 아래에 있다.)", "p": "", "c": ["on", "in", "under", "at"], "a": 2, "d": "'~ 아래에'는 under예요. (on 위에, in 안에)"}, {"type": "과거 be동사", "q": "빈칸에 알맞은 것은?  I ____ sick yesterday.", "p": "", "c": ["am", "is", "was", "were"], "a": 2, "d": "yesterday(어제)는 과거라서 I 뒤에는 was를 써요."}, {"type": "Let's", "q": "빈칸에 알맞은 것은?  Let's ____ soccer after school.", "p": "", "c": ["play", "plays", "playing", "to play"], "a": 0, "d": "Let's 뒤에는 동사원형이 와요."}, {"type": "감각동사", "q": "빈칸에 알맞은 것은?  This soup smells ____.", "p": "", "c": ["good", "slowly", "happily", "quickly"], "a": 0, "d": "smell(냄새가 나다) 뒤에는 형용사가 와요. good이 형용사예요."}, {"type": "시간 전치사", "q": "빈칸에 알맞은 것은?  My birthday is ____ May.", "p": "", "c": ["on", "in", "at", "to"], "a": 1, "d": "달(월) 앞에는 in을 써요. (요일·날짜 앞은 on)"}, {"type": "의문사", "q": "대답을 보고 빈칸에 알맞은 것은?  ____ is your teacher? - She is Ms. Kim.", "p": "", "c": ["What", "Who", "Where", "When"], "a": 1, "d": "사람이 누구인지 물을 때는 Who를 써요."}, {"type": "독해 · 내용 일치", "q": "글의 내용과 일치하는 것은?", "p": "Today I made a sandwich for my mom. First, I put ham on the bread. Then I added cheese and some lettuce. My mom ate it and said, \"It's delicious!\" I was very happy.", "c": ["나는 아빠를 위해 샌드위치를 만들었다.", "빵 위에 치즈를 가장 먼저 올렸다.", "엄마는 샌드위치가 맛있다고 했다.", "나는 샌드위치를 만들고 나서 슬펐다."], "a": 2, "d": "엄마가 \"It's delicious!\"라고 말했으니 ③이 맞아요. 엄마를 위해 만들었고, 햄을 먼저 올렸고, 나는 기뻤어요."}, {"type": "독해 · 주제", "q": "글의 주제로 가장 알맞은 것은?", "p": "Every Saturday, my family cleans the house together. My dad washes the windows. My mom cleans the kitchen. My brother and I clean our rooms. After cleaning, we eat pizza together.", "c": ["가족이 함께 집을 청소하는 토요일", "아빠가 요리를 잘하는 이유", "피자 가게에 가는 방법", "내가 방 청소를 싫어하는 이유"], "a": 0, "d": "토요일마다 가족이 나누어 집을 청소하는 이야기라서 ①이 주제예요."}, {"type": "독해 · 세부 내용", "q": "Mina는 학교에 어떻게 가나요?", "p": "Mina lives far from her school. She takes the subway every morning. Her friend Jisu lives near the school, so she walks to school.", "c": ["걸어서", "버스를 타고", "지하철을 타고", "자전거를 타고"], "a": 2, "d": "She takes the subway every morning.이라고 했으니 지하철을 타고 가요. 걸어서 가는 사람은 Jisu예요."}];
 SS3_BANK['초5'] = SS3_ELEM;
 SS3_BANK['풍덕초6'] = SS3_ELEM;
-function ssIsElem(ban) { return /초\s*\d|초등/.test(String(ban || '')); }
+function ssIsElem(ban) { return /초\s*\d|초등/.test(String(classKey(ban) || '')); }
 
 /* ================= v97: ⏱️ 자기주도 1시간 모드 =================
    보조 교사 없이 아이들끼리 자기주도실에 있어도, 앱 하나로 50~60분 안에
@@ -18527,13 +18870,13 @@ var SS_V219_UNLOCK_KEY = 'topedu_v219_sujung1_unlock_1216';
 var SS_V219_BAN = '수지중1';
 var SS_V219_DAY = '2026-12-16';
 var SS_V219_AT = Date.parse('2026-12-16T18:45:00+09:00');
-function ssV219IsTarget(ban, day) { return String(ban || '') === SS_V219_BAN && String(day || '') === SS_V219_DAY; }
+function ssV219IsTarget(ban, day) { return classKey(String(ban || '')) === SS_V219_BAN && String(day || '') === SS_V219_DAY; }
 function ssV219Day(ms) { try { return ssSnapDayKey(ms); } catch (e) { return ''; } }
 /* v219 이전에 끝낸 기록(마커 없음)인가 — 대상 반·대상 날짜에만 적용 */
 function ssV219StaleRec(ban, rec) {
   try {
     if (!rec || !rec.done) return false;
-    if (String(rec.ban || ban || '') !== SS_V219_BAN) return false;
+    if (classKey(String(rec.ban || ban || '')) !== SS_V219_BAN) return false;
     if (rec.v219) return false;
     return ssV219Day(rec.doneAt || rec.at || rec.t0 || 0) === SS_V219_DAY;
   } catch (e) { return false; }
@@ -18541,7 +18884,7 @@ function ssV219StaleRec(ban, rec) {
 function ssV219StaleSnap(snap) {
   try {
     if (!snap || !snap.done) return false;
-    if (String(snap.ban || '') !== SS_V219_BAN) return false;
+    if (classKey(String(snap.ban || '')) !== SS_V219_BAN) return false;
     if (snap.v219) return false;
     return ssV219Day(snap.doneAt || snap.at || snap.t0 || 0) === SS_V219_DAY;
   } catch (e) { return false; }
@@ -18551,7 +18894,7 @@ function ssV219StaleDoneRow(o, ban) {
     if (!o) return false;
     var done = !!(o.done === true || Number(o.st) === 99 || Number(o.stage) === 99);
     if (!done) return false;
-    if (String(o.b || ban || '') !== SS_V219_BAN) return false;
+    if (classKey(String(o.b || ban || '')) !== SS_V219_BAN) return false;
     if (o.v219) return false;
     var day = o.t ? v169DayKey(o.t) : ssV219Day(o.at || o.ts || o.t0 || 0);
     return day === SS_V219_DAY;
@@ -18574,7 +18917,7 @@ function ssV219RowMs(r) {
 function ssV219IsPreRow(r) {
   try {
     if (!r) return false;
-    if (String(r.b || '') !== SS_V219_BAN) return false;
+    if (classKey(String(r.b || '')) !== SS_V219_BAN) return false;
     if (dbDayKey(r.d) !== SS_V219_DAY) return false;
     var m = String(r.m || '').trim();
     if (m !== '자기주도완주' && m !== '문장배열' && m !== '문법·독해OX') return false;
@@ -18585,7 +18928,7 @@ function ssV219IsPreRow(r) {
 /* v219 첫 실행 — 수지중1 학생의 오늘 로컬 완료 기록·스냅샷을 한 번만 비운다 */
 function ssV219Unlock(ban, name) {
   try {
-    if (String(ban || '') !== SS_V219_BAN || !name) return false;
+    if (classKey(String(ban || '')) !== SS_V219_BAN || !name) return false;
     if (tdKey() !== SS_V219_DAY) return false;
     var flag = null;
     try { flag = localStorage.getItem(SS_V219_UNLOCK_KEY); } catch (e) {}
@@ -18597,7 +18940,7 @@ function ssV219Unlock(ban, name) {
       Object.keys(dl || {}).forEach(function (k) {
         var rec = dl[k] || {};
         if (k.split('|')[0] !== name) return;
-        if (String(rec.ban || ban) !== SS_V219_BAN) return;
+        if (classKey(String(rec.ban || ban)) !== SS_V219_BAN) return;
         if (rec.v219) return;
         if (k.indexOf('|' + SS_V219_DAY) < 0 && ssV219Day(rec.doneAt || rec.t0 || 0) !== SS_V219_DAY) return;
         delete dl[k]; hit = true;
@@ -18610,7 +18953,7 @@ function ssV219Unlock(ban, name) {
       Object.keys(sn || {}).forEach(function (k) {
         var sp = sn[k] || {};
         if (String(sp.name || '') !== name) return;
-        if (String(sp.ban || ban) !== SS_V219_BAN) return;
+        if (classKey(String(sp.ban || ban)) !== SS_V219_BAN) return;
         if (sp.v219) return;
         if (ssV219Day(sp.at || sp.t0 || sp.doneAt || 0) !== SS_V219_DAY && ssV219Day(sp.t0 || sp.doneAt || 0) !== SS_V219_DAY) return;
         delete sn[k]; hit2 = true;
@@ -18620,7 +18963,7 @@ function ssV219Unlock(ban, name) {
     /* 3) 예전 단일 스냅샷 */
     try {
       var old = store(SS_SNAP_KEY);
-      if (old && String(old.name || '') === name && String(old.ban || ban) === SS_V219_BAN && !old.v219 &&
+      if (old && String(old.name || '') === name && classKey(String(old.ban || ban)) === SS_V219_BAN && !old.v219 &&
           (ssV219Day(old.at || old.t0 || 0) === SS_V219_DAY || tdKey() === SS_V219_DAY)) store(SS_SNAP_KEY, null);
     } catch (e) {}
     /* 4) 현황판 상태(로컬 보관) */
@@ -18629,7 +18972,7 @@ function ssV219Unlock(ban, name) {
       Object.keys(st || {}).forEach(function (k) {
         var o = st[k] || {};
         if (String(o.n || '') !== name) return;
-        if (String(o.b || ban) !== SS_V219_BAN) return;
+        if (classKey(String(o.b || ban)) !== SS_V219_BAN) return;
         if (o.v219) return;
         if (!ssStSameDay(o)) return;
         delete st[k]; hit3 = true;
@@ -18701,16 +19044,16 @@ function ssCfgV216() {
     var a = ssCfgAll(), c = a['예비고1'];
     if (c) {
       delete c.dayCount; delete c.testCount; delete c.sentCount; delete c.probCount;
-      a['예비고1'] = c; ssCfgSave('예비고1', c);
+      a['예비고1'] = c; store(SS_CFG_KEY, a);
     }
     localStorage.setItem(SS_CFG_V216_KEY, '1');
   } catch (e) {}
 }
 function ssCfg(ban) {
-  var a = ssCfgAll(), c = a[ban] || {};
+  var a = ssCfgAll(), c = a[classKey(ban)] || {};
   var o = {}, k;
   for (k in SS_DEF) o[k] = SS_DEF[k];
-  if (SS_BAN_DEF[ban]) for (k in SS_BAN_DEF[ban]) o[k] = SS_BAN_DEF[ban][k];
+  if (SS_BAN_DEF[classKey(ban)]) for (k in SS_BAN_DEF[classKey(ban)]) o[k] = SS_BAN_DEF[classKey(ban)][k];
   for (k in c) { if (k !== '__ts' && c[k] !== undefined && c[k] !== null && c[k] !== '') o[k] = c[k]; }
   o.goal = Number(o.goal) === 50 ? 50 : 60;
   o.dayCount = Math.max(2, Math.min(8, Number(o.dayCount) || 4));
@@ -18729,7 +19072,7 @@ function ssCfgV218() {
     var a = ssCfgAll(), c = a['수지중1'];
     if (c) {
       delete c.testCount;
-      a['수지중1'] = c; ssCfgSave('수지중1', c);
+      a['수지중1'] = c; store(SS_CFG_KEY, a);
     }
     localStorage.setItem(SS_CFG_V218_KEY, '1');
   } catch (e) {}
@@ -18751,7 +19094,7 @@ function ssCfgV220() {
 }
 try { ssCfgV220(); } catch (e) {}
 function ssCfgSave(ban, c) {
-  var a = ssCfgAll(); a[ban] = c; try { store(SS_CFG_KEY, a); } catch (e) {}
+  var a = ssCfgAll(); a[classKey(ban)] = c; try { store(SS_CFG_KEY, a); } catch (e) {}
 }
 
 /* ---------- 교재·Day 찾기 ---------- */
@@ -18763,7 +19106,7 @@ function ssBooksFor(ban) {
     if (!m) return;
     var s = ALL_WORD_SETS[k] || {};
     var tg = String(s.target || '전체').split(/[,，\/]/).map(function (x) { return x.trim(); });
-    if (tg.indexOf('전체') < 0 && tg.indexOf(ban) < 0) return;
+    if (tg.indexOf('전체') < 0 && tg.indexOf(classKey(ban)) < 0) return;
     var p = m[1].trim();
     if (!map[p]) map[p] = { prefix: p, days: [] };
     if (map[p].days.indexOf(+m[2]) < 0) map[p].days.push(+m[2]);
@@ -18812,23 +19155,23 @@ function ssBuildDays(ban) {
       var mix = [];
       if (exm.dayAdd) { try { mix = ssDayWalkDays(ban, Number(exm.dayAdd) || 4, exm.dayBook || ''); } catch (e) { mix = []; } }
       /* v242: 수지중2 — 능률VOCA 어원편 고등 2025 하루 1 Day 를 1단계 단어에 함께 넣는다 */
-      if (ban === E25_BAN) { try { var e25s = e25SsDay(ban); if (e25s) mix.push(e25s); } catch (e) {} }
+      if (classKey(ban) === E25_BAN) { try { var e25s = e25SsDay(ban); if (e25s) mix.push(e25s); } catch (e) {} }
       /* v244: 예비고1 — 2027 올림포스 전국연합 고1 Unit 2개를 1단계 단어에 함께 넣는다 */
-      if (ban === O27_BAN) { try { var o27s = o27SsDays(ban); if (o27s.length) mix = mix.concat(o27s); } catch (e) {} }
+      if (classKey(ban) === O27_BAN) { try { var o27s = o27SsDays(ban); if (o27s.length) mix = mix.concat(o27s); } catch (e) {} }
       /* v245: 예비고1 — 빠바 기초세우기 15강부터 1강을 1단계 단어에 함께 (오늘의 할 일과 같은 강) */
-      if (ban === BB_BAN) { try { var bbs = bbSsDays(ban); if (bbs.length) mix = mix.concat(bbs); } catch (e) {} }
+      if (classKey(ban) === BB_BAN) { try { var bbs = bbSsDays(ban); if (bbs.length) mix = mix.concat(bbs); } catch (e) {} }
       return mix.concat(exd);
     }
   }
   var _ssBase = ssDayWalkDays(ban, ssCfg(ban).dayCount, '');
   /* v242: 수지중2 — 방학 코스(SS_EXAM) 기간이 끝난 뒤에도 어원편 2025 1 Day 는 함께 */
-  if (ban === E25_BAN) { try { var _e25b = e25SsDay(ban); if (_e25b) _ssBase = _ssBase.concat([_e25b]); } catch (e) {} }
+  if (classKey(ban) === E25_BAN) { try { var _e25b = e25SsDay(ban); if (_e25b) _ssBase = _ssBase.concat([_e25b]); } catch (e) {} }
   /* v244: 예비고1 — 2027 올림포스 전국연합 고1 Unit 2개를 1단계 단어에 함께 */
-  if (ban === O27_BAN) { try { var _o27b = o27SsDays(ban); if (_o27b.length) _ssBase = _ssBase.concat(_o27b); } catch (e) {} }
+  if (classKey(ban) === O27_BAN) { try { var _o27b = o27SsDays(ban); if (_o27b.length) _ssBase = _ssBase.concat(_o27b); } catch (e) {} }
   /* v245: 예비고1 — 빠바 기초세우기 15강부터 1강을 1단계 단어에 함께 (오늘의 할 일과 같은 강) */
-  if (ban === BB_BAN) { try { var _bbb = bbSsDays(ban); if (_bbb.length) _ssBase = _ssBase.concat(_bbb); } catch (e) {} }
+  if (classKey(ban) === BB_BAN) { try { var _bbb = bbSsDays(ban); if (_bbb.length) _ssBase = _ssBase.concat(_bbb); } catch (e) {} }
   /* v249: 풍덕초6 — [예비중1] 비상(황종배) 단어 1과를 1단계 단어에 함께 */
-  if (ban === HJ_BAN) { try { var _hjb = hjSsDays(ban); if (_hjb.length) _ssBase = _ssBase.concat(_hjb); } catch (e) {} }
+  if (classKey(ban) === HJ_BAN) { try { var _hjb = hjSsDays(ban); if (_hjb.length) _ssBase = _ssBase.concat(_hjb); } catch (e) {} }
   return _ssBase;
 }
 /* 능률VOCA 교재 Day 목록(오늘 진도로 끝나는 Day들) — v216에서 ssBuildDays 안에서 떼어 냈다 */
@@ -18850,7 +19193,7 @@ function ssDayWalkDays(ban, dayCount, bookOpt, ds) {
     try { if (hp) w = hpWalkCfg(hp, _dsV); } catch (e) {}
     var endDay = 0;
     /* v133: 초5는 매일 숙제(오늘의 학습)와 같은 Day 진도 — 오늘 할 Day로 끝나는 Day들 */
-    if (ban === '초5' && book === '능률VOCA 초등필수' && typeof ch5DailyInfo === 'function') {
+    if (classKey(ban) === '초5' && book === '능률VOCA 초등필수' && typeof ch5DailyInfo === 'function') {
       try {
         var c5 = ch5DailyInfo(ban, (S.cred && S.cred.name) || '');
         if (c5 && c5.todaySet && c5.todaySet.day) endDay = c5.todaySet.day;
@@ -18877,7 +19220,7 @@ function ssDayWalkDays(ban, dayCount, bookOpt, ds) {
     }
   }
   /* v162: 예비고1은 숙제 계획 시작 Day(11/26부터 Day 20) 앞으로 돌아가지 않는다 */
-  if (ban === '예비고1' && hp && Number(hp.startDay) > 1 && cfg.dayMode !== 'manual') {
+  if (classKey(ban) === '예비고1' && hp && Number(hp.startDay) > 1 && cfg.dayMode !== 'manual') {
     var _fl = Number(hp.startDay);
     var _n = _dn;
     days = days.filter(function (d) { return d >= _fl; });
@@ -19154,7 +19497,7 @@ function ssHomeCard(ban) {
   } else if (stoday.st === 'ing') {
     h += '<div style="margin:0 0 8px;padding:9px 11px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:11px;color:#92400e;font-size:12.5px;font-weight:800;line-height:1.55">⏱️ 이어서 풀기 — ' + stoday.stage + '단계 · ' + stoday.pg + '% · 경과 ' + ssDurKo(stoday.el) + ' · 이탈 ' + stoday.leaveCnt + '회<div style="font-weight:700;color:#b45309;margin-top:2px">집에서·다른 폰에서 열어도 여기서부터 이어져요. 1·2·3단계 오답까지 다 맞춰야 완주!</div></div>';
   } else {
-    h += '<div style="margin:0 0 8px;padding:9px 11px;background:rgba(255,255,255,.08);border:1.5px solid rgba(94,234,212,.45);border-radius:11px;color:#ccfbf1;font-size:12.5px;font-weight:800;line-height:1.55">🕗 아직 시작 전 — ' + ((ban === '수지중1' || ban === '수지중2') ? '1단계 단어를 오답까지 다 맞추면 오늘 완주!' : '1·2·3단계를 오답까지 다 맞춰야 오늘 완주!') + '</div>';
+    h += '<div style="margin:0 0 8px;padding:9px 11px;background:rgba(255,255,255,.08);border:1.5px solid rgba(94,234,212,.45);border-radius:11px;color:#ccfbf1;font-size:12.5px;font-weight:800;line-height:1.55">🕗 아직 시작 전 — ' + ((classKey(ban) === '수지중1' || classKey(ban) === '수지중2') ? '1단계 단어를 오답까지 다 맞추면 오늘 완주!' : '1·2·3단계를 오답까지 다 맞춰야 오늘 완주!') + '</div>';
   }
   if (exm && exm.lessonMode && exm.courseTag) {
     /* v215: 방학 예습(예비중2) — 강 문법 예문이 아니라 본문·대화문 문장 배열임을 그대로 적는다 */
@@ -19165,7 +19508,7 @@ function ssHomeCard(ban) {
     h += '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.55"><b style="color:#fde68a">📚 ' + esc(exm.title || '예비중2 방학 예습') + '</b><br>1단계 단어 → 2단계 <b style="color:#fff">본문·대화문 문장 배열</b> → 3단계 <b style="color:#fff">' + esc(_s3txt.join(' + ') || '본문 확인') + '</b>' + (ssOvAny(ssOvActive(ban)) ? '<br><b style="color:#fdba74">🎯 오늘은 원장님이 고른 복습이에요</b>' : '') + '<br>화면을 벗어나면 기록돼요. (전화·알림 등 첫 1회는 유예)</div>';
   } else if (exm && exm.lessonMode) h += '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.55"><b style="color:#fde68a">📚 ' + esc(exm.title || '빠바 기초세우기') + '</b><br>1단계 단어 → 2단계 <b style="color:#fff">강 문법 예문</b> 문장 배열 → 3단계 <b style="color:#fff">문법 ' + (Number(exm.s3plan && exm.s3plan.fix) || 20) + ' + 지문 독해 OX ' + (Number(exm.s3plan && exm.s3plan.ox) || 10) + '</b>' + (ssOvAny(ssOvActive(ban)) ? '<br><b style="color:#fdba74">🎯 오늘은 원장님이 고른 복습이에요</b>' : '') + '<br>화면을 벗어나면 기록돼요. (전화·알림 등 첫 1회는 유예)</div>';
   else if (exm) h += '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.55"><b style="color:#fde68a">📚 ' + esc(exm.title || '기말 대비') + ' (~' + ssExamUntilTxt(exm) + ')</b><br>' + ((exm.sent && exm.sent.length) ? ((days[0] && days[0].def) ? '교과서 단어·영영풀이' : '교과서 본문 단어') : '시험범위 지문 단어') + ' <b style="color:#fff">' + days.length + '묶음</b> → 본문 문장 배열 ' + '<b style="color:#fff">' + (Math.max(Number(cfg.sentCount) || 8, Number(exm.sentMin) || 0)) + '문장</b> → ' + (Number(exm.s3plan && exm.s3plan.blank) ? ('본문 빈칸 <b style="color:#fff">' + Number(exm.s3plan.blank) + '</b> + OX ' + (Number(exm.s3plan.ox) || 10) + (Number(exm.s3plan.fix) ? ' + 어법 <b style="color:#fff">' + Number(exm.s3plan.fix) + '</b>' : '')) : '문법·독해') + (ssOvAny(ssOvActive(ban)) ? '<br><b style="color:#fdba74">🎯 오늘은 원장님이 고른 복습이에요</b>' : '') + '<br>화면을 벗어나면 기록돼요. (전화·알림 등 첫 1회는 유예)</div>';
-  else h += '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.55">단어 <b style="color:#fff">' + range + '</b> 암기·시험' + ((ban === '수지중1' || ban === '수지중2') ? ' <b style="color:#fde68a">(문장·문제 세트 준비 중 — 지금은 단어만)</b>' : ' → 문장 어순배열 → 문법·독해') + '<br>보조 선생님 없이 여기서 50~60분 안에 끝내요. 화면을 실제로 벗어났을 때만 기록되고, 전화·알림 등 첫 1회는 유예돼요.</div>';
+  else h += '<div style="font-size:12.5px;color:#cbd5e1;line-height:1.55">단어 <b style="color:#fff">' + range + '</b> 암기·시험' + ((classKey(ban) === '수지중1' || classKey(ban) === '수지중2') ? ' <b style="color:#fde68a">(문장·문제 세트 준비 중 — 지금은 단어만)</b>' : ' → 문장 어순배열 → 문법·독해') + '<br>보조 선생님 없이 여기서 50~60분 안에 끝내요. 화면을 실제로 벗어났을 때만 기록되고, 전화·알림 등 첫 1회는 유예돼요.</div>';
   /* v152: 오늘 이미 완주한 학생은 버튼 자체를 잠근다 — 다시 눌러 완료 기록이 덮어쓰이지 않게 */
   if (stoday.st === 'done') {
     h += '<button type="button" id="ss_go" disabled aria-disabled="true" style="width:100%;margin-top:10px;border:none;border-radius:13px;padding:12px;font-size:15px;font-weight:900;font-family:inherit;background:#334155;color:#94a3b8;cursor:not-allowed;box-shadow:none">✅ 오늘 자기주도 완료 — 다시 시작 불가</button>'
@@ -19236,7 +19579,7 @@ function ssEntry() {
   if (!me.name || !me.ban) { alert('학생으로 로그인해야 자기주도 모드를 쓸 수 있어요.'); return; }
   if (me.ban === '선생님') { alert('선생님 계정에서는 자기주도실에 들어가지 않아요. 학생 폰으로 접속해 주세요.'); return; }
   /* v220: 초5(하린)는 학원 영어 수업이 없어 자기주도 1시간 모드를 쓰지 않는다 */
-  if (me.ban === '초5') { alert('초5는 학원 영어 수업이 없어 자기주도는 쓰지 않아요.\n집에서 🏠 오늘의 할 일만 하면 돼요!'); return; }
+  if (classKey(me.ban) === '초5') { alert(me.ban + '는 학원 영어 수업이 없어 자기주도는 쓰지 않아요.\n집에서 🏠 오늘의 할 일만 하면 돼요!'); return; }
   try {
     var _rx = ssExam(me.ban);
     if (_rx && _rx.rest) { alert('오늘은 자기주도 쉬는 날이에요.\n\n' + _rx.rest + '\n\n내일(12/14 월) 전 범위 파이널로 만나요!'); return; }
@@ -20003,10 +20346,10 @@ function ssBuildS2(ban, seed, n) {
   var pool = [];
   try {
     /* v128: 자기주도 2단계는 '이 반에 지정된' 문장 세트만 (반 지정 없는 고1 연습 세트가 중2에 섞이던 문제 수정) */
-    var sets = sentSetsForBan(ban).filter(function (st) { return st.bans && st.bans.indexOf(ban) >= 0; });
+    var sets = sentSetsForBan(ban).filter(function (st) { return st.bans && st.bans.indexOf(classKey(ban)) >= 0; });
     /* v132: 초등반은 반 지정 없는 고1 연습 세트로 대신 채우지 않아요 */
     /* v214: 반 지정 문장 세트가 없으면(수지중1·2 기말 본문 정리 후) 다른 반 문장을 빌려 오지 않고 2단계를 건너뛴다 */
-    if (!sets.length && /고/.test(String(ban))) sets = sentSetsForBan(ban);
+    if (!sets.length && /고/.test(String(classKey(ban)))) sets = sentSetsForBan(ban);
     sets.forEach(function (st) {
       if (st.noSS) return;   /* v201: 초6 예습 문장은 하린이 2단계 문제 풀에서 뺀다 */
       (st.items || []).forEach(function (it) {
@@ -20093,7 +20436,7 @@ function ssBuildS3(ban, seed, n) {
   }
   var bank = null;
   try {
-    if (typeof SS3_BANK !== 'undefined') bank = SS3_BANK[ban] || (ssIsElem(ban) ? SS3_BANK['초5'] : (/(고|고1|고2|고3)/.test(ban) ? SS3_BANK['예비고1'] : SS3_BANK['수지중1']));
+    if (typeof SS3_BANK !== 'undefined') bank = SS3_BANK[classKey(ban)] || (ssIsElem(ban) ? SS3_BANK['초5'] : (/(고|고1|고2|고3)/.test(classKey(ban)) ? SS3_BANK['예비고1'] : SS3_BANK['수지중1']));
   } catch (e) {}
   var pool = (bank || []).slice();
   var rnd = sbRand((Number(seed) || 1) * 104729 + 7);
@@ -20246,7 +20589,7 @@ function ssViewHub() {
    통과하면 listening.html 이 localStorage 'topedu_ls_hw_v1'[id|이름] 에 남긴다. */
 var HW_LISTEN_DAYS = [1, 3];   /* 월·수 */
 function hwListenToday(ban, ds) {
-  var e = SS_EXAM[ban], ids = e && e.listen, from = hpParse(e && e.listenHwFrom), d = hpParse(ds);
+  var e = SS_EXAM[classKey(ban)], ids = e && e.listen, from = hpParse(e && e.listenHwFrom), d = hpParse(ds);
   if (!ids || !ids.length || !from || !d || d < from || HW_LISTEN_DAYS.indexOf(d.getDay()) < 0) return null;
   var n = 0;
   for (var x = from; x <= d; x = hpAdd(x, 1)) if (HW_LISTEN_DAYS.indexOf(x.getDay()) >= 0) n++;
@@ -20337,7 +20680,7 @@ function ssGoS1() {
 function ssViewS1() {
   var days = SS.s1.days, cfg = ssCfg(SS.ban);
   var h = '<div class="ssx-pane"><div class="ssx-h1">1단계 · 단어 암기 + 시험</div>'
-    + '<div class="ssx-sub">' + (days.length && days[0].lbl ? (ssExamTagTxt() + '묶음을') : (days.some(function (d) { return d && d.bb; }) ? (days.some(function (d) { return d && d.o27; }) ? 'Day·Unit·강을' : (SS.ban === HJ_BAN ? 'Day·과를' : 'Day·강을')) : (days.some(function (d) { return d && d.o27; }) ? 'Day·Unit을' : 'Day를'))) + ' 하나씩 [암기 → 시험]. 시험은 <b>' + wordPassMin() + '점 이상</b>이라야 통과예요. ' + wordPassMin() + '점 미만이면 단어를 다시 보고 재시험을 보게 되고, 통과한 뒤에도 <b>틀린 단어는 오답 재시험으로 모두 맞출 때까지</b> 반복해요. 둘 다 돼야 다음 Day·2단계로 넘어가요.</div></div>';
+    + '<div class="ssx-sub">' + (days.length && days[0].lbl ? (ssExamTagTxt() + '묶음을') : (days.some(function (d) { return d && d.bb; }) ? (days.some(function (d) { return d && d.o27; }) ? 'Day·Unit·강을' : (SS.classKey(ban) === HJ_BAN ? 'Day·과를' : 'Day·강을')) : (days.some(function (d) { return d && d.o27; }) ? 'Day·Unit을' : 'Day를'))) + ' 하나씩 [암기 → 시험]. 시험은 <b>' + wordPassMin() + '점 이상</b>이라야 통과예요. ' + wordPassMin() + '점 미만이면 단어를 다시 보고 재시험을 보게 되고, 통과한 뒤에도 <b>틀린 단어는 오답 재시험으로 모두 맞출 때까지</b> 반복해요. 둘 다 돼야 다음 Day·2단계로 넘어가요.</div></div>';
   days.forEach(function (d, i) {
     var pend = (d.qwrong || []).length, okDay = d.status === 'ok' && !pend;
     /* v170: 80점 미만으로 끝난 Day 는 '재시험 필요'로 보여 준다 */
@@ -21268,7 +21611,7 @@ function glanceOrderBans() {
   var pref = ['초5', '풍덕초6', '수지중1', '수지중2', '예비고1', '홍천고1', '현암고1', '고3'];
   var out = [];
   (ssBans() || []).forEach(function (b) { if (b && b !== '선생님' && out.indexOf(b) < 0) out.push(b); });
-  out.sort(function (a, b) { var ia = pref.indexOf(a), ib = pref.indexOf(b); if (ia < 0) ia = 99; if (ib < 0) ib = 99; return ia - ib; });
+  out.sort(function (a, b) { var ia = pref.indexOf(classKey(a)), ib = pref.indexOf(classKey(b)); if (ia < 0) ia = 99; if (ib < 0) ib = 99; return ia - ib; });
   return out;
 }
 function glanceState() {
@@ -21336,7 +21679,7 @@ function glanceHtml() {
     + '<div style="font-size:11px;color:#0f766e;line-height:1.5;width:100%">완료 판정 = <b>자기주도 1~3단계 완주</b>(시트 자기주도완주 · 학생 폰 완주 기록)만. 집 일일학습은 아래 ②에서 따로 봐요.</div></div>';
   GLANCE_GROUPS.forEach(function (g) {
     var done = [], und = [];
-    g.bans.forEach(function (ban) {
+    classNowList(g.bans).forEach(function (ban) {
       ssRoster(ban).forEach(function (r) {
         var info = { done: false, st: null };
         try { info = ssDoneInfo(r.ban, r.name); } catch (e) {}
@@ -21345,7 +21688,7 @@ function glanceHtml() {
       });
     });
     h += '<div class="gl-grp">'
-      + '<div class="gl-grp-h"><b>' + esc(g.t) + '</b><span>' + esc(g.sub) + '</span>'
+      + '<div class="gl-grp-h"><b>' + esc(g.t) + '</b><span>' + esc(classNowList(g.bans).join(' · ')) + '</span>'
       + '<span class="gl-cnt ok">완료 ' + done.length + '</span><span class="gl-cnt no">미완료 ' + und.length + '</span></div>'
       + '<div class="gl-cols">'
       + '<div class="gl-col ok"><div class="gl-col-h">✅ 완료 ' + done.length + '</div>'
@@ -21456,7 +21799,7 @@ function ssBans() {
   try {
     (S.admin && S.admin.info && S.admin.info.classes || []).forEach(function (c) { if (c !== '선생님' && out.indexOf(c) < 0) out.push(c); });
   } catch (e) {}
-  if (!out.length) out = ['수지중1', '수지중2', '예비고1', '초5', '풍덕초6', '홍천고1', '현암고1', '고3'];
+  if (!out.length) out = classNowList(['수지중1', '수지중2', '예비고1', '초5', '풍덕초6', '홍천고1', '현암고1', '고3']);
   return out;
 }
 function ssRoster(ban) {
@@ -21842,7 +22185,7 @@ function ssOvBind() {
     if (bad.length) { msg('<b style="color:#dc2626">저장 안 됨</b><br>' + bad.map(esc).join('<br>')); return; }
     var onceEl = card.querySelector('input[name="ssOvOnce"]:checked');
     var once = !onceEl || onceEl.value === '1';
-    var all = ssCfgAll(), c = all[ban] || {};
+    var all = ssCfgAll(), c = all[classKey(ban)] || {};
     ssOvRetire(c, e);
     var ov = { once: once, date: once ? ssExamNextClass(e) : bbDayStr(), s1: st.s1, s2: st.s2, s3: st.s3, at: Date.now() };
     if (ssOvAny(ov)) {
@@ -21865,7 +22208,7 @@ function ssOvBind() {
   var bC = document.getElementById('ssOvClear');
   if (bC) bC.onclick = function () {
     var e = ssExam(ban);
-    var all = ssCfgAll(), c = all[ban] || {};
+    var all = ssCfgAll(), c = all[classKey(ban)] || {};
     if (e) ssOvRetire(c, e); else delete c.ov;
     ssCfgSave(ban, c);
     try { hpPublish(); } catch (er) {}
@@ -22067,6 +22410,7 @@ function ssTeacherSub() {
           var ban = rest[0], name = rest.slice(1).join('/');
           var o = JSON.parse(m.toString());
           if (!o || !name) return;
+          var _nb = classRowBan(ban, name); if (_nb !== ban) { ban = _nb; o.b = _nb; }   /* v256 */
           o.b = o.b || ban; o.n = o.n || name;
           if (!ssStKeepDone(SS_NET.board[ban + '|' + name], o)) SS_NET.board[ban + '|' + name] = o;   /* v152 */
           SS_NET.boardAt = Date.now();
@@ -22101,7 +22445,7 @@ function ssAdminBind() {
       probCount: Number(g('ssProbCount')) || 8
     };
     /* v129: 직접 넣은 문장·문제는 그대로 유지 */
-    var old = (ssCfgAll()[ban]) || {};
+    var old = (ssCfgAll()[classKey(ban)]) || {};
     if (old.myS) c.myS = old.myS;
     if (old.myP) c.myP = old.myP;
     if (old.myOnly) c.myOnly = old.myOnly;
@@ -22126,7 +22470,7 @@ function ssAdminBind() {
         + (pp.bad.length ? '문제 ' + pp.bad.join(', ') + '번째: 질문·보기(2개 이상)·정답이 필요해요.' : '');
       return;
     }
-    var all = ssCfgAll(), c = all[ban] || {};
+    var all = ssCfgAll(), c = all[classKey(ban)] || {};
     c.myS = ps.items; c.myP = pp.items; c.myOnly = only;
     ssCfgSave(ban, c);
     try { hpPublish(); } catch (e) {}
