@@ -1,0 +1,25 @@
+{
+  "id": "studyroom-h9k2m7p4",
+  "name": "나만의 공부방",
+  "short_name": "공부방",
+  "description": "초5·초6 수학·과학·사회·역사 공부방",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f2e7",
+  "theme_color": "#f7f2e7",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
