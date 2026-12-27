@@ -74,6 +74,11 @@ body{
 .card .go{flex:0 0 auto; color:var(--acc); font-size:30px; font-weight:800; line-height:1}
 
 .foot{margin-top:26px; padding:0 4px; color:var(--faint); font-size:14px; line-height:1.6}
+.mast-row > .hgr-col{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:5px}
+.verpill{display:inline-block; padding:1px 8px; border-radius:999px; background:var(--mint-soft); color:var(--mint); border:1px solid var(--line); font-size:11px; line-height:1.45; font-weight:800; letter-spacing:.02em}
+.hgt{position:fixed; left:50%; bottom:calc(26px + env(safe-area-inset-bottom)); transform:translate(-50%, 10px); z-index:60; width:max-content; max-width:calc(100vw - 28px); padding:10px 18px; border-radius:22px; background:var(--ink); color:var(--ground); font-size:14.5px; font-weight:800; line-height:1.4; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.22); opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease}
+.hgt.show{opacity:1; transform:translate(-50%, 0)}
+@media (prefers-reduced-motion: reduce){.hgt{transition:none}}
 .mast-row{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
 .mast-row > div{flex:1; min-width:0}
 .hgr{flex:0 0 auto; width:44px; height:44px; min-width:44px; border-radius:50%; border:2px solid var(--line); background:var(--card); color:var(--ink); box-shadow:0 2px 0 var(--line); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; transition:transform .12s ease-out, border-color .12s ease-out; -webkit-tap-highlight-color:transparent}
@@ -92,7 +97,10 @@ body{
         <h1>📚 나만의 공부방</h1>
         <p class="note">하고 싶은 과목을 골라요!</p>
       </div>
-      <button id="hg-refresh" class="hgr" type="button" aria-label="새로고침" title="최신 버전 새로고침" onclick="hgRefresh(this)"><span class="ico" aria-hidden="true">🔄</span></button>
+      <div class="hgr-col">
+        <button id="hg-refresh" class="hgr" type="button" aria-label="새로고침 v2" title="최신 버전(v2) 새로고침" onclick="hgRefresh(this)"><span class="ico" aria-hidden="true">🔄</span></button>
+        <span class="verpill" aria-hidden="true">v2</span>
+      </div>
     </div>
   </header>
 
@@ -128,11 +136,30 @@ body{
   <p class="foot">⭐ 받은 별과 📓 오답노트는 이 아이패드에 저절로 저장돼요.</p>
 </div>
 <script>
-/* 🔄 최신 버전 새로고침 — 저장된 기록(localStorage)은 그대로 두고 페이지만 새로 받아요 */
+/* 🔄 최신 버전 새로고침 — 저장된 기록(localStorage)은 그대로 두고 페이지만 새로 받아요 (버전 배지 v2 · 완료 토스트) */
+var STUDYROOM_VERSION = 'v2';
 function hgRefresh(btn){
   if(btn) btn.classList.add('spin');
+  try{ sessionStorage.setItem('hg_refreshed', '1'); }catch(e){}
   location.replace(location.pathname + '?_r=' + Date.now());
 }
+(function(){
+  var on = false;
+  try{ on = sessionStorage.getItem('hg_refreshed') === '1'; }catch(e){}
+  if(!/[?&]_r=/.test(location.search) && !on) return;
+  try{ sessionStorage.removeItem('hg_refreshed'); }catch(e){}
+  try{ if(history.replaceState) history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+  function hgToast(){
+    if(document.getElementById('hg-toast')) return;
+    var t = document.createElement('div');
+    t.id = 'hg-toast'; t.className = 'hgt'; t.setAttribute('role', 'status');
+    t.textContent = '✅ 최신 버전(' + STUDYROOM_VERSION + ')으로 새로고침했어요!';
+    document.body.appendChild(t);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ t.classList.add('show'); }); });
+    setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 350); }, 2200);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hgToast); else hgToast();
+})();
 </script>
 </body>
 </html>

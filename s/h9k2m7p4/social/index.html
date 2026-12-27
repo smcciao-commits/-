@@ -231,9 +231,14 @@ input,select{font:inherit; color:inherit}
 .bnav .hubexit{flex:.85; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--quiet); font-size:12.5px; font-weight:800; text-decoration:none; position:relative}
 .bnav .hgr{flex:.85; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--quiet); font-size:12.5px; font-weight:800; position:relative}
 .bnav .hgr .ico{display:inline-block}
+.bnav .hgr .hir{display:inline-flex; align-items:center; gap:2px}
+.bnav .hgr .hv{display:inline-block; padding:0 3px; border-radius:999px; background:var(--mint-soft); color:var(--mint); border:1px solid var(--line); font-size:9.5px; line-height:1.45; font-weight:800; letter-spacing:0; pointer-events:none}
 .bnav .hgr.spin .ico{animation:hgrspin .6s linear}
 @keyframes hgrspin{from{transform:rotate(0deg)} to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.bnav .hgr.spin .ico{animation:none}}
+.hgt{position:fixed; left:50%; bottom:calc(76px + env(safe-area-inset-bottom)); transform:translate(-50%, 10px); z-index:60; width:max-content; max-width:calc(100vw - 28px); padding:10px 18px; border-radius:22px; background:var(--ink); color:var(--ground); font-size:14.5px; font-weight:800; line-height:1.4; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.22); opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease}
+.hgt.show{opacity:1; transform:translate(-50%, 0)}
+@media (prefers-reduced-motion: reduce){.hgt{transition:none}}
 .bnav .ico{font-size:20px; line-height:1}
 .bnav .nb{position:absolute; top:2px; right:calc(50% - 34px); min-width:19px; height:19px; border-radius:999px; background:var(--red); color:#ffffff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 5px}
 
@@ -1422,7 +1427,7 @@ function renderNav(){
   var items=[['home','🏛️','암기방'],['mem','📌','암기장'],['terms','📖','용어장'],['wrong','📓','오답']];
   bnav.innerHTML='<div class="in">'+items.map(function(it){
     return '<button id="nav-'+it[0]+'" class="'+(cur===it[0]?'on':'')+'"><span class="ico">'+it[1]+'</span>'+it[2]+(it[0]==='wrong'&&n?'<span class="nb">'+n+'</span>':'')+'</button>';
-  }).join('')+'<a class="hubexit" href="../"><span class="ico">📚</span>공부방</a><button id="nav-refresh" class="hgr" type="button" aria-label="새로고침" title="최신 버전 새로고침" onclick="hgRefresh(this)"><span class="ico" aria-hidden="true">🔄</span>새로고침</button></div>';
+  }).join('')+'<a class="hubexit" href="../"><span class="ico">📚</span>공부방</a><button id="nav-refresh" class="hgr" type="button" aria-label="새로고침 v2" title="최신 버전(v2) 새로고침" onclick="hgRefresh(this)"><span class="hir"><span class="ico" aria-hidden="true">🔄</span><span class="hv" aria-hidden="true">v2</span></span>새로고침</button></div>';
   document.getElementById('nav-home').onclick=function(){ goHome(); };
   document.getElementById('nav-mem').onclick=function(){ openMem(); };
   document.getElementById('nav-terms').onclick=function(){ openTerms(); };
@@ -1873,11 +1878,30 @@ window.__QA__=function(){
 render();
 </script>
 <script>
-/* 🔄 최신 버전 새로고침 — 저장된 기록(localStorage)은 그대로 두고 페이지만 새로 받아요 */
+/* 🔄 최신 버전 새로고침 — 저장된 기록(localStorage)은 그대로 두고 페이지만 새로 받아요 (버전 배지 v2 · 완료 토스트) */
+var STUDYROOM_VERSION = 'v2';
 function hgRefresh(btn){
   if(btn) btn.classList.add('spin');
+  try{ sessionStorage.setItem('hg_refreshed', '1'); }catch(e){}
   location.replace(location.pathname + '?_r=' + Date.now());
 }
+(function(){
+  var on = false;
+  try{ on = sessionStorage.getItem('hg_refreshed') === '1'; }catch(e){}
+  if(!/[?&]_r=/.test(location.search) && !on) return;
+  try{ sessionStorage.removeItem('hg_refreshed'); }catch(e){}
+  try{ if(history.replaceState) history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+  function hgToast(){
+    if(document.getElementById('hg-toast')) return;
+    var t = document.createElement('div');
+    t.id = 'hg-toast'; t.className = 'hgt'; t.setAttribute('role', 'status');
+    t.textContent = '✅ 최신 버전(' + STUDYROOM_VERSION + ')으로 새로고침했어요!';
+    document.body.appendChild(t);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ t.classList.add('show'); }); });
+    setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 350); }, 2200);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hgToast); else hgToast();
+})();
 </script>
 </body>
 </html>
