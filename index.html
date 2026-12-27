@@ -2843,8 +2843,10 @@ function classMergeLegacyLocal(ban, name){
       });
     }
     if (sch) { try { var st = computeStreak(cs.days); if (st && st.cur > (Number(cs.best) || 0)) cs.best = st.cur; } catch (e2) {} saveStreakDB(ban, name, cs); }
-    /* ③ 반|이름|… 키로 적어 둔 지도 — Day 완료 날짜(topedu_day_donemap)·진도 보호 하한(topedu_day_hw) */
-    [DAY_DONEMAP_KEY, DP_HW_KEY].forEach(function (mk2) {
+    /* ③ 반|이름|… 키로 적어 둔 지도 — Day 완료 날짜(topedu_day_donemap)·진도 보호 하한(topedu_day_hw)
+       · v255: 초5 누적 복습 테스트 기록(CH5_CUM_KEY)도 이어받는다 — 1/1 학년 이름 변경(초5→초6 등) 때
+         CLASS_LEGACY_BANS 에 새 매핑이 생기면 기존 기록을 잃지 않는다(지금은 매핑이 없어 동작 변화 없음). */
+    [DAY_DONEMAP_KEY, DP_HW_KEY, CH5_CUM_KEY].forEach(function (mk2) {
       var mp = store(mk2); if (!mp || typeof mp !== 'object') return;
       var ch2 = false;
       olds.forEach(function (ob) {
@@ -2852,7 +2854,7 @@ function classMergeLegacyLocal(ban, name){
         Object.keys(mp).forEach(function (mk) {
           if (mk.indexOf(pre) !== 0) return;
           var nk = ban + '|' + name + '|' + mk.slice(pre.length);
-          if (mk2 === DP_HW_KEY) { if ((Number(mp[nk]) || 0) < (Number(mp[mk]) || 0)) { mp[nk] = Number(mp[mk]) || 0; ch2 = true; } }
+          if (mk2 === DP_HW_KEY || mk2 === CH5_CUM_KEY) { if ((Number(mp[nk]) || 0) < (Number(mp[mk]) || 0)) { mp[nk] = Number(mp[mk]) || 0; ch2 = true; } }
           else if (!mp[nk]) { mp[nk] = mp[mk]; ch2 = true; }
         });
       });
@@ -3781,8 +3783,16 @@ function ch5CumMark(ban, name, setName, score, when){
   var day = ch5CumDayOf(ban, name, setName, when);
   if (!day) return;
   try {
-    var a = ch5CumAll(), k = dayMapKey(ban, name, setName) + '|' + day;
-    a[k] = Math.max(Number(a[k]) || 0, Number(score) || 0);
+    var a = ch5CumAll(), pre = dayMapKey(ban, name, setName) + '|', sc0 = Number(score) || 0;
+    var k = pre + day;
+    a[k] = Math.max(Number(a[k]) || 0, sc0);
+    /* v255: 밀린 카드(그 날짜 ds로 기록 — RP_DAY_OVERRIDE)에서 본 🔁 복습 테스트는 오늘 복습으로도 인정한다.
+       전에는 ds 날짜로만 남아 오늘의 복습 항목(ch5CumTestedOn 오늘)이 계속 미완료 → 같은 테스트를 두 번 봐야 했다. */
+    var today = rpNormDay(tdKey());
+    if (!when && today && day !== today && RP_DAY_OVERRIDE && String(RP_DAY_OVERRIDE.set || '') === String(setName) && rpNormDay(RP_DAY_OVERRIDE.date) === day) {
+      var k2 = pre + today;
+      a[k2] = Math.max(Number(a[k2]) || 0, sc0);
+    }
     var lim = ''; try { lim = hpFmt(hpAdd(hpParse(tdKey()), -45)); } catch (e0) { lim = ''; }
     if (lim) { Object.keys(a).forEach(function (kk) { var p = String(kk).split('|'), dd = p[p.length - 1]; if (/^\d{4}-\d{2}-\d{2}$/.test(dd) && dd < lim) delete a[kk]; }); }
     ch5CumSaveAll(a);
@@ -3858,6 +3868,35 @@ function ch5CumTestedSince(ban, name, setName, ds){
     }
   } catch (e2) {}
   return false;
+}
+/* v255: v253 누적 반복 묶음을 '그 날짜의 밀린 카드'에 소급해서 쓸지 —
+   · v253 배포일(2026-12-26) 전 날짜는 옛 방식(하루 2 Day)으로 진행된 날이라 소급하지 않는다.
+   · 이미 '일일완료'가 찍힌 지난 날짜도 소급하지 않는다(그날 이미 끝낸 날에 밀린 카드가 새로 뜨던 문제).
+   · 진행 중인 오늘과 그 뒤 학습일에는 v253 의도(전날 2일 복습 + 새 Day) 그대로. */
+var CH5_CUM_START = '2026-12-26';
+function ch5DayDailyDone(ban, name, ds){
+  var d0 = rpNormDay(ds);
+  if (!ban || !name || !d0) return false;
+  try { var db = getStreakDB(ban, name); if (db && db.days && db.days[d0] && db.days[d0].done) return true; } catch (e) {}
+  try {
+    var a1 = (typeof TOPEDU_MY_ROWS !== 'undefined' && TOPEDU_MY_ROWS) ? TOPEDU_MY_ROWS : [];
+    var a2 = (typeof TOPEDU_DB_ROWS !== 'undefined' && TOPEDU_DB_ROWS) ? TOPEDU_DB_ROWS : [];
+    var arr = a1.concat(a2);
+    for (var i = 0; i < arr.length; i++) {
+      var r = arr[i]; if (!r) continue;
+      if (String(r.b || '') !== String(ban) || String(r.n || '') !== String(name)) continue;
+      if (String(r.m || '').trim() !== '일일완료') continue;
+      var rd = ''; try { rd = dbRowNameDay(r.s) || dbDayKey(r.d); } catch (e2) { rd = dbDayKey(r.d); }
+      if (rd === d0) return true;
+    }
+  } catch (e3) {}
+  return false;
+}
+function ch5CumOverdueOk(ban, name, ds){
+  var d0 = rpNormDay(ds);
+  if (!d0 || d0 < CH5_CUM_START) return false;
+  if (d0 < rpNormDay(tdKey()) && ch5DayDailyDone(ban, name, d0)) return false;
+  return true;
 }
 /* v162 진도 보호용 바닥 Day — 반 숙제 계획 시작 Day · 이 폰에서 끝낸 가장 뒤 Day */
 function ch5CumFloorOf(ban, name){
@@ -13897,7 +13936,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v254';   /* v254: 🏫 고2→고3 합반(12/26) — 수지고2·죽전고2 4명을 고3으로 합치고 능률VOCA 어원편 60세트·필수 구문 2세트 target, 문장 세트, 로그인 반 목록, 자동 누적 테스트(12/23~), 반 필터 목록에 고3 연결 · 옛 고2 반 키로 이 폰에 남은 진도·연속학습은 고3 로그인 때 한 번 이어받음(classMergeLegacyLocal) · 다른 반·기능 그대로 · v253: 🔁 초5 전용 — 능률VOCA 초등필수 '전날 2일 통째 누적 반복' (첫 시작 Day 01+02 → 🔁 Day 01 복습 + 🔁 Day 02 복습 + 📒 Day 03 → 🔁 Day 02 복습 + 🔁 Day 03 복습 + 📒 Day 04 … 마지막 정규 Day N이면 N-1·N 복습 + 새 Day) · 복습은 그날 테스트 80점 이상이면 완료 · v247 밀린 부엉이 카드도 같은 묶음(🔁 복습 표시) · '(복습)' 세트는 정규 Day가 아니라 이 흐름에서 뺌 · 다른 반·기존 기능 그대로 · v252: 겹치는 서버 요청 정리 — 앱을 열 때 학생 기록은 한 번만 읽기, 보내는 중인 기록은 다시 보내지 않기, 저장 응답 9초→25초 기다리기 · Pretendard 글씨체를 작은 판으로(빠진 글자는 assets/fonts/pretendard-gap.css로 보충, 모양 그대로) · v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
+var TOPEDU_APP_VERSION = 'v255';   /* v255: 🔧 v253(초5 누적 반복) 버그 2건 수리 — ① 밀린 카드 🔁 복습에서 테스트를 통과하면 '그 날짜(ds)'와 '오늘' 양쪽에 기록돼 오늘의 복습 항목도 완료(ch5CumMark) · ② v253 배포(12-26) 전 날짜나 이미 일일완료한 지난 날짜는 누적 반복 묶음을 소급하지 않아 밀린 카드가 새로 뜨지 않음(ch5CumOverdueOk·ch5DayDailyDone) · 1/1 학년 변경 대비: reading 알림톡 고등부 제외에 홍천고2 추가, classMergeLegacyLocal 이 CH5_CUM_KEY 누적 복습 기록도 승계 · 반 이름 변경은 없음 · v254: 🏫 고2→고3 합반(12/26) — 수지고2·죽전고2 4명을 고3으로 합치고 능률VOCA 어원편 60세트·필수 구문 2세트 target, 문장 세트, 로그인 반 목록, 자동 누적 테스트(12/23~), 반 필터 목록에 고3 연결 · 옛 고2 반 키로 이 폰에 남은 진도·연속학습은 고3 로그인 때 한 번 이어받음(classMergeLegacyLocal) · 다른 반·기능 그대로 · v253: 🔁 초5 전용 — 능률VOCA 초등필수 '전날 2일 통째 누적 반복' (첫 시작 Day 01+02 → 🔁 Day 01 복습 + 🔁 Day 02 복습 + 📒 Day 03 → 🔁 Day 02 복습 + 🔁 Day 03 복습 + 📒 Day 04 … 마지막 정규 Day N이면 N-1·N 복습 + 새 Day) · 복습은 그날 테스트 80점 이상이면 완료 · v247 밀린 부엉이 카드도 같은 묶음(🔁 복습 표시) · '(복습)' 세트는 정규 Day가 아니라 이 흐름에서 뺌 · 다른 반·기존 기능 그대로 · v252: 겹치는 서버 요청 정리 — 앱을 열 때 학생 기록은 한 번만 읽기, 보내는 중인 기록은 다시 보내지 않기, 저장 응답 9초→25초 기다리기 · Pretendard 글씨체를 작은 판으로(빠진 글자는 assets/fonts/pretendard-gap.css로 보충, 모양 그대로) · v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
@@ -15866,7 +15905,8 @@ function v247ItemsElem5(ban, name, ds) {
   var out = [];
   try {
     /* v253: 그 날짜(ds) 시작 전에 끝낸 정규 Day 기준 — 전날 2일 복습 + 새 Day (능률VOCA 초등필수 누적 반복) */
-    var blk = ch5CumBlock(ban, name, ds) || [];
+    /* v255: v253 배포(12-26) 전 날짜·이미 일일완료한 지난 날짜는 소급하지 않는다 */
+    var blk = ch5CumOverdueOk(ban, name, ds) ? (ch5CumBlock(ban, name, ds) || []) : [];
     for (var bi = 0; bi < blk.length; bi++) {
       var bd = blk[bi];
       if (bd.review) {
@@ -15888,7 +15928,9 @@ function v247ItemsElem5(ban, name, ds) {
     var prefix = h233SchoolPrefix(ban, name), list = [];
     for (var n = 1; n <= 12; n++) { var nm = prefix + n + '과'; if (ALL_WORD_SETS[nm]) list.push({ name: nm, lbl: n + '과' }); }
     var gi = v247SeqOn(list, ban, name, ds);
-    if (list.length && gi && !v247SetDone(ban, name, gi.name)) out.push({ id: 'g6', ic: '🎒', title: '초6 예습 · ' + gi.lbl + ' 단어',
+    /* v255: 그 날짜가 이미 '일일완료'한 지난 날이면 초6 예습도 밀린 카드로 띄우지 않는다
+       (그날 끝낸 과의 다음 과를 '안 한 것'으로 잘못 집어 일일완료한 날에 카드가 새로 뜨던 것) */
+    if (list.length && gi && !v247SetDone(ban, name, gi.name) && !ch5DayDailyDone(ban, name, ds)) out.push({ id: 'g6', ic: '🎒', title: '초6 예습 · ' + gi.lbl + ' 단어',
       sub: '6학년 예습 — 단어와 예문 미리 보기', done: false, btn: '단어장 →', js: "hpOpenWord('" + v220Jsq(gi.name) + "')" });
   } catch (e2) {}
   try {
