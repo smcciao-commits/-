@@ -5095,6 +5095,7 @@ function showLogin(){
       var keep={}; arr.forEach(function(c){ keep[c]=1; });
       [].slice.call(sel.options).forEach(function(o){
         if(!o.value || o.value===pick || keep[o.value]) return;
+        if(o.value === '안양외고') return;   /* v256: 안양외고 — 시트 명단에 학생이 생기기 전에도 반 선택 목록에 남긴다 */
         if(o.parentNode) o.parentNode.removeChild(o);
       });
     }
