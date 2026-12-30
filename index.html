@@ -328,6 +328,19 @@ label { display: block; font-weight: 700; margin: 14px 0 6px; }
 .mode.final span { color: #ccfbf1; }
 .mode .tick { position: absolute; top: 10px; right: 12px; font-size: 13px; font-weight: 800; color: var(--ok); }
 .mode.final .tick { color: #fff; }
+/* v260: 단계별 완료·미완료 배지 — 한눈에 보이게 */
+.mode.done { background: linear-gradient(135deg, #f0fdf9 0%, #e4f9f1 100%); border: 2px solid #10b981; padding: 15px 13px; box-shadow: 0 4px 14px rgba(16,185,129,0.14), 0 1px 3px rgba(0,0,0,0.03); }
+.mode.final.done { background: linear-gradient(135deg, #0d9488, #14b8a6); border-color: #6ee7b7; box-shadow: 0 0 0 2px rgba(110,231,183,0.5), 0 6px 18px rgba(13,148,136,0.28); }
+.mode .wbadge-wrap { position: absolute; top: 9px; right: 9px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; line-height: 1.15; pointer-events: none; }
+.mode .wbadge { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 800; line-height: 1.15; white-space: nowrap; letter-spacing: -0.2px; }
+.mode .wbadge.ok { background: #ffffff; color: #15803d; border: 1.5px solid #10b981; box-shadow: 0 2px 6px rgba(16,185,129,0.22); }
+.mode .wbadge.todo { background: #f1f5f9; color: #64748b; border: 1px dashed #cbd5e1; font-weight: 700; }
+.mode .wbadge.retry { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; font-size: 11.5px; }
+.mode .wbadge-sub { font-size: 10.5px; font-weight: 700; color: #64748b; padding-right: 2px; white-space: nowrap; }
+.mode.final .wbadge.ok { background: #ffffff; color: #047857; border-color: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+.mode.final .wbadge.todo { background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.6); }
+.mode.final .wbadge.retry { background: #fff7e0; color: #b45309; border-color: #fff7e0; }
+.mode.final .wbadge-sub { color: #d1fae5; }
 /* 클래스카드형 필수/자율 모드 배지 */
 .badge-tag {
   display: inline-block;
@@ -2798,6 +2811,26 @@ function getStudentProgressDB(ban, name){
     var raw = localStorage.getItem(k);
     return raw ? JSON.parse(raw) : {};
   } catch(e){ return {}; }
+}
+
+/* ============ v260: 단계(모드)별 완료 횟수 — 이 폰 localStorage에만 저장(서버·시트 스키마 그대로) ============
+   완료 배지에 '✅ 완료 · 2회' 처럼 보여 주려고 센다. 한 번 끝낼 때마다 1씩 늘고, 테스트는 80점 이상 통과만 센다.
+   키: topedu_modecnt_<반>_<이름> → { 세트이름: { 모드: 횟수 } }  (기존 진도 키 topedu_prog_* 는 건드리지 않는다) */
+function wordModeCntKey(ban, name){ return 'topedu_modecnt_' + (ban || '') + '_' + (name || ''); }
+function getWordModeCounts(ban, name){
+  try { var raw = localStorage.getItem(wordModeCntKey(ban, name)); var d = raw ? JSON.parse(raw) : {}; return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {}; } catch(e){ return {}; }
+}
+var WORD_MODE_KEYS = { '카드':1, '말하기':1, '뜻고르기':1, '스펠링':1, '짝맞추기':1, '예문빈칸':1, '영영풀이':1, '테스트':1 };
+function bumpWordModeCount(ban, name, setName, mode, score){
+  try {
+    if (!ban || !name || !setName || !mode || !WORD_MODE_KEYS[mode]) return;
+    if (mode === '테스트' && !wordScorePass(score)) return;   /* 80점 미만 재시험은 완료 횟수에 세지 않는다 */
+    var all = getWordModeCounts(ban, name);
+    var row = all[setName];
+    if (!row || typeof row !== 'object' || Array.isArray(row)) row = all[setName] = {};
+    row[mode] = (Number(row[mode]) || 0) + 1;
+    localStorage.setItem(wordModeCntKey(ban, name), JSON.stringify(all));
+  } catch(e){}
 }
 
 /* ============ v254: 고3 합반(2026-12-26) — 옛 고2 반 이름으로 이 폰에 남은 기록 이어받기 ============
@@ -8699,11 +8732,22 @@ function openWordSet(s, dayOv){
 function showWordMenu(){
   var m=(W.set.progress||{}).modes||{};
   var comp=getWordSetCompletion(W.set);
+  /* v260: 단계별 상태 배지 — 완료 카드엔 ✅ 완료(+2회 이상이면 횟수), 미완료 카드는 은은한 '미완료' */
+  var setCnt = getWordModeCounts(S.cred && S.cred.ban, S.cred && S.cred.name)[W.set.name] || {};
+  function modeDone(k){
+    if (m[k] === undefined) return false;
+    if (k === '테스트' && !wordScorePass(m[k])) return false;   /* v170: 테스트는 80점 이상만 완료 */
+    return true;
+  }
+  function modeCls(k){ return 'mode' + (modeDone(k) ? ' done' : ''); }
   function tick(k){
-    if (m[k] === undefined) return '';
+    if (m[k] === undefined) return '<span class="wbadge-wrap"><span class="wbadge todo">미완료</span></span>';
     /* v170: 테스트는 80점 이상만 통과 — 80점 미만은 재시험 표시 */
-    if (k === '테스트' && !wordScorePass(m[k])) return '<div class="tick" style="background:#fef3c7;color:#b45309">↻ ' + m[k] + '점 · 재시험</div>';
-    return '<div class="tick">✔ '+(k==='짝맞추기'||k==='카드'?'완료':m[k]+'점')+'</div>';
+    if (k === '테스트' && !wordScorePass(m[k])) return '<span class="wbadge-wrap"><span class="wbadge retry">↻ ' + m[k] + '점 · 재시험</span></span>';
+    var n = Number(setCnt[k]) || 0;
+    var pill = '<span class="wbadge ok">✅ 완료' + (n >= 2 ? ' · ' + n + '회' : '') + '</span>';
+    var sub = (k === '카드' || k === '짝맞추기') ? '' : '<span class="wbadge-sub">최고 ' + m[k] + '점</span>';
+    return '<span class="wbadge-wrap">' + pill + sub + '</span>';
   }
 
   var statusBanner = '';
@@ -8726,14 +8770,14 @@ function showWordMenu(){
   }
 
   var clozeBtn = W.words.some(clozeOf) ? 
-    '<button class="mode" data-m="cloze" style="grid-column:1/3">' + tick('예문빈칸') +
+    '<button class="' + modeCls('예문빈칸') + '" data-m="cloze" style="grid-column:1/3">' + tick('예문빈칸') +
       '<div class="n">📖</div><b>⑥ 예문 빈칸 <span class="badge-tag req">필수</span></b>' +
       '<span>예문 속 빈칸에 맞는 단어 고르기</span>' +
     '</button>' : '';
 
   /* v221: 영영풀이(engDef)가 있는 세트에는 '영영풀이 문장 보고 단어 고르기' 퀴즈를 연다 */
   var engDefBtn = W.words.some(engDefOf) ?
-    '<button class="mode" data-m="engdef" style="grid-column:1/3">' + tick('영영풀이') +
+    '<button class="' + modeCls('영영풀이') + '" data-m="engdef" style="grid-column:1/3">' + tick('영영풀이') +
       '<div class="n">🧪</div><b>영영풀이 문장 보고 단어 고르기 <span class="badge-tag opt">자율</span></b>' +
       '<span>영어 뜻풀이를 읽고 알맞은 단어 고르기 (4지선다)</span>' +
     '</button>' : '';
@@ -8749,13 +8793,13 @@ function showWordMenu(){
       '<button type="button" class="btn" id="btn_print_set" style="flex:1;margin:0;padding:10px;font-size:13.5px;font-weight:700;background:#f0fdfa;border:1.5px solid #14b8a6;color:#0d9488;border-radius:12px">🖨️ 이 세트로 시험지 인쇄</button>' +
     '</div>' +
     '<div class="modes">' +
-      '<button class="mode" data-m="card">' + tick('카드') + '<div class="n">🃏</div><b>① 카드 외우기 <span class="badge-tag req">필수</span></b><span>뒤집어서 뜻 확인 & 발음 채점</span></button>' +
-      '<button class="mode" data-m="speak">' + tick('말하기') + '<div class="n">🎙️</div><b>② 따라 말하기 <span class="badge-tag opt">자율</span></b><span>원어민 듣고 발음 채점 · 80점 통과</span></button>' +
-      '<button class="mode" data-m="choice">' + tick('뜻고르기') + '<div class="n">✅</div><b>③ 뜻 고르기 <span class="badge-tag req">필수</span></b><span>4개 중 정답 고르기</span></button>' +
-      '<button class="mode" data-m="spell">' + tick('스펠링') + '<div class="n">✏️</div><b>④ 스펠링 쓰기 <span class="badge-tag opt">자율</span></b><span>뜻 보고 영어 쓰기</span></button>' +
-      '<button class="mode" data-m="match">' + tick('짝맞추기') + '<div class="n">🧩</div><b>⑤ 짝 맞추기 <span class="badge-tag req">필수</span></b><span>단어와 뜻 연결</span></button>' +
+      '<button class="' + modeCls('카드') + '" data-m="card">' + tick('카드') + '<div class="n">🃏</div><b>① 카드 외우기 <span class="badge-tag req">필수</span></b><span>뒤집어서 뜻 확인 & 발음 채점</span></button>' +
+      '<button class="' + modeCls('말하기') + '" data-m="speak">' + tick('말하기') + '<div class="n">🎙️</div><b>② 따라 말하기 <span class="badge-tag opt">자율</span></b><span>원어민 듣고 발음 채점 · 80점 통과</span></button>' +
+      '<button class="' + modeCls('뜻고르기') + '" data-m="choice">' + tick('뜻고르기') + '<div class="n">✅</div><b>③ 뜻 고르기 <span class="badge-tag req">필수</span></b><span>4개 중 정답 고르기</span></button>' +
+      '<button class="' + modeCls('스펠링') + '" data-m="spell">' + tick('스펠링') + '<div class="n">✏️</div><b>④ 스펠링 쓰기 <span class="badge-tag opt">자율</span></b><span>뜻 보고 영어 쓰기</span></button>' +
+      '<button class="' + modeCls('짝맞추기') + '" data-m="match">' + tick('짝맞추기') + '<div class="n">🧩</div><b>⑤ 짝 맞추기 <span class="badge-tag req">필수</span></b><span>단어와 뜻 연결</span></button>' +
       clozeBtn + engDefBtn +
-      '<button class="mode final" data-m="test">' + tick('테스트') + '<div class="n">🏁</div><b>' + testNum + ' 마지막 테스트 <span class="badge-tag req-final">필수</span></b><span>필수 모드 완료 + ' + wordPassMin() + '점 이상 통과!</span>' + accBadgeMenu() + '</button>' +
+      '<button class="' + modeCls('테스트') + ' final" data-m="test">' + tick('테스트') + '<div class="n">🏁</div><b>' + testNum + ' 마지막 테스트 <span class="badge-tag req-final">필수</span></b><span>필수 모드 완료 + ' + wordPassMin() + '점 이상 통과!</span>' + accBadgeMenu() + '</button>' +
     '</div>' + wnMenuHtml();
 
   bindBack(function(){ refreshHome(); });
@@ -8778,6 +8822,8 @@ function finish(mode,label,correct,total,wrong,extra){
   try { wnAdd(mode, wrong); } catch(e){} /* v117: 오답 노트에 모으기 */
   try { if(mode === '테스트') accWrongNote(wrong); } catch(e){} /* v213: 누적 단어 오답은 원래 세트 오답 노트에 */
   if (saveStudentProgressDB(S.cred.ban, S.cred.name, W.set.name, mode, Math.round((correct/(total||1))*100)) === false) { showProgressSaveFailure(mode,label,correct,total,wrong,extra); return; }
+  /* v260: 이 폰에서 끝낸 단계 횟수 +1 (테스트는 80점 이상만) — 여기서 한 번만 센다 */
+  try { bumpWordModeCount(S.cred.ban, S.cred.name, W.set.name, mode, Math.round((correct/(total||1))*100)); } catch(e){}
   call('submitWord',S.cred,W.set.name,mode,correct,total,wrong,sec).then(function(r){
     W.set.progress=W.set.progress||{modes:{},test:null};
     W.set.progress.modes[mode]=Math.max(W.set.progress.modes[mode]||0,r.score);
@@ -13959,7 +14005,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v259';   /* v259: ⏱️ 자기주도 1단계 단어 암기 대기 30초 → 10초 단축(첫 시도만 10초, 재도전·2회차 0초) · v258: 📚 안양외고 2027 마더텅 전국연합 학력평가 기출문제집 고2 영어 독해 — 단어장 .hwp 21세트(유형 01.글의 목적 파악~17.장문의 이해-복합지문 + 20분 미니모의고사 1~4회 · 4,232단어)를 data/mother2027g2.js 별도 파일로 탑재 · 단어·뜻은 단어장 표 그대로, 예문(e)은 각 단어가 나오는 같은 단원(우선 같은 문항) 문제편 .hwp 원문 문장 4,187개(원문 매칭) + 문제편에서 찾을 수 없던 45개는 자체/기존 앱 예문, 해석(k)은 원문 문장 한글 해석 · 세트 내 중복 단어 정리 · 책장에 '2027 마더텅 고2 영어 독해' 한 책(능률VOCA 수능완성 2200 옆) · target 안양외고 · 기존 suneung2200.js(능률VOCA 2200 55세트)·다른 반·기능 그대로 · data/mother2027g2.js?v=258 · 캐시 v258 | v257: 📚 안양외고 능률VOCA 수능완성 2200 교재 원본 예문·해석으로 전량 교체 — NE능률 공식 부가자료 「능률VOCA 수능완성 2200 (2022 개정) 어휘 시험」 문제+정답지 PDF(326쪽)에서 복원한 원본 예문·해석으로 표제어 2,200개 중 2,196개 e·k 교체 · PDF에 문항이 없던 Day 37 dare·Day 43 exterior·Day 43 futile 과 정답지에 call off 문장이 중복 인쇄된 구동사 03 hold off 4개는 v256 값 유지 · 단어·뜻·파생어·세트·target 그대로 · 교재 예문은 TOPEDU_NEW_EX 로 '예문' 표시 · data/suneung2200.js?v=257 · 다른 반·기능 그대로 · 캐시 v257 | v256: 📚 안양외고 반 추가 + 능률VOCA 수능완성 2200 (2023.01 구판) 55세트 탑재 — data/suneung2200.js (Day 01~50 각 40 · 수능 필수 구동사 01~05 각 40 = 표제어 2,200·파생어 1,399·예문·해석 전략 빈칸 없음) · 책장 '능률VOCA 수능완성 2200' 한 책 · 로그인 반 목록·반 필터·단어 인쇄 반 목록·현황판·알림톡 고등부 제외(reading.html)에 안양외고 추가 · 자동 누적 테스트 대상에 안양외고(12/29~) · 조윤아 1명만 예비고1→안양외고 시트 이동(학생!A21)·이 폰 예비고1 기록은 안양외고 첫 로그인 때 승계(classMergeLegacyLocal·조윤아 한정) · 다른 반·단어·기능 그대로 · 캐시 v256 | v255: 🔧 v253(초5 누적 반복) 버그 2건 수리 — ① 밀린 카드 🔁 복습에서 테스트를 통과하면 '그 날짜(ds)'와 '오늘' 양쪽에 기록돼 오늘의 복습 항목도 완료(ch5CumMark) · ② v253 배포(12-26) 전 날짜나 이미 일일완료한 지난 날짜는 누적 반복 묶음을 소급하지 않아 밀린 카드가 새로 뜨지 않음(ch5CumOverdueOk·ch5DayDailyDone) · 1/1 학년 변경 대비: reading 알림톡 고등부 제외에 홍천고2 추가, classMergeLegacyLocal 이 CH5_CUM_KEY 누적 복습 기록도 승계 · 반 이름 변경은 없음 · v254: 🏫 고2→고3 합반(12/26) — 수지고2·죽전고2 4명을 고3으로 합치고 능률VOCA 어원편 60세트·필수 구문 2세트 target, 문장 세트, 로그인 반 목록, 자동 누적 테스트(12/23~), 반 필터 목록에 고3 연결 · 옛 고2 반 키로 이 폰에 남은 진도·연속학습은 고3 로그인 때 한 번 이어받음(classMergeLegacyLocal) · 다른 반·기능 그대로 · v253: 🔁 초5 전용 — 능률VOCA 초등필수 '전날 2일 통째 누적 반복' (첫 시작 Day 01+02 → 🔁 Day 01 복습 + 🔁 Day 02 복습 + 📒 Day 03 → 🔁 Day 02 복습 + 🔁 Day 03 복습 + 📒 Day 04 … 마지막 정규 Day N이면 N-1·N 복습 + 새 Day) · 복습은 그날 테스트 80점 이상이면 완료 · v247 밀린 부엉이 카드도 같은 묶음(🔁 복습 표시) · '(복습)' 세트는 정규 Day가 아니라 이 흐름에서 뺌 · 다른 반·기존 기능 그대로 · v252: 겹치는 서버 요청 정리 — 앱을 열 때 학생 기록은 한 번만 읽기, 보내는 중인 기록은 다시 보내지 않기, 저장 응답 9초→25초 기다리기 · Pretendard 글씨체를 작은 판으로(빠진 글자는 assets/fonts/pretendard-gap.css로 보충, 모양 그대로) · v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
+var TOPEDU_APP_VERSION = 'v260';   /* v260: ✅ 단계별 완료·미완료 배지 — 클래스카드 5단계 카드마다 큰 ✅ 완료(2회 이상이면 횟수)·미완료 배지 + 완료 카드 연한 민트 배경·초록 테두리 · v259: ⏱️ 자기주도 1단계 단어 암기 대기 30초 → 10초 단축(첫 시도만 10초, 재도전·2회차 0초) · v258: 📚 안양외고 2027 마더텅 전국연합 학력평가 기출문제집 고2 영어 독해 — 단어장 .hwp 21세트(유형 01.글의 목적 파악~17.장문의 이해-복합지문 + 20분 미니모의고사 1~4회 · 4,232단어)를 data/mother2027g2.js 별도 파일로 탑재 · 단어·뜻은 단어장 표 그대로, 예문(e)은 각 단어가 나오는 같은 단원(우선 같은 문항) 문제편 .hwp 원문 문장 4,187개(원문 매칭) + 문제편에서 찾을 수 없던 45개는 자체/기존 앱 예문, 해석(k)은 원문 문장 한글 해석 · 세트 내 중복 단어 정리 · 책장에 '2027 마더텅 고2 영어 독해' 한 책(능률VOCA 수능완성 2200 옆) · target 안양외고 · 기존 suneung2200.js(능률VOCA 2200 55세트)·다른 반·기능 그대로 · data/mother2027g2.js?v=258 · 캐시 v258 | v257: 📚 안양외고 능률VOCA 수능완성 2200 교재 원본 예문·해석으로 전량 교체 — NE능률 공식 부가자료 「능률VOCA 수능완성 2200 (2022 개정) 어휘 시험」 문제+정답지 PDF(326쪽)에서 복원한 원본 예문·해석으로 표제어 2,200개 중 2,196개 e·k 교체 · PDF에 문항이 없던 Day 37 dare·Day 43 exterior·Day 43 futile 과 정답지에 call off 문장이 중복 인쇄된 구동사 03 hold off 4개는 v256 값 유지 · 단어·뜻·파생어·세트·target 그대로 · 교재 예문은 TOPEDU_NEW_EX 로 '예문' 표시 · data/suneung2200.js?v=257 · 다른 반·기능 그대로 · 캐시 v257 | v256: 📚 안양외고 반 추가 + 능률VOCA 수능완성 2200 (2023.01 구판) 55세트 탑재 — data/suneung2200.js (Day 01~50 각 40 · 수능 필수 구동사 01~05 각 40 = 표제어 2,200·파생어 1,399·예문·해석 전략 빈칸 없음) · 책장 '능률VOCA 수능완성 2200' 한 책 · 로그인 반 목록·반 필터·단어 인쇄 반 목록·현황판·알림톡 고등부 제외(reading.html)에 안양외고 추가 · 자동 누적 테스트 대상에 안양외고(12/29~) · 조윤아 1명만 예비고1→안양외고 시트 이동(학생!A21)·이 폰 예비고1 기록은 안양외고 첫 로그인 때 승계(classMergeLegacyLocal·조윤아 한정) · 다른 반·단어·기능 그대로 · 캐시 v256 | v255: 🔧 v253(초5 누적 반복) 버그 2건 수리 — ① 밀린 카드 🔁 복습에서 테스트를 통과하면 '그 날짜(ds)'와 '오늘' 양쪽에 기록돼 오늘의 복습 항목도 완료(ch5CumMark) · ② v253 배포(12-26) 전 날짜나 이미 일일완료한 지난 날짜는 누적 반복 묶음을 소급하지 않아 밀린 카드가 새로 뜨지 않음(ch5CumOverdueOk·ch5DayDailyDone) · 1/1 학년 변경 대비: reading 알림톡 고등부 제외에 홍천고2 추가, classMergeLegacyLocal 이 CH5_CUM_KEY 누적 복습 기록도 승계 · 반 이름 변경은 없음 · v254: 🏫 고2→고3 합반(12/26) — 수지고2·죽전고2 4명을 고3으로 합치고 능률VOCA 어원편 60세트·필수 구문 2세트 target, 문장 세트, 로그인 반 목록, 자동 누적 테스트(12/23~), 반 필터 목록에 고3 연결 · 옛 고2 반 키로 이 폰에 남은 진도·연속학습은 고3 로그인 때 한 번 이어받음(classMergeLegacyLocal) · 다른 반·기능 그대로 · v253: 🔁 초5 전용 — 능률VOCA 초등필수 '전날 2일 통째 누적 반복' (첫 시작 Day 01+02 → 🔁 Day 01 복습 + 🔁 Day 02 복습 + 📒 Day 03 → 🔁 Day 02 복습 + 🔁 Day 03 복습 + 📒 Day 04 … 마지막 정규 Day N이면 N-1·N 복습 + 새 Day) · 복습은 그날 테스트 80점 이상이면 완료 · v247 밀린 부엉이 카드도 같은 묶음(🔁 복습 표시) · '(복습)' 세트는 정규 Day가 아니라 이 흐름에서 뺌 · 다른 반·기존 기능 그대로 · v252: 겹치는 서버 요청 정리 — 앱을 열 때 학생 기록은 한 번만 읽기, 보내는 중인 기록은 다시 보내지 않기, 저장 응답 9초→25초 기다리기 · Pretendard 글씨체를 작은 판으로(빠진 글자는 assets/fonts/pretendard-gap.css로 보충, 모양 그대로) · v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
