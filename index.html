@@ -3961,8 +3961,8 @@ function ch5CumFloorOf(ban, name){
    · 이제 날짜마다 '새 Day'가 정해진다: 오늘의 새 Day = 순번 s(오늘). 날짜가 하루 지날 때마다 s + 1(다음 정규 Day)로 넘어간다.
      (여러 날 이어서 안 했어도 날짜 수만큼 넘어간다 — 못 끝낸 Day는 아래 '밀린 오늘의 할 일'에 남는다.)
    · 오늘 묶음 = 🔁 복습 2개(바로 앞 순번 s-2, s-1) + 📒 새 Day(s) → 언제나 Day 01 → 02 → 03 … 오름차순(순서 꼬임 없음).
-   · 오늘 몫 완료 = 오늘의 새 Day 1개를 100% 끝냄(카드·뜻고르기·짝맞추기·예문빈칸·테스트 80점 이상).
-     🔁 복습 2개는 보너스(선택) — 오늘 몫 완료 판정에 넣지 않는다.
+   · 오늘 몫 완료 = 🔁 복습 2개(그날 테스트 80점 이상 통과) + 📒 새 Day 1개(카드·뜻고르기·짝맞추기·예문빈칸·테스트 80점 이상)
+     = 3개 모두 끝냄(v262 · 수민 님 12/30 "복습2개까지 필수 !해줘.").
    · 기기마다 처음 v261을 켠 날: 그때까지 진도(완료한 가장 뒤 Day · 그 날 손댄 Day)로 오늘 순번을 정하고,
      그 뒤로는 저장해 둔 순번에서 날짜가 지난 만큼 +1 한다. (localStorage: topedu_ch5_sched_v261 — 서버·시트 스키마 그대로)
    · 초5 전용. 다른 반·다른 기능에는 관여하지 않는다. */
@@ -4088,7 +4088,7 @@ function ch5CumBlock(ban, name, refDay){
   out.push(mk(reg[idx], false));
   return out;
 }
-/* 오늘의 Day(초5 능률VOCA 초등필수) — v261: 날짜 순번(복습 2 + 새 Day 1) · 오늘 몫 완료 = 오늘의 새 Day 1개 완주 */
+/* 오늘의 Day(초5 능률VOCA 초등필수) — v262: 날짜 순번(복습 2 + 새 Day 1) · 오늘 몫 완료 = 🔁 복습 2개 + 📒 새 Day 1개, 3개 모두 통과·완주 */
 function ch5DailyInfo(ban, name){
   var reg = ch5RegularDaySets();
   if (!reg.length) return null;
@@ -4128,13 +4128,14 @@ function ch5DailyInfo(ban, name){
     if (it.complete) doneItems++;
     else if (!firstOpen && it.review) firstOpen = it;
   }
-  /* v261: 오늘 몫 완료 = 오늘 배정된 새 Day 1개를 100% 끝냄 (🔁 복습 2개는 보너스 — 완료 판정에 넣지 않는다) */
-  var doneNow = !!(newDay && newDay.complete);
-  var remainCount = (newDay && !newDay.complete) ? (Number(newDay.count) || 0) : 0;
-  var openIt = firstOpen || newDay || block[block.length - 1];
+  /* v262(수민 님 12/30 "복습2개까지 필수 !해줘."): 오늘 몫 완료 = 오늘 묶음 전부(🔁 복습 2개 테스트 통과 + 📒 새 Day 1개 완주) = 3 / 3 */
+  var doneNow = block.length > 0 && doneItems >= block.length;
+  var remainCount = 0;
+  for (i = 0; i < block.length; i++) { if (!block[i].complete) remainCount += Number(block[i].count) || 0; }
+  var openIt = firstOpen || ((newDay && !newDay.complete) ? newDay : null) || block[block.length - 1];
   return {
     ch5: true, cum: true, sched: true, schedIdx: sIdx, done: doneNow, days: block, block: block,
-    doneDays: doneNow ? 1 : 0, needDays: 1, revTotal: revTotal, revDone: revDone, doneItems: doneItems,
+    doneDays: doneItems, needDays: block.length, revTotal: revTotal, revDone: revDone, doneItems: doneItems,
     count: count, remainCount: remainCount,
     label: block.map(function(x){ return dayShort(x); }).join(' + '),
     todaySet: newDay || block[block.length - 1], openSet: openIt, nextSet: newDay || block[block.length - 1]
@@ -14102,7 +14103,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v261';   /* v261: 📅 초5 능률VOCA 초등필수 날짜 순번 — 날짜가 지나면 오늘의 새 Day가 다음 Day로 넘어가고(복습 2 + 새 Day 1, Day 오름차순), 오늘 몫 완료 = 오늘의 새 Day 1개 완주 · 못 끝낸 Day는 밀린 오늘의 할 일로 · ORT 영상독후퀴즈 '0점' 표시 수리(시트 점수 읽기) · v260: ✅ 단계별 완료·미완료 배지 — 클래스카드 5단계 카드마다 큰 ✅ 완료(2회 이상이면 횟수)·미완료 배지 + 완료 카드 연한 민트 배경·초록 테두리 · v259: ⏱️ 자기주도 1단계 단어 암기 대기 30초 → 10초 단축(첫 시도만 10초, 재도전·2회차 0초) · v258: 📚 안양외고 2027 마더텅 전국연합 학력평가 기출문제집 고2 영어 독해 — 단어장 .hwp 21세트(유형 01.글의 목적 파악~17.장문의 이해-복합지문 + 20분 미니모의고사 1~4회 · 4,232단어)를 data/mother2027g2.js 별도 파일로 탑재 · 단어·뜻은 단어장 표 그대로, 예문(e)은 각 단어가 나오는 같은 단원(우선 같은 문항) 문제편 .hwp 원문 문장 4,187개(원문 매칭) + 문제편에서 찾을 수 없던 45개는 자체/기존 앱 예문, 해석(k)은 원문 문장 한글 해석 · 세트 내 중복 단어 정리 · 책장에 '2027 마더텅 고2 영어 독해' 한 책(능률VOCA 수능완성 2200 옆) · target 안양외고 · 기존 suneung2200.js(능률VOCA 2200 55세트)·다른 반·기능 그대로 · data/mother2027g2.js?v=258 · 캐시 v258 | v257: 📚 안양외고 능률VOCA 수능완성 2200 교재 원본 예문·해석으로 전량 교체 — NE능률 공식 부가자료 「능률VOCA 수능완성 2200 (2022 개정) 어휘 시험」 문제+정답지 PDF(326쪽)에서 복원한 원본 예문·해석으로 표제어 2,200개 중 2,196개 e·k 교체 · PDF에 문항이 없던 Day 37 dare·Day 43 exterior·Day 43 futile 과 정답지에 call off 문장이 중복 인쇄된 구동사 03 hold off 4개는 v256 값 유지 · 단어·뜻·파생어·세트·target 그대로 · 교재 예문은 TOPEDU_NEW_EX 로 '예문' 표시 · data/suneung2200.js?v=257 · 다른 반·기능 그대로 · 캐시 v257 | v256: 📚 안양외고 반 추가 + 능률VOCA 수능완성 2200 (2023.01 구판) 55세트 탑재 — data/suneung2200.js (Day 01~50 각 40 · 수능 필수 구동사 01~05 각 40 = 표제어 2,200·파생어 1,399·예문·해석 전략 빈칸 없음) · 책장 '능률VOCA 수능완성 2200' 한 책 · 로그인 반 목록·반 필터·단어 인쇄 반 목록·현황판·알림톡 고등부 제외(reading.html)에 안양외고 추가 · 자동 누적 테스트 대상에 안양외고(12/29~) · 조윤아 1명만 예비고1→안양외고 시트 이동(학생!A21)·이 폰 예비고1 기록은 안양외고 첫 로그인 때 승계(classMergeLegacyLocal·조윤아 한정) · 다른 반·단어·기능 그대로 · 캐시 v256 | v255: 🔧 v253(초5 누적 반복) 버그 2건 수리 — ① 밀린 카드 🔁 복습에서 테스트를 통과하면 '그 날짜(ds)'와 '오늘' 양쪽에 기록돼 오늘의 복습 항목도 완료(ch5CumMark) · ② v253 배포(12-26) 전 날짜나 이미 일일완료한 지난 날짜는 누적 반복 묶음을 소급하지 않아 밀린 카드가 새로 뜨지 않음(ch5CumOverdueOk·ch5DayDailyDone) · 1/1 학년 변경 대비: reading 알림톡 고등부 제외에 홍천고2 추가, classMergeLegacyLocal 이 CH5_CUM_KEY 누적 복습 기록도 승계 · 반 이름 변경은 없음 · v254: 🏫 고2→고3 합반(12/26) — 수지고2·죽전고2 4명을 고3으로 합치고 능률VOCA 어원편 60세트·필수 구문 2세트 target, 문장 세트, 로그인 반 목록, 자동 누적 테스트(12/23~), 반 필터 목록에 고3 연결 · 옛 고2 반 키로 이 폰에 남은 진도·연속학습은 고3 로그인 때 한 번 이어받음(classMergeLegacyLocal) · 다른 반·기능 그대로 · v253: 🔁 초5 전용 — 능률VOCA 초등필수 '전날 2일 통째 누적 반복' (첫 시작 Day 01+02 → 🔁 Day 01 복습 + 🔁 Day 02 복습 + 📒 Day 03 → 🔁 Day 02 복습 + 🔁 Day 03 복습 + 📒 Day 04 … 마지막 정규 Day N이면 N-1·N 복습 + 새 Day) · 복습은 그날 테스트 80점 이상이면 완료 · v247 밀린 부엉이 카드도 같은 묶음(🔁 복습 표시) · '(복습)' 세트는 정규 Day가 아니라 이 흐름에서 뺌 · 다른 반·기존 기능 그대로 · v252: 겹치는 서버 요청 정리 — 앱을 열 때 학생 기록은 한 번만 읽기, 보내는 중인 기록은 다시 보내지 않기, 저장 응답 9초→25초 기다리기 · Pretendard 글씨체를 작은 판으로(빠진 글자는 assets/fonts/pretendard-gap.css로 보충, 모양 그대로) · v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
+var TOPEDU_APP_VERSION = 'v262';   /* v262: 🔁 초5 능률VOCA 초등필수 복습 2개까지 필수 — 오늘 묶음(🔁 복습 2개 테스트 80점 이상 + 📒 새 Day 1개 완주) 3개를 모두 끝내야 오늘 몫 완료 · UI (선택) 표기 빼고 '1 / 3 완료 · 2 / 3 완료 · 3 / 3 완료!' · v261: 📅 초5 능률VOCA 초등필수 날짜 순번 — 날짜가 지나면 오늘의 새 Day가 다음 Day로 넘어가고(복습 2 + 새 Day 1, Day 오름차순) · 못 끝낸 Day는 밀린 오늘의 할 일로 · ORT 영상독후퀴즈 '0점' 표시 수리(시트 점수 읽기) · v260: ✅ 단계별 완료·미완료 배지 — 클래스카드 5단계 카드마다 큰 ✅ 완료(2회 이상이면 횟수)·미완료 배지 + 완료 카드 연한 민트 배경·초록 테두리 · v259: ⏱️ 자기주도 1단계 단어 암기 대기 30초 → 10초 단축(첫 시도만 10초, 재도전·2회차 0초) · v258: 📚 안양외고 2027 마더텅 전국연합 학력평가 기출문제집 고2 영어 독해 — 단어장 .hwp 21세트(유형 01.글의 목적 파악~17.장문의 이해-복합지문 + 20분 미니모의고사 1~4회 · 4,232단어)를 data/mother2027g2.js 별도 파일로 탑재 · 단어·뜻은 단어장 표 그대로, 예문(e)은 각 단어가 나오는 같은 단원(우선 같은 문항) 문제편 .hwp 원문 문장 4,187개(원문 매칭) + 문제편에서 찾을 수 없던 45개는 자체/기존 앱 예문, 해석(k)은 원문 문장 한글 해석 · 세트 내 중복 단어 정리 · 책장에 '2027 마더텅 고2 영어 독해' 한 책(능률VOCA 수능완성 2200 옆) · target 안양외고 · 기존 suneung2200.js(능률VOCA 2200 55세트)·다른 반·기능 그대로 · data/mother2027g2.js?v=258 · 캐시 v258 | v257: 📚 안양외고 능률VOCA 수능완성 2200 교재 원본 예문·해석으로 전량 교체 — NE능률 공식 부가자료 「능률VOCA 수능완성 2200 (2022 개정) 어휘 시험」 문제+정답지 PDF(326쪽)에서 복원한 원본 예문·해석으로 표제어 2,200개 중 2,196개 e·k 교체 · PDF에 문항이 없던 Day 37 dare·Day 43 exterior·Day 43 futile 과 정답지에 call off 문장이 중복 인쇄된 구동사 03 hold off 4개는 v256 값 유지 · 단어·뜻·파생어·세트·target 그대로 · 교재 예문은 TOPEDU_NEW_EX 로 '예문' 표시 · data/suneung2200.js?v=257 · 다른 반·기능 그대로 · 캐시 v257 | v256: 📚 안양외고 반 추가 + 능률VOCA 수능완성 2200 (2023.01 구판) 55세트 탑재 — data/suneung2200.js (Day 01~50 각 40 · 수능 필수 구동사 01~05 각 40 = 표제어 2,200·파생어 1,399·예문·해석 전략 빈칸 없음) · 책장 '능률VOCA 수능완성 2200' 한 책 · 로그인 반 목록·반 필터·단어 인쇄 반 목록·현황판·알림톡 고등부 제외(reading.html)에 안양외고 추가 · 자동 누적 테스트 대상에 안양외고(12/29~) · 조윤아 1명만 예비고1→안양외고 시트 이동(학생!A21)·이 폰 예비고1 기록은 안양외고 첫 로그인 때 승계(classMergeLegacyLocal·조윤아 한정) · 다른 반·단어·기능 그대로 · 캐시 v256 | v255: 🔧 v253(초5 누적 반복) 버그 2건 수리 — ① 밀린 카드 🔁 복습에서 테스트를 통과하면 '그 날짜(ds)'와 '오늘' 양쪽에 기록돼 오늘의 복습 항목도 완료(ch5CumMark) · ② v253 배포(12-26) 전 날짜나 이미 일일완료한 지난 날짜는 누적 반복 묶음을 소급하지 않아 밀린 카드가 새로 뜨지 않음(ch5CumOverdueOk·ch5DayDailyDone) · 1/1 학년 변경 대비: reading 알림톡 고등부 제외에 홍천고2 추가, classMergeLegacyLocal 이 CH5_CUM_KEY 누적 복습 기록도 승계 · 반 이름 변경은 없음 · v254: 🏫 고2→고3 합반(12/26) — 수지고2·죽전고2 4명을 고3으로 합치고 능률VOCA 어원편 60세트·필수 구문 2세트 target, 문장 세트, 로그인 반 목록, 자동 누적 테스트(12/23~), 반 필터 목록에 고3 연결 · 옛 고2 반 키로 이 폰에 남은 진도·연속학습은 고3 로그인 때 한 번 이어받음(classMergeLegacyLocal) · 다른 반·기능 그대로 · v253: 🔁 초5 전용 — 능률VOCA 초등필수 '전날 2일 통째 누적 반복' (첫 시작 Day 01+02 → 🔁 Day 01 복습 + 🔁 Day 02 복습 + 📒 Day 03 → 🔁 Day 02 복습 + 🔁 Day 03 복습 + 📒 Day 04 … 마지막 정규 Day N이면 N-1·N 복습 + 새 Day) · 복습은 그날 테스트 80점 이상이면 완료 · v247 밀린 부엉이 카드도 같은 묶음(🔁 복습 표시) · '(복습)' 세트는 정규 Day가 아니라 이 흐름에서 뺌 · 다른 반·기존 기능 그대로 · v252: 겹치는 서버 요청 정리 — 앱을 열 때 학생 기록은 한 번만 읽기, 보내는 중인 기록은 다시 보내지 않기, 저장 응답 9초→25초 기다리기 · Pretendard 글씨체를 작은 판으로(빠진 글자는 assets/fonts/pretendard-gap.css로 보충, 모양 그대로) · v251: 🔔 원장님 폰 푸시 정리 — 카드·짝맞추기·테스트 매회 [학습완료]·문제풀이 세트마다 [문제풀이 완료] 푸시 제거, 오늘의 할 일 최종 완료(✅ [오늘의 할 일 완료])·자기주도 완주(🎉 [자기주도 완료])만 하루 1회(같은 날 같은 학생 localStorage 중복 방지)로 발송 · 쪽지·꼼수/이탈·테스트·공지 알림과 알림 고유 tag(v235)는 그대로 · v250: 올림포스 Unit 07 literally 뜻 바로잡음, 빠바 15강 42단어 해석 채움 · v249: 올림포스 고1·빠바 15강·비상(황종배) 빈칸 보강, 풍덕초6 1단계 비상 연결, 듣기평가 날짜 보존, 전체 조회 겹침 방지, 알림 0명 호출 안 함 — 자세한 내용은 sw.js 맨 위 · v248: 수지중2 능률VOCA 어원편 고등 2025 카드에 접두사·어근·접미사와 비어 있던 어원 뜻·유의어·반의어 채움 — data/eowon2025.js (화면 코드 그대로) */ /* v247: 📅 밀린 오늘의 할 일 몰아하기 — 최근 7일 중 안 한 날(수업일 제외)을 날짜별 카드로, 오래된 날(부엉이 분노 3단계)부터 · 오늘 판정·기존 기능 그대로 */ /* v246: 예비고1·수지중2 책장에 제본용 완본 2024 고1(유형별2·3·4 64지문 + 고등영문법 실전 29번형) 단어 66세트 추가 — data/jebon2024g1.js */ /* v245: 예비고1 책장 정리 — 빠바 기초세우기(01~16강+수능유형 01~16, 32세트)를 한 책으로 · [올림포스 27 고1] Unit 01~05 옛 시트 세트의 단어 37개를 2027 올림포스 해당 Unit 에 합치고 옛 세트는 숨김 · 예비고1 오늘의 할 일·자기주도 1단계에 빠바 기초세우기 15강부터 끝까지 1강씩 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
@@ -15871,14 +15872,18 @@ function v220TodoElem5(me, today) {
   /* v223: 3개 할 일 순서 = ① 초6 예습 ② 능률VOCA 2 Day ③ 영상 & 독후퀴즈 */
   var _planRow = '', _g6Row = '', _vqRow = '';
   if (plan && plan.days && plan.days.length) {
-    /* v261: 📅 날짜 순번 — 오늘의 새 Day 1개(📒)를 끝내면 오늘 몫 완료, 🔁 복습 2개는 보너스(선택) */
+    /* v262: 📅 날짜 순번 — 🔁 복습 2개 + 📒 새 Day 1개, 필수 3개 모두 끝내면 오늘 몫 완료 · (선택) 표기 없이 n / 3 완료 */
     var _revN = 0, _revD = 0, _newN = 0, _newDay = null;
     plan.days.forEach(function (d) { if (d.review) { _revN++; if (d.complete) _revD++; } else { _newN++; _newDay = d; } });
     var _miss = []; if (_newDay && !_newDay.complete) { try { _miss = wordSetMissingModes(ban, name, _newDay.name) || []; } catch (e0) { _miss = []; } }
     var _dn = _newDay || plan.todaySet;
-    var _sumTxt = plan.done
-      ? ('오늘 ' + esc(dayShort(_dn)) + ' 끝! 🎉' + (_revN ? (' · 🔁 복습(선택) ' + _revD + '/' + _revN) : ''))
-      : ('오늘 ' + esc(dayShort(_dn)) + ' · 남은 단계: ' + esc(_miss.length ? _miss.join(' · ') : '카드 → 뜻고르기 → 짝맞추기 → 테스트 ' + wordPassMin() + '점 이상'));
+    var _doneN = 0, _revLeft = [];
+    plan.days.forEach(function (d) { if (d.complete) _doneN++; else if (d.review) _revLeft.push(dayShort(d)); });
+    var _totN = plan.days.length;
+    var _sumTxt;
+    if (plan.done) _sumTxt = _doneN + ' / ' + _totN + ' 완료! 🎉';
+    else if (_newDay && !_newDay.complete) _sumTxt = _doneN + ' / ' + _totN + ' 완료 · 오늘 ' + esc(dayShort(_dn)) + ' 남은 단계: ' + esc(_miss.length ? _miss.join(' · ') : '카드 → 뜻고르기 → 짝맞추기 → 테스트 ' + wordPassMin() + '점 이상');
+    else _sumTxt = _doneN + ' / ' + _totN + ' 완료 · 남은 복습: ' + esc(_revLeft.join(' · ')) + ' (테스트 ' + wordPassMin() + '점 이상)';
     _planRow += '<div class="sh-planline" style="margin:2px 0 0">능률VOCA 초등필수 — <b>' + _sumTxt + '</b></div>';
     plan.days.forEach(function (d) {
       var isRev = !!d.review;
@@ -15888,8 +15893,8 @@ function v220TodoElem5(me, today) {
         else {
           var dayOk = false; try { dayOk = isSetCompleteByName(ban, name, d.name); } catch (e1) {}
           var rmg = []; if (!dayOk) { try { rmg = wordSetMissingModes(ban, name, d.name) || []; } catch (e2) {} }
-          sub = dayOk ? ('복습(선택) · ' + (Number(d.count) || 0) + '단어 다시 보고 테스트 ' + wordPassMin() + '점 이상이면 통과')
-                      : ('복습(선택) · 그 Day 아직 미완료' + (rmg.length ? (' — 남은 단계: ' + esc(rmg.join(' · '))) : ''));
+          sub = dayOk ? ('복습 · ' + (Number(d.count) || 0) + '단어 다시 보고 테스트 ' + wordPassMin() + '점 이상이면 통과')
+                      : ('복습 · 그 Day 아직 미완료' + (rmg.length ? (' — 남은 단계: ' + esc(rmg.join(' · '))) : ''));
           btn = '복습 →';
         }
       } else if (d.complete) { sub = '오늘 Day 끝! 🎉'; btn = '🔁 다시'; }
@@ -15898,7 +15903,7 @@ function v220TodoElem5(me, today) {
         btn = '시작 →';
       }
       _planRow += _shRow(d.complete ? '✅' : (isRev ? '🔁' : '📒'),
-        '<b>' + (isRev ? '🔁 ' : '📒 ') + '능률VOCA 초등필수 ' + esc(dayShort(d)) + (isRev ? ' (선택)' : ' (새 Day)') + '</b><span>' + sub + '</span>',
+        '<b>' + (isRev ? '🔁 ' : '📒 ') + '능률VOCA 초등필수 ' + esc(dayShort(d)) + (isRev ? '' : ' (새 Day)') + '</b><span>' + sub + '</span>',
         btn, "hpOpenWord('" + v220Jsq(d.name) + "')", '', 0);
     });
   } else {
@@ -15916,7 +15921,7 @@ function v220TodoElem5(me, today) {
   _vqRow = vqHomeRow('초5', name);
   h += _g6Row + _planRow + _vqRow;
   h += _shRow('🎒', '<b>에듀키즈 · 초등 전용 앱</b><span>캐츠 스튜디오 · Hand in Hand 영상 · 15분 보상 플래너</span>', '열기 →', "location.href='edukids.html'", '', 0);
-  h += '<div class="sh-note2">매일 30~40분 · 학원 영어 수업 없이 집에서만 하는 숙제예요.<br>능률VOCA 초등필수는 📅 날짜가 지나면 다음 Day로 넘어가요 — 오늘 Day 1개를 끝내면 오늘 몫 완료! 못 끝낸 Day는 아래 <b>밀린 오늘의 할 일</b>에 남아요.</div></div>';
+  h += '<div class="sh-note2">매일 30~40분 · 학원 영어 수업 없이 집에서만 하는 숙제예요.<br>능률VOCA 초등필수는 📅 날짜가 지나면 다음 Day로 넘어가요 — 오늘 🔁 복습 2개 + 📒 새 Day 1개, 3개를 모두 끝내면 오늘 몫 완료! 못 끝낸 새 Day는 아래 <b>밀린 오늘의 할 일</b>에 남아요.</div></div>';
   return h;
 }
 /* 풍덕초6(서호준 · 수·금) — 집에 있는 날: 다음 수·금 자기주도 시험 볼 단어 + 불규칙 3단변화 미리 외우기 */
@@ -16088,7 +16093,7 @@ function v247ItemsElem5(ban, name, ds) {
     /* v253: 그 날짜(ds) 시작 전에 끝낸 정규 Day 기준 — 전날 2일 복습 + 새 Day (능률VOCA 초등필수 누적 반복) */
     /* v255: v253 배포(12-26) 전 날짜·이미 일일완료한 지난 날짜는 소급하지 않는다 */
     /* v261: 그 날짜의 날짜 순번 그대로 — 그날의 새 Day가 아직 안 끝났으면 밀린 숙제로 남긴다.
-       🔁 복습 2개는 보너스(선택)라 밀린 숙제로 세지 않는다(같은 Day가 여러 날 카드에 겹쳐 뜨지 않게). */
+       🔁 복습 2개는 밀린 숙제로 세지 않는다(같은 Day가 여러 날 카드에 겹쳐 뜨지 않게). */
     var blk = ch5CumOverdueOk(ban, name, ds) ? (ch5CumBlock(ban, name, ds) || []) : [];
     for (var bi = 0; bi < blk.length; bi++) {
       var bd = blk[bi];
