@@ -1218,6 +1218,17 @@ body.board .wrap { max-width: 1280px; padding: 20px 28px; }
 .sh-days-list { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; font-weight: 800; color: #94a3b8; margin-bottom: 4px; }
 .sh-days-list .ok { color: #047857; }
 .sh-days-list .cur { color: #0f766e; }
+/* v267: 현암고2·홍천고2·고3 — 오늘의 학습 하루 6 Day (능률VOCA 어원편 3칩 + 하이퍼 2000 3칩 두 줄 묶음) */
+.sh-d6b { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ccfbf1; }
+.sh-d6b.first { margin-top: 2px; padding-top: 0; border-top: none; }
+.sh-d6h { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+.sh-d6h b { font-family: Maplestory, Pretendard, sans-serif; font-size: 13px; font-weight: 700; color: #0f766e; white-space: nowrap; }
+.sh-d6h span { font-size: 11px; font-weight: 800; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+.sh-d6chips { gap: 6px; margin-bottom: 2px; }
+.sh-d6chips span { display: inline-block; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 3px 7px; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+.sh-d6chips span.cur { background: #f0fdfa; border-color: #5eead4; }
+.sh-d6chips span.ok { background: #ecfdf5; border-color: #6ee7b7; }
+.sh-go.sh-d6go { margin-top: 6px; padding: 10px 8px; font-size: 13.5px; }
 .sh-planline { font-size: 12.5px; line-height: 1.5; color: #334155; word-break: keep-all; }
 .sh-planline b { color: #0f766e; }
 .sh-go { width: 100%; margin-top: 8px; border: none; border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 900; font-family: Maplestory, Pretendard, sans-serif; color: #fff; background: linear-gradient(135deg, #0d9488, #14b8a6); box-shadow: 0 3px 10px rgba(13,148,136,.24); line-height: 1.3; }
@@ -4734,6 +4745,100 @@ function rpRowHtml(ban, name){
     "hpOpenWord('" + String(t.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "')", '', 0);
 }
 
+/* ====== v267: 현암고2 · 홍천고2 · 고3 '오늘의 학습' — 하루 6 Day = 능률VOCA 어원편 3 + 하이퍼 2000 3 ======
+   수민 님 지시(2027-01-01): "방학때 하루 day 2개는 너무 적은거 같아 오늘의 할일 능률보카3개 하이퍼이만 3개 이렇게 6개 넣자."
+   (하이퍼이만 = 하이퍼 2000 · data/hyper2000.js)
+   · 두 책을 각각 '아직 안 끝낸 Day부터 3개'씩 집는다 — 오늘 이미 끝낸 Day는 그날 안에는 그대로 남겨 진행(0 / 6 → 6 / 6)으로 센다.
+   · 이미 끝낸 Day(시트 진도DB·이 폰 기록)는 건너뛰고(다른 반과 같은 dpApplyFloor·dpSkipPast 진도 보호)
+     미완료 Day부터 3개씩. 책 끝에 다다라 남은 Day가 3개보다 적으면 남은 것만 보여 준다.
+   · 두 책 6개 Day를 모두 끝내면 오늘 학습 완료(dp.done → 일일완료·스트릭 기록은 기존 경로 그대로).
+   · classKey 호환표를 거친 옛 이름(현암고1·홍천고1)과 v254에서 고3으로 합친 옛 이름(수지고2·죽전고2)도 같이 6 Day.
+   · 다른 반(고1·안양외고·중등·초등)은 dp6On 이 false 라 이 계산을 타지 않아 이전과 100% 같다. */
+var DP6_BOOKS = [
+  { key: 'eowon', prefix: '능률VOCA 어원편', title: '능률VOCA 어원편', short: '어원편', per: 3 },
+  { key: 'hyper', prefix: '하이퍼 2000', title: '하이퍼 2000', short: '하이퍼 2000', per: 3 }
+];
+function dp6On(ban){
+  var b = String(ban || ''), k = classKey(b);
+  if (k === '현암고1' || k === '홍천고1' || k === '고3') return true;
+  return b === '수지고2' || b === '죽전고2';   /* v254: 고2 → 고3 합반 전의 옛 반 이름 */
+}
+/* 세트 목록에서 한 책(prefix)의 Day 시리즈만 골라 Day 순서로 */
+function dp6Series(sets, prefix){
+  var out = [];
+  (sets || []).forEach(function (s) {
+    var mm = String((s && s.name) || '').match(/^(.*?)\s*Day\s+(\d+)/);
+    if (!mm) return;
+    if (String(mm[1] || '').trim() !== prefix) return;
+    if (String(s.name).indexOf('(복습)') >= 0) return;
+    out.push({ s: s, name: s.name, day: parseInt(mm[2], 10), count: Number(s.count) || 0 });
+  });
+  out.sort(function (a, b) { return a.day - b.day; });
+  return out.length ? out : null;
+}
+/* 한 책의 오늘 몫(기본 3 Day) — 미완료 Day부터, 오늘 끝낸 Day는 남겨서 진행을 센다 */
+function dp6Book(ban, name, sets, bk, t){
+  var series = dp6Series(sets, bk.prefix);
+  if (!series || !series.length) return null;
+  try { series = dpApplyFloor(ban, name, bk.prefix, series); } catch (e) {}
+  if (!series || !series.length) return null;
+  var items = series.map(function (it) {
+    var o = { name: it.name, day: it.day, count: it.count, set: it.s, complete: false, book: bk.prefix, bookKey: bk.key };
+    try { o.complete = !!getWordSetCompletion(it.s).isComplete; } catch (e) { o.complete = false; }
+    /* v148과 같은 이유: 홈을 그릴 때 찍어 둔 스냅샷이 낡았으면 저장된 진도로 한 번 더 확인 */
+    try { if (!o.complete && typeof isSetCompleteByName === 'function') o.complete = !!isSetCompleteByName(ban, name, it.name); } catch (e) {}
+    o.today = (dayDoneAt(ban, name, it.name) === t);
+    return o;
+  });
+  try { items = dpSkipPast(ban, name, items); } catch (e) {}   /* v162: 진도 보호 */
+  var cand = items.filter(function (x) { return !x.complete || x.today; });
+  var finished = !cand.length;   /* 이 책 Day를 끝까지 다 했을 때 — 오늘 몫에서 빠지고 '다 끝쇈어요'로만 보인다 */
+  var block = finished ? [] : cand.slice(0, bk.per);
+  var doneDays = 0, count = 0, remainCount = 0, firstOpen = null, i;
+  for (i = 0; i < block.length; i++) {
+    count += Number(block[i].count) || 0;
+    if (block[i].complete) doneDays++;
+    else { remainCount += Number(block[i].count) || 0; if (!firstOpen) firstOpen = block[i]; }
+  }
+  if (!firstOpen && block.length) firstOpen = block[block.length - 1];
+  return {
+    key: bk.key, prefix: bk.prefix, title: bk.title, short: bk.short, per: bk.per,
+    items: items, block: block, finished: finished, totalDays: items.length,
+    doneDays: doneDays, needDays: block.length, done: (finished || (block.length > 0 && doneDays >= block.length)),
+    count: count, remainCount: remainCount, openSet: firstOpen,
+    label: block.map(function (x) { return dayShort(x); }).join('·')
+  };
+}
+/* 두 책 합쳐 하루 6 Day — 반환 모양은 dailyPlan 과 같고 six:true · books 가 더 있다 */
+function dp6Plan(ban, name, sets, t){
+  var books = [], bi, i;
+  for (bi = 0; bi < DP6_BOOKS.length; bi++) {
+    var b = null; try { b = dp6Book(ban, name, sets, DP6_BOOKS[bi], t); } catch (e) { b = null; }
+    if (b) books.push(b);
+  }
+  if (!books.length) return null;
+  var days = [];
+  for (bi = 0; bi < books.length; bi++) for (i = 0; i < books[bi].block.length; i++) days.push(books[bi].block[i]);
+  var doneDays = 0, needDays = 0, count = 0, remainCount = 0, firstOpen = null;
+  for (i = 0; i < days.length; i++) {
+    needDays++; count += Number(days[i].count) || 0;
+    if (days[i].complete) doneDays++;
+    else { remainCount += Number(days[i].count) || 0; if (!firstOpen) firstOpen = days[i]; }
+  }
+  if (!firstOpen && days.length) firstOpen = days[days.length - 1];
+  /* 책을 끝까지 다 해서 오늘 몫이 없으면(needDays 0) 오늘 목표는 완료로 본다 */
+  var doneNow = (needDays === 0) || (doneDays >= needDays);
+  if (!doneNow) {
+    try { var d6 = (getStreakDB(ban, name).days || {})[t] || {}; if (d6.done) { doneNow = true; doneDays = needDays; remainCount = 0; } } catch (e) {}
+  }
+  var lbls = [];
+  for (bi = 0; bi < books.length; bi++) if (books[bi].block.length) lbls.push(books[bi].short + ' ' + books[bi].label);
+  return {
+    ch5: false, six: true, exam: false, done: doneNow, days: days, block: days, books: books,
+    doneDays: doneDays, needDays: needDays, count: count, remainCount: remainCount,
+    label: lbls.join(' + '), todaySet: firstOpen, openSet: firstOpen, nextSet: (days.length ? days[days.length - 1] : null)
+  };
+}
 /* 오늘의 학습 분량(하루 2 Day) — 초5는 능률VOCA Day, 그 밖의 반은 같은 교재 Day 세트 2개 */
 function dailyPlan(me){
   var cred = me || S.cred || {};
@@ -4748,6 +4853,8 @@ function dailyPlan(me){
   /* v160: 수지중1·수지중2는 12/13까지 기말 시험범위 단어만 */
   try { var exw = examWordWin(ban); if (exw) return exwDailyPlan(ban, name, exw); } catch (e) {}
   var sets = (S.home && S.home.sets && S.cred && S.cred.ban === ban && S.cred.name === name) ? S.home.sets : [];
+  /* v267: 현암고2 · 홍천고2 · 고3 — 하루 6 Day (능률VOCA 어원편 3 + 하이퍼 2000 3) */
+  if (dp6On(ban)) { try { var _p6 = dp6Plan(ban, name, sets, tdKey()); if (_p6) return _p6; } catch (e6) {} }
   /* v148: 홈 목록 맨 앞이 'Day NN'이 아닌 세트(과별 본문 어휘·외부지문 단어 등)여도
      그 반 교재의 Day 시리즈 중 가장 긴 것을 오늘의 학습 교재로 쓴다.
      (수지중1·수지중2·홍천고1은 앞 세트 때문에 오늘의 학습 2 Day 계산이 아예 안 됐음) */
@@ -4843,6 +4950,22 @@ function openDailyQuest(me){
   var h = S.home;
   if (h && h.sets && h.sets.length) { openWordSet(h.sets[0]); return; }
   alert('아직 올라온 학습이 없어요. 선생님께 세트를 올려달라고 해요!');
+}
+/* v267: 오늘의 학습 6 Day(현암고2·홍천고2·고3) — 책별 버튼: 그 책에서 아직 안 끝낸 첫 Day를 연다 */
+function openDailyBook(prefix){
+  var cred = S.cred || {};
+  var plan = null; try { plan = dailyPlan(cred); } catch (e) {}
+  var pick = null;
+  if (plan && plan.six && plan.books) {
+    for (var i = 0; i < plan.books.length; i++) {
+      if (plan.books[i].prefix === prefix) { pick = plan.books[i].openSet || plan.books[i].block[0] || null; break; }
+    }
+  }
+  if (pick) {
+    var t = pick.set || findHomeSet(pick.name);
+    if (t) { openWordSet(t); return; }
+  }
+  openDailyQuest(cred);
 }
 
 Object.keys(ALL_WORD_SETS).forEach(function(n){var d=ALL_WORD_SETS[n];(d.words||[]).forEach(function(w){h233NormalizeSchoolWord(n,w);});});
@@ -9315,6 +9438,12 @@ function finish(mode,label,correct,total,wrong,extra){
       var si = getStreakInfo(S.cred.ban, S.cred.name);
       /* v207: 기말 집중 기간에는 '2 Day' 대신 그 반의 하루 세트 수(수지중1 = 1세트)로 */
       var _examMsg = '오늘의 학습은 <b>2 Day</b> — 두 Day의 필수 모드를 모두 끝내면 오늘 목표 완료! 남은 단계 조금만 더 하자.';
+      /* v267: 현암고2·홍천고2·고3 — 하루 6 Day 안내 */
+      try {
+        if (!examWordWin(S.cred.ban) && dp6On(S.cred.ban)) {
+          _examMsg = '오늘의 학습은 <b>6 Day</b>(능률VOCA 어원편 3 + 하이퍼 2000 3) — 6개 Day의 필수 모드를 모두 끝내면 오늘 목표 완료! 남은 단계 조금만 더 하자.';
+        }
+      } catch (e6m) {}
       try {
         if (examWordWin(S.cred.ban)) {
           var _dpE = dailyPlan(S.cred);
@@ -9335,7 +9464,7 @@ function finish(mode,label,correct,total,wrong,extra){
       if (passNow && _dp && !_dp.done && _dp.todaySet && _dp.todaySet.name && _dp.todaySet.name !== W.set.name) {
         html += '<div class="card" style="border:2px solid #14b8a6;background:#f0fdfa;text-align:center">'
           + '<div style="font-size:15px;font-weight:800;color:#0f766e">📘 오늘의 학습 ' + _dp.doneDays + ' / ' + _dp.needDays + (_dp.exam ? '세트' : ' Day') + ' 완료</div>'
-          + '<div style="font-size:12.5px;color:#0f766e;line-height:1.55;margin:5px 0 9px">' + esc(_dp.label) + '<br>다음 Day까지 끝내야 오늘 학습 완료!</div>'
+          + '<div style="font-size:12.5px;color:#0f766e;line-height:1.55;margin:5px 0 9px">' + esc(_dp.label) + '<br>' + (_dp.six ? '남은 Day까지 모두 끝내야 오늘 학습 완료!' : '다음 Day까지 끝내야 오늘 학습 완료!') + '</div>'
           + '<button class="btn" id="next_day_go" style="background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;font-weight:800">🚀 ' + esc(dayShort(_dp.todaySet)) + ' 이어서 하기 →</button></div>';
       }
     } catch(e){}
@@ -14464,7 +14593,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v266';   /* v266: 📚 현암고2(이여원)·홍천고2(한서은·여예진)에 고3 단어장 나눠 보기 — 각자 방·진도·오늘의 할 일은 그대로 두고, 고3 책장 세트(target에 고3 포함 · 하이퍼 2000 50세트 전부)를 책장에 함께 보여 주고 암기·테스트·오답 가능 · classG3Share/classTargetHasBan · target 문자열·시트 원본·다른 반(고1·중등·초등·안양외고·고3) 그대로 · v265: 🏫 예비고1 → 고1 반 이름 변경(수민 님 확정) — 호환표 CLASS_LEGACY_BANS '고1':['예비고1'] · 고1 학생은 예비고1 때 보던 과정(2027 올림포스 고1·능률VOCA 어원편·빠바 기초세우기·필수 구문·듣기평가·화·목 자기주도)을 그대로 이어서 보고, 이 폰에 예비고1 키로 남은 기록·진도·오답을 한 번만 옮겨 담는다 · v264 호환표(초5→초6·풍덕초6→수지중1·수지중1→수지중2·수지중2→수지중3·홍천고1→홍천고2·현암고1→현암고2) 그대로 · 고3·안양외고·선생님 그대로 */
+var TOPEDU_APP_VERSION = 'v267';   /* v267: 📚 고2·고3 오늘의 학습 하루 6 Day — 현암고2·홍천고2·고3(이여원·한서은·여예진·정민기·김승현·박예원·박민서)만 능률VOCA 어원편 3 Day + 하이퍼 2000 3 Day = 6 Day (미완료 Day부터 3개씩 · 끝낸 Day는 건너뜀 · 남은 Day 적으면 남은 것만 · 완료 0 / 6 Day → 6개 다 끝내면 오늘 완료) · 카드에 두 책 3칩 묶음 + 책마다 시작 버튼(openDailyBook) · dailyPlan 6일 판정(dp6On/dp6Plan) · 진도 보호 공용 · classKey 옛 이름(현암고1·홍천고1·수지고2·죽전고2·고3) 그대로 · 다른 반(고1·안양외고·중등·초등) 이전과 100% 동일 · 캐시 v267 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
@@ -16955,6 +17084,33 @@ function homeTaskPanel(me) {
   /* ① 오늘의 학습 (하루 2 Day) */
   var plan = null;
   try { plan = dailyPlan(me); } catch (e) {}
+  /* v267: 현암고2 · 홍천고2 · 고3 — 하루 6 Day (능률VOCA 어원편 3칩 + 하이퍼 2000 3칩, 책마다 시작 버튼) */
+  if (plan && plan.six && plan.books && plan.books.length) {
+    h += '<div class="sh-sec" id="sh_daily6">';
+    h += '<div class="sh-sec-h"><span class="sh-sec-t">📘 오늘의 학습</span>'
+      + '<span class="sh-pill' + (plan.done ? ' ok' : '') + '">' + (plan.done ? (plan.needDays > 0 ? (plan.needDays + ' / ' + plan.needDays + ' Day 완료') : '완료') : (plan.doneDays + ' / ' + plan.needDays + ' Day')) + '</span>'
+      + '</div>';
+    for (var _b6 = 0; _b6 < plan.books.length; _b6++) {
+      var _k6 = plan.books[_b6];
+      h += '<div class="sh-d6b' + (_b6 === 0 ? ' first' : '') + '" data-book="' + esc(_k6.key) + '">'
+        + '<div class="sh-d6h"><b>' + esc(_k6.title) + '</b><span>' + (_k6.finished ? '🏆 다 끝냈어요' : (_k6.doneDays + ' / ' + _k6.needDays + ' Day')) + '</span></div>';
+      if (_k6.finished) {
+        h += '<div class="sh-planline" style="color:#047857;font-weight:800">🏆 ' + esc(_k6.title) + ' Day를 끝까지 다 끝냈어요!</div>';
+      } else {
+        h += '<div class="sh-days-list sh-d6chips">' + _k6.block.map(function (d) {
+            var _cur = (!d.complete && _k6.openSet && _k6.openSet.name === d.name);
+            return '<span class="' + (d.complete ? 'ok' : (_cur ? 'cur' : '')) + '">' + (d.complete ? '✅ ' : (_cur ? '👉 ' : '⬜ ')) + esc(dayShort(d)) + '</span>';
+          }).join('') + '</div>'
+          + '<button type="button" class="sh-go sh-d6go" id="btn_daily6_' + esc(_k6.key) + '" onclick="openDailyBook(\'' + v220Jsq(_k6.prefix) + '\')">'
+          + (_k6.done ? ('🔁 ' + esc(_k6.title) + ' 오늘 몫 끝 · 복습하기') : ('🚀 ' + esc(_k6.title) + ' ' + esc(dayShort(_k6.openSet)) + ' 시작하기')) + '</button>';
+      }
+      h += '</div>';
+    }
+    h += '<div class="sh-planline" style="margin-top:6px">' + (plan.done
+      ? (plan.needDays > 0 ? ('✅ 오늘 몫 끝! ' + plan.needDays + ' Day (' + esc(plan.label) + ')') : '🏆 두 책 모두 끝냈어요!')
+      : (esc(plan.label) + ' · 남은 ' + plan.remainCount + '단어')) + '</div>';
+    h += '</div>';
+  } else {
   h += '<div class="sh-sec">';
   h += '<div class="sh-sec-h"><span class="sh-sec-t">📘 오늘의 학습</span>'
     + (plan ? '<span class="sh-pill' + (plan.done ? ' ok' : '') + '">' + (plan.done ? '완료' : plan.doneDays + ' / ' + plan.needDays + (plan.exam ? '세트' : ' Day')) + '</span>' : '')
@@ -16976,6 +17132,7 @@ function homeTaskPanel(me) {
       + '<button type="button" class="sh-go" id="btn_daily_quest">🚀 오늘의 학습 시작하기</button>';
   }
   h += '</div>';
+  }
   /* ② 집에서 할 일 (반별 계획표 + 체크) */
   try {
     var cfg = hpGet(ban);
@@ -17117,6 +17274,13 @@ function drawStreakHero(me){
       msg = String(msg).replace(/2 Day/g, '기말 단어 ' + exn + '세트');
     }
   } catch (e) {}
+  /* v267: 현암고2 · 홍천고2 · 고3 — 하루 6 Day, 안내 문구의 '2 Day'를 6 Day로 */
+  try {
+    if (msg && dp6On(me.ban)) {
+      var _d6n = 6; try { var _p6s = dailyPlan(me); if (_p6s && Number(_p6s.needDays) > 0) _d6n = Number(_p6s.needDays); } catch (e6c) {}
+      msg = String(msg).replace(/2 Day/g, _d6n + ' Day');
+    }
+  } catch (e6) {}
   /* v131: 🦉 부엉이 표정 (숙제·자기주도)
      v147: 이 카드는 '집에서 하는 오늘의 학습(단어 2 Day)' 전용으로 고정 — 시간대와 상관없이
      버튼은 항상 오늘의 학습을 연다. ⏱️ 자기주도는 오직 아래 자기주도 카드에서 시작한다. */
@@ -17182,7 +17346,7 @@ function drawStreakHero(me){
       }
     } catch (e22) { dayTag = '🏠 오늘의 할 일 · 30~40분'; }
   } else if (dayPlan) { dayTag = dayPlan.done
-    ? ('✅ 오늘의 학습 완료 · ' + dayPlan.needDays + (dayPlan.exam ? '세트' : ' Day'))
+    ? ('✅ 오늘의 학습 완료' + (dayPlan.needDays > 0 ? (' · ' + dayPlan.needDays + (dayPlan.exam ? '세트' : ' Day')) : ''))
     : ('📘 오늘의 학습 ' + dayPlan.doneDays + ' / ' + dayPlan.needDays + (dayPlan.exam ? '세트' : ' Day')); dayTagDone = !!dayPlan.done; }
 
   var pct = done ? 100 : Math.min(90, (info.acts || 0) * 20);

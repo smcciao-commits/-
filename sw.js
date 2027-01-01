@@ -1,3 +1,4 @@
+/* v267 (2027-01-01): 📚 고2·고3 '오늘의 학습' 하루 6 Day — 현암고2·홍천고2·고3만 능률VOCA 어원편 3 Day + 하이퍼 2000 3 Day (미완료 Day부터 3개씩 · 이미 끝낸 Day는 건너뜀 · 책 끝에 다다라 남은 Day만 있으면 남은 개수만 · 0 / 6 Day → 6개 다 끝내면 오늘 완료 · 카드에 두 책 3칩 묶음 + 책마다 시작 버튼) · 다른 반(고1·안양외고·중등·초등)은 이전과 100% 동일 · 캐시 v267 — index.html·sw.js */
 /* v266 (2027-01-01): 📚 현암고2(이여원)·홍천고2(한서은·여예진)에 고3 단어장 나눠 보기 — 각자 방·진도·오늘의 할 일 그대로, 고3 책장 세트(하이퍼 2000 50세트 등 target에 고3 포함)를 책장에 함께 노출·학습 가능 · classG3Share/classTargetHasBan · target 문자열·시트 원본·다른 반 그대로 · 캐시 v266 */
 /* v265 (2027-01-01): 🏫 예비고1 → 고1 반 이름 변경(수민 님 확정) — 호환표 CLASS_LEGACY_BANS '고1':['예비고1'] · 고1 학생은 예비고1 때 보던 과정(2027 올림포스 고1·능률VOCA 어원편·빠바 기초세우기·필수 구문·듣기평가·화·목 자기주도) 그대로 · 이 폰 예비고1 기록 승계 · 홈·숙제체크 반 이름·읽기앱 알림톡 반 버튼 '고1' · v264 호환표 그대로 · 캐시 v265 — index.html·reading.html·writing.html·listening.html·cats.html·edukids.html·harin.html·sw.js */
 /* v264 (2027-01-01): 🏫 2027 새 학년 반 이름 이어 주기(호환표) — 시트에서 반 이름이 바뀌어도(초5→초6 · 풍덕초6→수지중1 · 수지중1→수지중2 · 수지중2→수지중3 · 홍천고1→홍천고2 · 현암고1→현암고2) 할 일·완료·기록이 이어지게 CLASS_LEGACY_BANS·classKey·classNowList 를 index·reading·writing·listening·cats·edukids·harin 에 넣음 · 예비고1·고3·안양외고는 그대로 · 바꾸기 전에는 지금과 똑같이 움직인다 · 캐시 v264 — index.html·reading·writing·listening·cats·edukids·harin.html·sw.js */
@@ -82,7 +83,7 @@
    단어·영영풀이 16세트, 본문·대화문 문장 세트 8개(문장 대결·어순배열), 겨울특강(2027-01-06~) 자기주도
    1과씩(본문 어순배열+단어 / 대화문 어순배열+영영풀이+어법) 코스를 넣었다. 교과서 원문은 동아출판 공식
    e-book 기준. 12/15~1/5는 기존 정규 진도·자기주도 그대로. 캐시 이름을 올려 폰에 바로 뜨게 한다. (index.html) */
-const CACHE_NAME = 'topedu-pwa-v266';
+const CACHE_NAME = 'topedu-pwa-v267';
 const STATE_DB = 'topedu_sw_state';
 
 /* v83: 알림 아이콘은 실제 PNG 파일만 사용합니다.
