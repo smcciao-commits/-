@@ -6085,7 +6085,10 @@ function triggerAiPraiseReply(name, ban, msg){
 
     if(typeof playCorrectSound === 'function') playCorrectSound();
     if(typeof showHome === 'function' && S && S.cred && S.cred.name === name) {
-      showHome();
+      /* v268: 단어 학습 결과·단어 메뉴를 보는 중에 홈으로 튕겨 나가지 않게 — 홈 화면에 있을 때만 쪽지 카드를 다시 그린다 */
+      var _onHome = false;
+      try { _onHome = !!document.getElementById('streak_hero'); } catch (e2) {}
+      if (_onHome) showHome();
     }
   }, 1200);
 }
@@ -9305,7 +9308,32 @@ function openWordSet(s, dayOv){
   W.acc=[]; W.accMap={}; W.testPool=[];   /* v213: 세트를 새로 열면 누적 테스트 기록도 비운다 */
   call('getWordSet',S.cred,s.name).then(function(words){ W.set=s; W.words=words; showWordMenu(); }).catch(function(e){ alert(errMsg(e)); });
 }
+/* v268: 세트 진도 합치기 — 홈의 [단어장 →](hpOpenWord)처럼 진도 스냅숏 없이 연 세트도
+   이 폰에 저장된 진도(getStudentProgressDB)를 모드별 최고점으로 합쳐 배지·필수 카운트를 맞춘다. */
+function wordProgressMerged(setName, base){
+  var out = { modes: {}, test: null };
+  function add(p){
+    if (!p || typeof p !== 'object') return;
+    var mm = (p.modes && typeof p.modes === 'object') ? p.modes : {};
+    Object.keys(mm).forEach(function(k){
+      var n = Number(mm[k]); if (!isFinite(n)) return;
+      if (out.modes[k] === undefined || n > Number(out.modes[k])) out.modes[k] = mm[k];
+    });
+    var tv = p.test;
+    if (tv !== null && tv !== undefined && tv !== '' && isFinite(Number(tv))) {
+      if (out.test === null || Number(tv) > out.test) out.test = Number(tv);
+    }
+  }
+  try { add(base); } catch (e) {}
+  try {
+    var me = (typeof S !== 'undefined' && S && S.cred) || {};
+    if (setName && me.ban && me.name && me.ban !== '선생님') add(getStudentProgressDB(me.ban, me.name)[setName]);
+  } catch (e) {}
+  return out;
+}
 function showWordMenu(){
+  /* v268: '단어장 →'(hpOpenWord)로 연 세트도 저장 진도를 합쳐 — 다 끝낸 단계가 '미완료'로 남지 않게 */
+  try { if (W.set && W.set.name) W.set.progress = wordProgressMerged(W.set.name, W.set.progress); } catch (e) {}
   var m=(W.set.progress||{}).modes||{};
   var comp=getWordSetCompletion(W.set);
   /* v260: 단계별 상태 배지 — 완료 카드엔 ✅ 완료(+2회 이상이면 횟수), 미완료 카드는 은은한 '미완료' */
@@ -14593,7 +14621,8 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v267';   /* v267: 📚 고2·고3 오늘의 학습 하루 6 Day — 현암고2·홍천고2·고3(이여원·한서은·여예진·정민기·김승현·박예원·박민서)만 능률VOCA 어원편 3 Day + 하이퍼 2000 3 Day = 6 Day (미완료 Day부터 3개씩 · 끝낸 Day는 건너뜀 · 남은 Day 적으면 남은 것만 · 완료 0 / 6 Day → 6개 다 끝내면 오늘 완료) · 카드에 두 책 3칩 묶음 + 책마다 시작 버튼(openDailyBook) · dailyPlan 6일 판정(dp6On/dp6Plan) · 진도 보호 공용 · classKey 옛 이름(현암고1·홍천고1·수지고2·죽전고2·고3) 그대로 · 다른 반(고1·안양외고·중등·초등) 이전과 100% 동일 · 캐시 v267 */
+var TOPEDU_APP_VERSION = 'v268';   /* v268: 🔔 오늘의 할 일 '전부 완료(초6 3 / 3)' 시에만 '오늘 완료' 배지·원장님 폰 푸시 — ① recordDailyStudy homeV220 반은 goalDone = v220GoalDone(집: 오늘의 할 일 n/n · 학원: 자기주도 완주), 예전 dailyPlan(능률VOCA 오늘 몫)만으로 2 / 3에서 울리던 푸시 수리 · ② 홈 부엉이 카드 집에 있는 날 _vd < _vt(2 / 3)면 '오늘 완료' 아님 → '오늘의 할 일 2 / 3' + 비례 진행 바(67%) + '남은 1개만 마저 하면 오늘 완료!' · ③ 학원 자기주도 날 [오늘의 할 일 완료] 푸시 차단(자기주도 완료 푸시 하나만) · ④ '① 카드 외우기' 다 눌렀는데 단어 메뉴에 '미완료'로 뜨던 것 수리: showWordMenu 가 이 폰 저장 진도(wordProgressMerged)를 합쳐 배지·필수 카운트 표시 · ⑤ 카드 완료 1.2초 뒤 홈으로 강제 이동하던 triggerAiPraiseReply showHome 은 홈 화면에 있을 때만 · 다른 반(고1 원래·안양외고·수지중2/3·고3·현암고2·홍천고2) dailyPlan 완료·푸시 100% 이전과 동일 · 캐시 v268 */
+/* v267: 📚 고2·고3 오늘의 학습 하루 6 Day — 현암고2·홍천고2·고3(이여원·한서은·여예진·정민기·김승현·박예원·박민서)만 능률VOCA 어원편 3 Day + 하이퍼 2000 3 Day = 6 Day (미완료 Day부터 3개씩 · 끝낸 Day는 건너뜀 · 남은 Day 적으면 남은 것만 · 완료 0 / 6 Day → 6개 다 끝내면 오늘 완료) · 카드에 두 책 3칩 묶음 + 책마다 시작 버튼(openDailyBook) · dailyPlan 6일 판정(dp6On/dp6Plan) · 진도 보호 공용 · classKey 옛 이름(현암고1·홍천고1·수지고2·죽전고2·고3) 그대로 · 다른 반(고1·안양외고·중등·초등) 이전과 100% 동일 · 캐시 v267 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
@@ -15275,10 +15304,19 @@ function recordDailyStudy(ban,name,setName,isComplete,justCompleted){
   if (setDone && setName) { try { dpHwBump(ban, name, setName); } catch (e) {} }   /* v162: 진도 보호 */
   /* v147: 오늘의 학습은 하루 2 Day — 두 Day를 모두 끝내야 일일 학습 완료(스트릭)로 인정 */
   var goalDone = !!isComplete;
-  try {
-    var dp = dailyPlan({ ban: ban, name: name });
-    if (dp) goalDone = !!dp.done;
-  } catch(e){}
+  if (homeV220(ban)) {
+    /* v268: 5개 반(초6·풍덕초6·수지중1·수지중2·고1)은 '오늘 몫 전부'를 끝냈을 때만 오늘 완료 —
+       · 집에 있는 날: 오늘의 할 일 전부(초6 3 / 3 = 초6 예습 + 능률VOCA 오늘 몫 + 영상&독후퀴즈)
+       · 학원 자기주도 날: 자기주도 1시간 완주
+       (예전엔 dailyPlan(능률VOCA 오늘 몫)만 끝내도 초6 2 / 3 상태에서 오늘 완료·원장님 폰 푸시가 울렸다) */
+    goalDone = false;
+    try { goalDone = v220GoalDone(ban, name); } catch(e){}
+  } else {
+    try {
+      var dp = dailyPlan({ ban: ban, name: name });
+      if (dp) goalDone = !!dp.done;
+    } catch(e){}
+  }
   if((setDone && markToday) || goalDone) { if(setName) d.doneSet = setName; }
   if(goalDone){
     d.done = 1; d.doneAt = Date.now();
@@ -15312,7 +15350,9 @@ function onDailyGoalComplete(ban,name,streak,setName){
   try {
     var _dpDay = tdKey();
     var _dpKey = 'topedu_dirpush_daily_' + ban + '_' + name + '_' + _dpDay;
-    if (!localStorage.getItem(_dpKey)) {
+    /* v268: 학원 자기주도 날에는 [자기주도 완료] 푸시(ssFinish) 하나만 — [오늘의 할 일 완료] 푸시는 집에 있는 날 100% 완료 때만 */
+    var _ssDayNow = false; try { _ssDayNow = homeV220(ban) && homeSsDay(ban); } catch (e2) {}
+    if (!_ssDayNow && !localStorage.getItem(_dpKey)) {
       localStorage.setItem(_dpKey, String(Date.now()));
       sendDirectorPushNotification('✅ [오늘의 할 일 완료] ' + name + ' (' + ban + ')', _dpDay + ' 오늘의 할 일 모두 완료! 🎉', 'study');
     }
@@ -17320,10 +17360,8 @@ function drawStreakHero(me){
       if (_vt > 0 && _vd >= _vt) {
         vDone = true;
         if (owl !== 'scary') { cls = 's-done'; mood = '🥳'; tag = '오늘 완료'; msg = '오늘의 할 일 <b>' + _vt + '개 모두 끝!</b> 🎉 내일도 이 흐름 그대로 가자!'; }
-      } else if (_sd) {
-        vDone = true;
-        if (owl !== 'scary') { cls = 's-done'; mood = '🥳'; tag = '오늘 완료'; msg = '오늘 학습 완료! 🎉 오늘의 할 일 <b>' + _vd + ' / ' + _vt + '</b>도 마저 하면 더 좋아!'; }
       } else if (_vd > 0) {
+        /* v268: 오늘의 할 일이 일부만 끝난 날(예: 초6 2 / 3)은 '오늘 완료'가 아니다 — 남은 개수를 마저 해야 오늘 완료 */
         if (owl !== 'scary') { cls = 's-calm'; tag = '오늘의 할 일 ' + _vd + ' / ' + _vt; msg = '오늘의 할 일 <b>' + _vd + ' / ' + _vt + '</b> 끝! 남은 ' + (_vt - _vd) + '개만 마저 하면 오늘 완료!'; }
       } else {
         if (owl !== 'scary') { cls = 's-calm'; tag = '아직 시작 전'; msg = '오늘의 할 일 <b>' + _vt + '개</b>, 30~40분이면 끝나! 아래에서 시작해.'; }
