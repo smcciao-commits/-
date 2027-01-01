@@ -2035,7 +2035,7 @@ function forceAppRefresh(e) {
 <script src="data/jebon2024g1.js?v=246"></script>
 <script src="data/suneung2200.js?v=257"></script>
 <script src="data/mother2027g2.js?v=258"></script>
-<script src="data/hyper2000.js?v=263"></script>
+<script src="data/hyper2000.js?v=269"></script>
 <script>
 /* ============ 기본 ============ */
 var S = { cred: null, home: null, admin: null };
@@ -14621,7 +14621,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v268';   /* v268: 🔔 오늘의 할 일 '전부 완료(초6 3 / 3)' 시에만 '오늘 완료' 배지·원장님 폰 푸시 — ① recordDailyStudy homeV220 반은 goalDone = v220GoalDone(집: 오늘의 할 일 n/n · 학원: 자기주도 완주), 예전 dailyPlan(능률VOCA 오늘 몫)만으로 2 / 3에서 울리던 푸시 수리 · ② 홈 부엉이 카드 집에 있는 날 _vd < _vt(2 / 3)면 '오늘 완료' 아님 → '오늘의 할 일 2 / 3' + 비례 진행 바(67%) + '남은 1개만 마저 하면 오늘 완료!' · ③ 학원 자기주도 날 [오늘의 할 일 완료] 푸시 차단(자기주도 완료 푸시 하나만) · ④ '① 카드 외우기' 다 눌렀는데 단어 메뉴에 '미완료'로 뜨던 것 수리: showWordMenu 가 이 폰 저장 진도(wordProgressMerged)를 합쳐 배지·필수 카운트 표시 · ⑤ 카드 완료 1.2초 뒤 홈으로 강제 이동하던 triggerAiPraiseReply showHome 은 홈 화면에 있을 때만 · 다른 반(고1 원래·안양외고·수지중2/3·고3·현암고2·홍천고2) dailyPlan 완료·푸시 100% 이전과 동일 · 캐시 v268 */
+var TOPEDU_APP_VERSION = 'v269';   /* v269: 📚 하이퍼 2000 예문·뜻 마무리 — 비어 있던 예문 260개와 해석 4개를 수능·고3 수준으로 새로 채워 1,000단어 전부 예문·해석 완비(새 예문 260개 모두 표제어가 문장 안에 실제 형태로 들어가 ⑥ 예문 빈칸 출제 가능) · AI 작성 뜻 239개 검수 + 핵심 뜻이 빠졌거나 품사 표기가 어색한 14개 보강(compensation·resort·affirmative·infest·liability·implication·sneak·compelling·acquaint·perseverance·instill·temper·dispense·stout) · 다른 표제어와 예문이 겹치던 9개·지문 조각이던 3개(outweigh·hinder·assurance) 새 예문으로 보완(중복 예문 0) · data/hyper2000.js?v=269 · 기능·다른 책·다른 반 100% 그대로 · 캐시 v269 */
 /* v267: 📚 고2·고3 오늘의 학습 하루 6 Day — 현암고2·홍천고2·고3(이여원·한서은·여예진·정민기·김승현·박예원·박민서)만 능률VOCA 어원편 3 Day + 하이퍼 2000 3 Day = 6 Day (미완료 Day부터 3개씩 · 끝낸 Day는 건너뜀 · 남은 Day 적으면 남은 것만 · 완료 0 / 6 Day → 6개 다 끝내면 오늘 완료) · 카드에 두 책 3칩 묶음 + 책마다 시작 버튼(openDailyBook) · dailyPlan 6일 판정(dp6On/dp6Plan) · 진도 보호 공용 · classKey 옛 이름(현암고1·홍천고1·수지고2·죽전고2·고3) 그대로 · 다른 반(고1·안양외고·중등·초등) 이전과 100% 동일 · 캐시 v267 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
