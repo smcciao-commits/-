@@ -2620,7 +2620,7 @@ function getLiveRoomCode(ban) {
     '현암고2': 'Hyeonam2',
     '초6': 'Cho6',             /* v256: 새 학년 이름 — 없으면 모두 'Main' 한 방으로 겹친다 */
     '수지중3': 'Suji3',
-    '고등반': 'Godeung',
+    '고1': 'Godeung',           /* v265: 예비고1 → 고1 */
     '홍천고2': 'Hongcheon2',
     '안양외고': 'Anyang',
     '고3': 'Go3',
@@ -2851,14 +2851,14 @@ function bumpWordModeCount(ban, name, setName, mode, score){
    · 반 이름은 '사람을 구분하는 이름'(반|이름 열쇠 · 서버 저장)으로는 지금 이름을 그대로 쓰고,
      '기능을 켜고 끄는 표'(홈 할 일 · 자기주도 · 숙제 계획 …)를 찾을 때만 classKey(반)으로 옛 이름을 찾는다.
    · 표에 적힌 반 이름은 모두 2026년(옛) 이름이다. 새 표를 만들 때도 옛 이름으로 적고 classKey(반)으로 찾는다.
-   · 초6·수지중3·고등반·홍천고2·현암고2 는 새로 생기는 이름이라 이름만 보고 옛 반을 안다.
+   · 초6·수지중3·고1·홍천고2·현암고2 는 새로 생기는 이름이라 이름만 보고 옛 반을 안다.
    · 수지중1·수지중2 는 옛 이름이면서 새 이름이라 이름만으로는 알 수 없다. 서버 반 목록(getClasses·adminLogin)에
      새 이름이 보일 때만 새 반으로 본다(classListSeen). 목록을 모르면 옛 이름 그대로 = 지금과 똑같다.
    · 언제나 한 칸만 옮긴다(수지중3→수지중2 에서 멈춘다. 수지중1·풍덕초6 까지 내려가지 않는다). */
 var CLASS_LEGACY_BANS = {
   '고3': ['수지고2', '죽전고2'],
   '초6': ['초5'], '수지중1': ['풍덕초6'], '수지중2': ['수지중1'], '수지중3': ['수지중2'],
-  '고등반': ['예비고1'], '홍천고2': ['홍천고1'], '현암고2': ['현암고1']
+  '고1': ['예비고1'], '홍천고2': ['홍천고1'], '현암고2': ['현암고1']
 };
 /* v256: 조윤아 1명만 예비고1 → 안양외고로 옮김(2026-12-29) — 같은 반 다른 학생에게는 적용하지 않는다(CLASS_LEGACY_ONLY).
    안양외고는 새로 만든 반이라 기능 표(classKey)의 이름은 그대로 쓰고, 이 폰에 예비고1 키로 남은 기록만 이어받는다. */
@@ -2903,7 +2903,7 @@ function classListSeen(list, day){
   if (l.length < 5) return false;              /* 덜 받은 목록으로는 판단하지 않는다 */
   function has(x){ return l.indexOf(x) >= 0; }
   if (!day) { var d = new Date(); day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  var other = has('초6') || has('고등반') || has('홍천고2') || has('현암고2');
+  var other = has('초6') || has('고1') || has('홍천고2') || has('현암고2');
   /* 새 이름이 하나도 없으면 아직 안 바꿨거나 되돌린 것 → 옛 이름 그대로 */
   var none = !other && !has('수지중3');
   /* 수지중2 가 새 반(옛 수지중1)인가: 수지중3 이 생겼고, 다른 새 이름도 있거나 새해가 지났을 때. 한 번 켜지면 유지 */
@@ -3092,7 +3092,7 @@ function classHwFix(d){
 /* 이 폰에 남은 숙제체크·틀린 개수·문자 보냄 표시 (명단을 받은 뒤, 여러 번 해도 결과가 같다) */
 function classTeacherFix(){
   try {
-    if (!classGen().n2 && !classHas('초6') && !classHas('고등반') && !classHas('홍천고2') && !classHas('현암고2')) return;
+    if (!classGen().n2 && !classHas('초6') && !classHas('고1') && !classHas('홍천고2') && !classHas('현암고2')) return;
     [HWC_KEY2, HWC_MEMO_KEY, HWC_SMS_KEY].forEach(function (k) {
       var all = store(k); if (!all || typeof all !== 'object') return;
       Object.keys(all).forEach(function (d) { classKeysFix(all[d]); });
@@ -6415,7 +6415,7 @@ function hwcGroup(ban){
   if(/중1/.test(ban)) return '중1';
   if(/중2/.test(ban)) return '중2';
   if(/중3/.test(ban)) return '중3';          /* v256 */
-  if(ban === '고등반') return '고등반';     /* v256: 예비고1 이 따로 있던 것처럼 고등반도 따로 */
+  if(ban === '고1') return '고1';          /* v265: 예비고1 → 고1 (v256: 따로 세던 반 이름) */
   if(/초/.test(ban)) return '초등';
   if(/고/.test(ban)) return '고등';
   return ban;
@@ -6753,7 +6753,7 @@ function renderHwCheck(){
   var chips = ['전체', '초등', '중1', '중2', '예비고1', '고등'];
   var _hg = {}; hwcStudents().forEach(function(s){ _hg[hwcGroup(s.ban)] = 1; });
   if(_hg['중3']) chips.splice(4, 0, '중3');
-  if(_hg['고등반']) chips.splice(chips.indexOf('예비고1'), _hg['예비고1'] ? 0 : 1, '고등반');
+  if(_hg['고1']) chips.splice(chips.indexOf('예비고1'), _hg['예비고1'] ? 0 : 1, '고1');
   HWC_APP = hwcAppBuild();
   /* v119: 반마다 항목이 달라서, 보이는 학생들의 ⭕ 항목을 합쳐 일괄 버튼을 만들어요(점수 항목 제외) */
   var bulkDefs = hwcUnionDefs(list).filter(function(d){ return !d.max && !d.wrong; });   /* v239: 틀린개수 칸도 일괄 ○/해제에서 빼요 */
@@ -14449,7 +14449,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v264';   /* v264: 🏫 2027 새 학년 반 이름 이어 주기(호환표) — 시트에서 반 이름이 바뀌어도(초5→초6 · 풍덕초6→수지중1 · 수지중1→수지중2 · 수지중2→수지중3 · 홍천고1→홍천고2 · 현암고1→현암고2) 오늘의 할 일·완료·이 폰 기록이 이어지게 CLASS_LEGACY_BANS·classKey 를 넣음 · 예비고1·고3·안양외고는 그대로 · v263 하이퍼 2000·v262 초5 복습 2개 필수·v261 날짜 순번·v260 완료 배지·v259 10초 대기 그대로 · 바꾸기 전에는 지금과 똑같이 움직인다 */
+var TOPEDU_APP_VERSION = 'v265';   /* v265: 🏫 예비고1 → 고1 반 이름 변경(수민 님 확정) — 호환표 CLASS_LEGACY_BANS '고1':['예비고1'] · 고1 학생은 예비고1 때 보던 과정(2027 올림포스 고1·능률VOCA 어원편·빠바 기초세우기·필수 구문·듣기평가·화·목 자기주도)을 그대로 이어서 보고, 이 폰에 예비고1 키로 남은 기록·진도·오답을 한 번만 옮겨 담는다 · v264 호환표(초5→초6·풍덕초6→수지중1·수지중1→수지중2·수지중2→수지중3·홍천고1→홍천고2·현암고1→현암고2) 그대로 · 고3·안양외고·선생님 그대로 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
