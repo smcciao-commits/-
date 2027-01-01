@@ -1598,6 +1598,77 @@
    · 단어앱(index.html)이 저장한 로그인 정보를 읽어, 이하린이 아니면 포인트·출석을 그 학생 이름으로
      따로 저장하고, 하린이 가정 전용인 '아이패드 15분 보상 암호'는 숨깁니다.
    · 저장된 로그인이 없거나 선생님 계정이면 예전과 똑같이 이하린(초5)으로 동작합니다. */
+/* ====== [공용] v256: 2027 새 학년 반 이름 이어 주기 — 이 묶음은 index·reading·writing·listening·cats·edukids·harin 에 똑같이 들어 있다 ======
+   · 반 이름은 '사람을 구분하는 이름'(반|이름 열쇠 · 서버 저장)으로는 지금 이름을 그대로 쓰고,
+     '기능을 켜고 끄는 표'(홈 할 일 · 자기주도 · 숙제 계획 …)를 찾을 때만 classKey(반)으로 옛 이름을 찾는다.
+   · 표에 적힌 반 이름은 모두 2026년(옛) 이름이다. 새 표를 만들 때도 옛 이름으로 적고 classKey(반)으로 찾는다.
+   · 초6·수지중3·고등반·홍천고2·현암고2 는 새로 생기는 이름이라 이름만 보고 옛 반을 안다.
+   · 수지중1·수지중2 는 옛 이름이면서 새 이름이라 이름만으로는 알 수 없다. 서버 반 목록(getClasses·adminLogin)에
+     새 이름이 보일 때만 새 반으로 본다(classListSeen). 목록을 모르면 옛 이름 그대로 = 지금과 똑같다.
+   · 언제나 한 칸만 옮긴다(수지중3→수지중2 에서 멈춘다. 수지중1·풍덕초6 까지 내려가지 않는다). */
+var CLASS_LEGACY_BANS = {
+  '고3': ['수지고2', '죽전고2'],
+  '초6': ['초5'], '수지중1': ['풍덕초6'], '수지중2': ['수지중1'], '수지중3': ['수지중2'],
+  '고등반': ['예비고1'], '홍천고2': ['홍천고1'], '현암고2': ['현암고1']
+};
+var CLASS_GEN_KEY = 'topedu_class_gen_v256', CLASS_GEN = null;
+function classGen(){
+  if (!CLASS_GEN) {
+    try { CLASS_GEN = JSON.parse(localStorage.getItem(CLASS_GEN_KEY) || 'null'); } catch (e) { CLASS_GEN = null; }
+    if (!CLASS_GEN || typeof CLASS_GEN !== 'object') CLASS_GEN = {};
+    if (!Array.isArray(CLASS_GEN.l)) CLASS_GEN.l = [];
+  }
+  return CLASS_GEN;
+}
+function classHas(b){ return classGen().l.indexOf(b) >= 0; }
+/* 이 반 이름이 '새 학년 이름'으로 쓰이고 있는가 */
+function classIsNew(ban){
+  if (ban === '수지중1') return !!classGen().n1;
+  if (ban === '수지중2') return !!classGen().n2;
+  return ban !== '고3' && Object.prototype.hasOwnProperty.call(CLASS_LEGACY_BANS, String(ban || ''));
+}
+/* 기능 표를 찾을 때 쓰는 이름 — 새 이름이면 옛 이름(한 칸), 아니면 받은 값 그대로 */
+function classKey(ban){ return classIsNew(ban) ? CLASS_LEGACY_BANS[ban][0] : ban; }
+/* 이 폰 기록을 이어받을 옛 반 이름들 */
+function classLegacyBans(ban){ return (ban === '고3' || classIsNew(ban)) ? CLASS_LEGACY_BANS[ban] : []; }
+/* 옛 이름 → 지금 이름 (아직 안 바뀌었으면 그대로) */
+function classNow(old){
+  for (var n in CLASS_LEGACY_BANS) {
+    if (n === '고3' || CLASS_LEGACY_BANS[n][0] !== old) continue;
+    if (n === '수지중1' ? classGen().n1 : ((n === '수지중2' || n === '수지중3') ? classGen().n2 : classHas(n))) return n;
+  }
+  return old;
+}
+/* 서버 반 목록을 볼 때마다 부른다. 새 학년으로 바뀌었는지 판단이 달라졌으면 true */
+function classListSeen(list, day){
+  var l = [], g = classGen(), i, b;
+  for (i = 0; i < (list || []).length; i++) { b = String(list[i] || '').trim(); if (b && l.indexOf(b) < 0) l.push(b); }
+  if (l.length < 5) return false;              /* 덜 받은 목록으로는 판단하지 않는다 */
+  function has(x){ return l.indexOf(x) >= 0; }
+  if (!day) { var d = new Date(); day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var other = has('초6') || has('고등반') || has('홍천고2') || has('현암고2');
+  /* 새 이름이 하나도 없으면 아직 안 바꿨거나 되돌린 것 → 옛 이름 그대로 */
+  var none = !other && !has('수지중3');
+  /* 수지중2 가 새 반(옛 수지중1)인가: 수지중3 이 생겼고, 다른 새 이름도 있거나 새해가 지났을 때. 한 번 켜지면 유지 */
+  var n2 = !none && (!!g.n2 || (has('수지중3') && (other || day >= '2027-01-01')));
+  /* 수지중1 이 새 반(옛 풍덕초6)인가: 위에 더해 풍덕초6 이 목록에서 사라졌을 때(1/8 이후에는 새 풍덕초6 반이 생겨도) */
+  var n1 = n2 && (!!g.n1 || !has('풍덕초6') || day >= '2027-01-08');
+  var chg = n1 !== !!g.n1 || n2 !== !!g.n2 || (!none && l.join('|') !== g.l.join('|'));
+  CLASS_GEN = { l: l, n1: n1, n2: n2, at: day };
+  try { localStorage.setItem(CLASS_GEN_KEY, JSON.stringify(CLASS_GEN)); } catch (e) {}
+  return chg;
+}
+/* 화면에 보일 반 목록(옛 이름으로 적힌 것) → 지금 이름으로. 옛 이름 반이 따로 남아 있으면 그 반도 넣는다 */
+function classNowList(arr){
+  var out = [];
+  (arr || []).forEach(function (o) {
+    var n = classNow(o);
+    if (out.indexOf(n) < 0) out.push(n);
+    if (n !== o && classHas(o) && classKey(o) === o && out.indexOf(o) < 0) out.push(o);
+  });
+  return out;
+}
+/* ====== [공용] 끝 ====== */
 var EK_ME = (function () {
   var def = { ban: '초5', name: '이하린' };
   try {
@@ -1613,8 +1684,8 @@ var EK_ME = (function () {
   } catch (e) {}
   return def;
 })();
-function ekIsHarin() { return EK_ME.ban === '초5' && EK_ME.name === '이하린'; }
-function ekMeSlug() { return String(EK_ME.ban + '_' + EK_ME.name).replace(/[^0-9A-Za-z가-힣]/g, ''); }
+function ekIsHarin() { return classKey(EK_ME.ban) === '초5' && EK_ME.name === '이하린'; }
+function ekMeSlug() { return String(classKey(EK_ME.ban) + '_' + EK_ME.name).replace(/[^0-9A-Za-z가-힣]/g, ''); }
 function ekStudentKey(harinKey, baseKey) { return ekIsHarin() ? harinKey : (String(baseKey) + '_' + ekMeSlug()); }
 /* 화면에 보이는 '하린' 이름을 지금 학생 이름으로 (하린이는 원래 문장 그대로) */
 function ekText(s) {
@@ -8419,12 +8490,12 @@ window.LEARNING_DATA={"starter": [{"id": "ils1-u1", "book": 1, "unit": 1, "title
 var $=function(id){return document.getElementById(id);},D=window.LEARNING_DATA,engine,storeKey,view=null,wordIndex=0,quizBusy=false,videoPlayer=null;
 function today(){return CatsDaily.day(new Date());}
 
-function isHaesol(){return EK_ME.ban==='초5'&&EK_ME.name==='손해솔';}
+function isHaesol(){return classKey(EK_ME.ban)==='초5'&&EK_ME.name==='손해솔';}
 function schoolList(){return isHaesol()?D.schoolIscream:D.school;}
 function schoolLabel(){return isHaesol()?'아이스크림미디어 박유미 초6':'천재교육 함순애 초6';}
 function profilePlan(){var result=engine.plan(today()),p=result.plan;if(isHaesol()&&p){var st=result.state;if(st.schoolBaseSlot===undefined)st.schoolBaseSlot=p.slot;var n=Math.max(0,p.slot-st.schoolBaseSlot),idx=Math.floor(n/2)%12,half=n%2?'back':'front';if(p.schoolIndex!==idx||p.half!==half||p.schoolProfile!=='iscream-park-2022'){p.schoolIndex=idx;p.half=half;p.schoolCycle=Math.floor(n/24)+1;p.schoolProfile='iscream-park-2022';engine.write(st);}}return result;}
 function setupSchoolStore(){
- var original='cats_weekday_v1:'+encodeURIComponent(EK_ME.ban)+':'+encodeURIComponent(EK_ME.name);storeKey=original;
+ var original='cats_weekday_v1:'+encodeURIComponent(classKey(EK_ME.ban))+':'+encodeURIComponent(EK_ME.name);storeKey=original;
  if(isHaesol()){
   storeKey+=':school:iscream-park-2022';
   if(!localStorage.getItem(storeKey)){

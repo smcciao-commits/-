@@ -1483,6 +1483,77 @@ function speakParagraph(pIdx) {
   }
 }
 
+/* ====== [공용] v256: 2027 새 학년 반 이름 이어 주기 — 이 묶음은 index·reading·writing·listening·cats·edukids·harin 에 똑같이 들어 있다 ======
+   · 반 이름은 '사람을 구분하는 이름'(반|이름 열쇠 · 서버 저장)으로는 지금 이름을 그대로 쓰고,
+     '기능을 켜고 끄는 표'(홈 할 일 · 자기주도 · 숙제 계획 …)를 찾을 때만 classKey(반)으로 옛 이름을 찾는다.
+   · 표에 적힌 반 이름은 모두 2026년(옛) 이름이다. 새 표를 만들 때도 옛 이름으로 적고 classKey(반)으로 찾는다.
+   · 초6·수지중3·고등반·홍천고2·현암고2 는 새로 생기는 이름이라 이름만 보고 옛 반을 안다.
+   · 수지중1·수지중2 는 옛 이름이면서 새 이름이라 이름만으로는 알 수 없다. 서버 반 목록(getClasses·adminLogin)에
+     새 이름이 보일 때만 새 반으로 본다(classListSeen). 목록을 모르면 옛 이름 그대로 = 지금과 똑같다.
+   · 언제나 한 칸만 옮긴다(수지중3→수지중2 에서 멈춘다. 수지중1·풍덕초6 까지 내려가지 않는다). */
+var CLASS_LEGACY_BANS = {
+  '고3': ['수지고2', '죽전고2'],
+  '초6': ['초5'], '수지중1': ['풍덕초6'], '수지중2': ['수지중1'], '수지중3': ['수지중2'],
+  '고등반': ['예비고1'], '홍천고2': ['홍천고1'], '현암고2': ['현암고1']
+};
+var CLASS_GEN_KEY = 'topedu_class_gen_v256', CLASS_GEN = null;
+function classGen(){
+  if (!CLASS_GEN) {
+    try { CLASS_GEN = JSON.parse(localStorage.getItem(CLASS_GEN_KEY) || 'null'); } catch (e) { CLASS_GEN = null; }
+    if (!CLASS_GEN || typeof CLASS_GEN !== 'object') CLASS_GEN = {};
+    if (!Array.isArray(CLASS_GEN.l)) CLASS_GEN.l = [];
+  }
+  return CLASS_GEN;
+}
+function classHas(b){ return classGen().l.indexOf(b) >= 0; }
+/* 이 반 이름이 '새 학년 이름'으로 쓰이고 있는가 */
+function classIsNew(ban){
+  if (ban === '수지중1') return !!classGen().n1;
+  if (ban === '수지중2') return !!classGen().n2;
+  return ban !== '고3' && Object.prototype.hasOwnProperty.call(CLASS_LEGACY_BANS, String(ban || ''));
+}
+/* 기능 표를 찾을 때 쓰는 이름 — 새 이름이면 옛 이름(한 칸), 아니면 받은 값 그대로 */
+function classKey(ban){ return classIsNew(ban) ? CLASS_LEGACY_BANS[ban][0] : ban; }
+/* 이 폰 기록을 이어받을 옛 반 이름들 */
+function classLegacyBans(ban){ return (ban === '고3' || classIsNew(ban)) ? CLASS_LEGACY_BANS[ban] : []; }
+/* 옛 이름 → 지금 이름 (아직 안 바뀌었으면 그대로) */
+function classNow(old){
+  for (var n in CLASS_LEGACY_BANS) {
+    if (n === '고3' || CLASS_LEGACY_BANS[n][0] !== old) continue;
+    if (n === '수지중1' ? classGen().n1 : ((n === '수지중2' || n === '수지중3') ? classGen().n2 : classHas(n))) return n;
+  }
+  return old;
+}
+/* 서버 반 목록을 볼 때마다 부른다. 새 학년으로 바뀌었는지 판단이 달라졌으면 true */
+function classListSeen(list, day){
+  var l = [], g = classGen(), i, b;
+  for (i = 0; i < (list || []).length; i++) { b = String(list[i] || '').trim(); if (b && l.indexOf(b) < 0) l.push(b); }
+  if (l.length < 5) return false;              /* 덜 받은 목록으로는 판단하지 않는다 */
+  function has(x){ return l.indexOf(x) >= 0; }
+  if (!day) { var d = new Date(); day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var other = has('초6') || has('고등반') || has('홍천고2') || has('현암고2');
+  /* 새 이름이 하나도 없으면 아직 안 바꿨거나 되돌린 것 → 옛 이름 그대로 */
+  var none = !other && !has('수지중3');
+  /* 수지중2 가 새 반(옛 수지중1)인가: 수지중3 이 생겼고, 다른 새 이름도 있거나 새해가 지났을 때. 한 번 켜지면 유지 */
+  var n2 = !none && (!!g.n2 || (has('수지중3') && (other || day >= '2027-01-01')));
+  /* 수지중1 이 새 반(옛 풍덕초6)인가: 위에 더해 풍덕초6 이 목록에서 사라졌을 때(1/8 이후에는 새 풍덕초6 반이 생겨도) */
+  var n1 = n2 && (!!g.n1 || !has('풍덕초6') || day >= '2027-01-08');
+  var chg = n1 !== !!g.n1 || n2 !== !!g.n2 || (!none && l.join('|') !== g.l.join('|'));
+  CLASS_GEN = { l: l, n1: n1, n2: n2, at: day };
+  try { localStorage.setItem(CLASS_GEN_KEY, JSON.stringify(CLASS_GEN)); } catch (e) {}
+  return chg;
+}
+/* 화면에 보일 반 목록(옛 이름으로 적힌 것) → 지금 이름으로. 옛 이름 반이 따로 남아 있으면 그 반도 넣는다 */
+function classNowList(arr){
+  var out = [];
+  (arr || []).forEach(function (o) {
+    var n = classNow(o);
+    if (out.indexOf(n) < 0) out.push(n);
+    if (n !== o && classHas(o) && classKey(o) === o && out.indexOf(o) < 0) out.push(o);
+  });
+  return out;
+}
+/* ====== [공용] 끝 ====== */
 // Student Tracking with URL Parameter Priority & Cross-App Sync
 const urlParams = new URLSearchParams(window.location.search);
 const qStudent = urlParams.get('student');
@@ -1498,7 +1569,7 @@ let AUTH_READY = false;
 function applyStudentIdentity(me) {
   curStudent = me.name;
   curBan = me.ban;
-  curCourseFilter = (qCourse) ? decodeURIComponent(qCourse) : ((curBan === '예비고1') ? '예비고1-13' : 'all');
+  curCourseFilter = (qCourse) ? decodeURIComponent(qCourse) : ((classKey(curBan) === '예비고1') ? '예비고1-13' : 'all');
   /* v158: 예비고1은 지금 진도인 빠바 13강(관계사의 이해 1) 첫 지문부터 */
   if (curCourseFilter === '예비고1-13' && !qPassage) curPassage = 7;
   else if (curCourseFilter === '예비고1' && !qPassage) curPassage = 3;
@@ -1586,6 +1657,7 @@ function loadClasses(cb) {
   if (CLASSES_STATE === 1 || CLASSES_STATE === 2 || CLASSES_STATE === 3) { flushClasses(); return; }
   CLASSES_STATE = 1;
   srvCall('getClasses', {}).then(function(d) {
+    classListSeen(d.classes);   /* v256 */
     CLASSES = (d.classes || []).filter(function(b) { return b !== '선생님'; });
     CLASSES_STATE = CLASSES.length ? 2 : 3;
     flushClasses();
@@ -1723,7 +1795,15 @@ function topeduAuthGate() {
   }
   showAuthForm('', qc || saved || null);
 }
-function verifySaved(c) {
+/* v256: 저장된 옛 반 이름이 거절되면(시트에서 반 이름이 바뀐 날) 새 반 이름으로 한 번만 다시 확인한다 */
+function classNextCred(c) {
+  return srvCall('getClasses', {}).then(function(d) {
+    classListSeen(d.classes);
+    const n = classNow(c.ban);
+    return n === c.ban ? null : { ban: n, name: c.name, pw: c.pw };
+  }, function() { return null; });
+}
+function verifySaved(c, again) {
   srvCall('studentLogin', { ban: c.ban, name: c.name, pw: c.pw }).then(function(d) {
     const me = (d && d.me) || { ban: c.ban, name: c.name };
     applyStudentIdentity({ ban: me.ban, name: me.name });
@@ -1732,6 +1812,7 @@ function verifySaved(c) {
   }).catch(function(e) {
     if (e && e.offline) { showGateOffline(c, TOPEDU_NO_NET, function() { verifySaved(c); }); return; }
     if (e && !e.server) { showGateOffline(c, (e.message) || '서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.', function() { verifySaved(c); }); return; }
+    if (!again) { classNextCred(c).then(function(nc) { if (nc) verifySaved(nc, true); else showAuthForm('다시 로그인해 주세요.', c); }); return; }
     showAuthForm('다시 로그인해 주세요.', c);
   });
 }
@@ -1767,7 +1848,7 @@ function saveWrongList(pId, list) {
 /* v214: 기말 본문·외부지문 정리 — 지금 reading.html에는 예비고1 빠바 지문(3~11)만 있습니다 */
 const NO_READING_BANS = { '수지중1': 1, '수지중2': 1 };
 let READING_LOCKED = false;   /* v214: 정리 안내 화면이 render()에 덮이지 않게 */
-let curCourseFilter = (qCourse) ? decodeURIComponent(qCourse) : ((curBan === '예비고1') ? '예비고1-13' : 'all');
+let curCourseFilter = (qCourse) ? decodeURIComponent(qCourse) : ((classKey(curBan) === '예비고1') ? '예비고1-13' : 'all');
 let curPassage = (curCourseFilter === '예비고1-13') ? 7 : 3;
 if (qPassage) {
   const _qp = parseInt(qPassage, 10);
@@ -5127,9 +5208,9 @@ function initCourseFiltersUI() {
   if (btnHalf) btnHalf.innerHTML = '🕒 예비고1 하프모고 1~3회차 (27개 지문)';
 
   /* v214: 수지중1·2는 기말 본문·외부지문을 정리해 지금 지문이 없다 — 안내만 보여 준다 */
-  if (NO_READING_BANS[curBan] && !qPassage) { showReadingCleanupNotice(); return; }
+  if (NO_READING_BANS[classKey(curBan)] && !qPassage) { showReadingCleanupNotice(); return; }
 
-  const isEg1 = (curBan === '예비고1');
+  const isEg1 = (classKey(curBan) === '예비고1');
   const explicit = !!(qCourse || qPassage);   /* 단어앱에서 넘겨준 링크(?course=·?passage=)는 그대로 존중 */
 
   if (btnAll) btnAll.style.display = isEg1 ? 'none' : 'inline-block';
@@ -5283,7 +5364,7 @@ function render() {
   const p = getP(curPassage);
   const area = document.getElementById('contentArea');
   if (!p) {
-    if (NO_READING_BANS[curBan]) return;   /* v214: 정리 안내 화면은 그대로 둔다 */
+    if (NO_READING_BANS[classKey(curBan)]) return;   /* v214: 정리 안내 화면은 그대로 둔다 */
     if (PASSAGES[7]) { curPassage = 7; return render(); }
     return;
   }
@@ -6982,6 +7063,7 @@ function loadRoster() {
   if (area) area.innerHTML = '<div class="card"><div style="font-size:13px;color:#64748b;text-align:center;padding:10px 0;">명단을 불러오는 중…</div></div>';
   srvCall('roster', { pw: ADMIN_PW }).then(function(d) {
     ALL_STUDENTS = (d.roster || []).map(function(s) { return { ban: s.ban, name: s.name, memo: s.memo || '' }; });
+    classListSeen(ALL_STUDENTS.map(function(s) { return s.ban; }));   /* v256 */
     ROSTER_AT = Date.now();
     renderHomeworkBoardMode(document.getElementById('contentArea'));
   }).catch(function(e) {
@@ -6998,6 +7080,9 @@ function renderHomeworkBoardMode(area) {
   if (!ALL_STUDENTS.length) { loadRoster(); return; }
   const hwData = getHwData();
   const bans = ['초·중등부(알림톡대상)', '수지중2', '예비고1(중3)', '수지중1', '한빛중2', '초등부', '고등부(제외)', '전체'];
+  /* v256: 새 학년 이름이 명단에 있으면 그 반 버튼도 보여 준다 */
+  if (ALL_STUDENTS.some(s => s.ban === '수지중3')) bans.splice(1, 0, '수지중3');
+  if (ALL_STUDENTS.some(s => s.ban === '고등반')) bans.splice(bans.indexOf('예비고1(중3)'), ALL_STUDENTS.some(s => s.ban === '예비고1') ? 0 : 1, '고등반');
 
   const highBans = ['홍천고1', '홍천고2', '현암고1', '현암고2', '안양외고', '고3'];   /* v256: 안양외고 추가 */
   let filtered = ALL_STUDENTS;
@@ -7006,7 +7091,7 @@ function renderHomeworkBoardMode(area) {
   } else if (activeHwBan === '예비고1(중3)') {
     filtered = ALL_STUDENTS.filter(s => s.ban === '예비고1');
   } else if (activeHwBan === '초등부') {
-    filtered = ALL_STUDENTS.filter(s => s.ban === '초5' || s.ban === '풍덕초6');
+    filtered = ALL_STUDENTS.filter(s => s.ban === '초6' || s.ban === '초5' || s.ban === '풍덕초6');
   } else if (activeHwBan === '고등부(제외)') {
     filtered = ALL_STUDENTS.filter(s => highBans.includes(s.ban));
   } else if (activeHwBan !== '전체') {
@@ -7147,7 +7232,7 @@ function copyAllAlimtalk() {
   } else if (activeHwBan === '예비고1(중3)') {
     filtered = ALL_STUDENTS.filter(s => s.ban === '예비고1');
   } else if (activeHwBan === '초등부') {
-    filtered = ALL_STUDENTS.filter(s => s.ban === '초5' || s.ban === '풍덕초6');
+    filtered = ALL_STUDENTS.filter(s => s.ban === '초6' || s.ban === '초5' || s.ban === '풍덕초6');
   } else if (activeHwBan === '고등부(제외)') {
     filtered = ALL_STUDENTS.filter(s => highBans.includes(s.ban));
   } else if (activeHwBan !== '전체') {

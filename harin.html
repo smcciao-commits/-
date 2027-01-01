@@ -1570,6 +1570,88 @@
    · 하린이 계정 비밀번호는 이 공개 페이지 소스에 적지 않습니다. 같은 주소(단어앱)에서 이미
      로그인해 둔 값을 그대로 읽고, 없을 때만 이 폰에서 4자리를 한 번 입력받아 저장합니다.
    · 서버 호출은 v123 방식 그대로 쿠키 없는 fetch(credentials:'omit') 우선 + 실패 시 JSONP 1회 폴백. */
+/* ====== [공용] v256: 2027 새 학년 반 이름 이어 주기 — 이 묶음은 index·reading·writing·listening·cats·edukids·harin 에 똑같이 들어 있다 ======
+   · 반 이름은 '사람을 구분하는 이름'(반|이름 열쇠 · 서버 저장)으로는 지금 이름을 그대로 쓰고,
+     '기능을 켜고 끄는 표'(홈 할 일 · 자기주도 · 숙제 계획 …)를 찾을 때만 classKey(반)으로 옛 이름을 찾는다.
+   · 표에 적힌 반 이름은 모두 2026년(옛) 이름이다. 새 표를 만들 때도 옛 이름으로 적고 classKey(반)으로 찾는다.
+   · 초6·수지중3·고등반·홍천고2·현암고2 는 새로 생기는 이름이라 이름만 보고 옛 반을 안다.
+   · 수지중1·수지중2 는 옛 이름이면서 새 이름이라 이름만으로는 알 수 없다. 서버 반 목록(getClasses·adminLogin)에
+     새 이름이 보일 때만 새 반으로 본다(classListSeen). 목록을 모르면 옛 이름 그대로 = 지금과 똑같다.
+   · 언제나 한 칸만 옮긴다(수지중3→수지중2 에서 멈춘다. 수지중1·풍덕초6 까지 내려가지 않는다). */
+var CLASS_LEGACY_BANS = {
+  '고3': ['수지고2', '죽전고2'],
+  '초6': ['초5'], '수지중1': ['풍덕초6'], '수지중2': ['수지중1'], '수지중3': ['수지중2'],
+  '고등반': ['예비고1'], '홍천고2': ['홍천고1'], '현암고2': ['현암고1']
+};
+var CLASS_GEN_KEY = 'topedu_class_gen_v256', CLASS_GEN = null;
+function classGen(){
+  if (!CLASS_GEN) {
+    try { CLASS_GEN = JSON.parse(localStorage.getItem(CLASS_GEN_KEY) || 'null'); } catch (e) { CLASS_GEN = null; }
+    if (!CLASS_GEN || typeof CLASS_GEN !== 'object') CLASS_GEN = {};
+    if (!Array.isArray(CLASS_GEN.l)) CLASS_GEN.l = [];
+  }
+  return CLASS_GEN;
+}
+function classHas(b){ return classGen().l.indexOf(b) >= 0; }
+/* 이 반 이름이 '새 학년 이름'으로 쓰이고 있는가 */
+function classIsNew(ban){
+  if (ban === '수지중1') return !!classGen().n1;
+  if (ban === '수지중2') return !!classGen().n2;
+  return ban !== '고3' && Object.prototype.hasOwnProperty.call(CLASS_LEGACY_BANS, String(ban || ''));
+}
+/* 기능 표를 찾을 때 쓰는 이름 — 새 이름이면 옛 이름(한 칸), 아니면 받은 값 그대로 */
+function classKey(ban){ return classIsNew(ban) ? CLASS_LEGACY_BANS[ban][0] : ban; }
+/* 이 폰 기록을 이어받을 옛 반 이름들 */
+function classLegacyBans(ban){ return (ban === '고3' || classIsNew(ban)) ? CLASS_LEGACY_BANS[ban] : []; }
+/* 옛 이름 → 지금 이름 (아직 안 바뀌었으면 그대로) */
+function classNow(old){
+  for (var n in CLASS_LEGACY_BANS) {
+    if (n === '고3' || CLASS_LEGACY_BANS[n][0] !== old) continue;
+    if (n === '수지중1' ? classGen().n1 : ((n === '수지중2' || n === '수지중3') ? classGen().n2 : classHas(n))) return n;
+  }
+  return old;
+}
+/* 서버 반 목록을 볼 때마다 부른다. 새 학년으로 바뀌었는지 판단이 달라졌으면 true */
+function classListSeen(list, day){
+  var l = [], g = classGen(), i, b;
+  for (i = 0; i < (list || []).length; i++) { b = String(list[i] || '').trim(); if (b && l.indexOf(b) < 0) l.push(b); }
+  if (l.length < 5) return false;              /* 덜 받은 목록으로는 판단하지 않는다 */
+  function has(x){ return l.indexOf(x) >= 0; }
+  if (!day) { var d = new Date(); day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var other = has('초6') || has('고등반') || has('홍천고2') || has('현암고2');
+  /* 새 이름이 하나도 없으면 아직 안 바꿨거나 되돌린 것 → 옛 이름 그대로 */
+  var none = !other && !has('수지중3');
+  /* 수지중2 가 새 반(옛 수지중1)인가: 수지중3 이 생겼고, 다른 새 이름도 있거나 새해가 지났을 때. 한 번 켜지면 유지 */
+  var n2 = !none && (!!g.n2 || (has('수지중3') && (other || day >= '2027-01-01')));
+  /* 수지중1 이 새 반(옛 풍덕초6)인가: 위에 더해 풍덕초6 이 목록에서 사라졌을 때(1/8 이후에는 새 풍덕초6 반이 생겨도) */
+  var n1 = n2 && (!!g.n1 || !has('풍덕초6') || day >= '2027-01-08');
+  var chg = n1 !== !!g.n1 || n2 !== !!g.n2 || (!none && l.join('|') !== g.l.join('|'));
+  CLASS_GEN = { l: l, n1: n1, n2: n2, at: day };
+  try { localStorage.setItem(CLASS_GEN_KEY, JSON.stringify(CLASS_GEN)); } catch (e) {}
+  return chg;
+}
+/* 화면에 보일 반 목록(옛 이름으로 적힌 것) → 지금 이름으로. 옛 이름 반이 따로 남아 있으면 그 반도 넣는다 */
+function classNowList(arr){
+  var out = [];
+  (arr || []).forEach(function (o) {
+    var n = classNow(o);
+    if (out.indexOf(n) < 0) out.push(n);
+    if (n !== o && classHas(o) && classKey(o) === o && out.indexOf(o) < 0) out.push(o);
+  });
+  return out;
+}
+/* ====== [공용] 끝 ====== */
+/* v256: 이 화면 주인의 지금 반 이름 — 단어앱 로그인 정보(초5 또는 초6)를 따르고, 없으면 전에 확인한 이름, 그것도 없으면 초5 */
+var EK_BAN_KEY = 'topedu_ek_ban_v256';
+function ekMyBan(name) {
+  var ks = ['cred', 'topedu_student', 'last_user'], i, c;
+  for (i = 0; i < ks.length; i++) {
+    try { c = JSON.parse(localStorage.getItem(ks[i]) || 'null'); } catch (e) { c = null; }
+    if (c && c.name === name && classKey(c.ban) === '초5') return String(c.ban);
+  }
+  try { c = localStorage.getItem(EK_BAN_KEY); } catch (e) { c = ''; }
+  return (c && classKey(c) === '초5') ? c : '초5';
+}
 var EK_PUSH = {
   dbUrl: 'https://script.google.com/macros/s/AKfycbyg2I4a1-fyP7cj1lrM68sPK1B-Kma5SHCVNAJ9DPGmnOmaQHo4qp_6g6SFETiMTZn9/exec',
   ban: '초5',
@@ -1617,7 +1699,7 @@ function ekPushPin() {
   for (var i = 0; i < keys.length; i++) {
     try {
       var c = JSON.parse(localStorage.getItem(keys[i]) || 'null');
-      if (c && String(c.ban || '') === EK_PUSH.ban && String(c.name || '') === EK_PUSH.name && c.pw) return String(c.pw);
+      if (c && classKey(String(c.ban || '')) === classKey(EK_PUSH.ban) && String(c.name || '') === EK_PUSH.name && c.pw) return String(c.pw);
     } catch (e) {}
   }
   try { var p = localStorage.getItem(EK_PUSH.pinKey); if (p) return String(p); } catch (e) {}
@@ -1725,8 +1807,18 @@ function ekPushToken(messaging) {
     return messaging.getToken(opt);
   });
 }
+/* v256: 반 이름이 바뀐 날 저장된 옛 이름이 거절되면 새 이름(초5→초6 등)으로 한 번 더 보낸다 — 이름·비밀번호가 맞아야만 서버가 받는다 */
+function ekPushTry(fn, params) {
+  return ekPushSrv(fn, params)['catch'](function (e) {
+    var n, nb = '';
+    for (n in CLASS_LEGACY_BANS) if (n !== '고3' && CLASS_LEGACY_BANS[n][0] === params.ban) nb = n;
+    if (!nb || (e && e.offline)) throw e;
+    var p = {}, k; for (k in params) p[k] = params[k]; p.ban = nb;
+    return ekPushSrv(fn, p).then(function (d) { EK_PUSH.ban = nb; try { localStorage.setItem(EK_BAN_KEY, nb); } catch (e3) {} return d; }, function () { throw e; });
+  });
+}
 function ekPushSave(pin, token) {
-  return ekPushSrv('savePushToken', {
+  return ekPushTry('savePushToken', {
     pw: pin, ban: EK_PUSH.ban, name: EK_PUSH.name,
     token: token, ua: String(navigator.userAgent || '').slice(0, 170)
   });
@@ -1881,7 +1973,7 @@ function ekPushSilentSync() {
 function ekPushDirector(title, body, tag) {
   var pin = ekPushPin();
   try {
-    ekPushSrv('sendDirectorPush', {
+    ekPushTry('sendDirectorPush', {
       ban: EK_PUSH.ban, name: EK_PUSH.name, pw: pin || '',
       title: String(title || '').slice(0, 120), body: String(body || '').slice(0, 350), tag: tag || 'harin'
     })['catch'](function () {});
@@ -1901,7 +1993,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
    · 보내기: 서버 sendDirectorPush(원장님 폰 FCM) + ntfy 'topedu_director_chosumin' (선생님 화면 쪽지 피드) */
 var EK_NOTE_TOPIC = 'topedu_note_chosumin';
 var EK_NOTE_DIRECTOR = 'topedu_director_chosumin';
-var EK_NOTE_KEY = 'ek_note_' + EK_PUSH.ban + '_' + EK_PUSH.name;
+EK_PUSH.ban = ekMyBan(EK_PUSH.name);   /* v256: 초5 → 초6 이름이 바뀌어도 그대로 */
+var EK_NOTE_KEY = 'ek_note_' + classKey(EK_PUSH.ban) + '_' + EK_PUSH.name;
 var _ekNotePullAt = 0, _ekNoteBusy = false;
 function ekNoteGet() { try { return JSON.parse(localStorage.getItem(EK_NOTE_KEY) || '{}') || {}; } catch (e) { return {}; } }
 function ekNoteSet(o) { try { localStorage.setItem(EK_NOTE_KEY, JSON.stringify(o || {})); } catch (e) {} }
@@ -1978,7 +2071,7 @@ function ekNotePull(force) {
         if (!d || d.event !== 'message' || !d.message) return;
         var row = JSON.parse(d.message);
         if (!row || row.n !== EK_PUSH.name || !row.msg) return;
-        if (row.b && row.b !== EK_PUSH.ban) return;
+        if (row.b && classKey(row.b) !== classKey(EK_PUSH.ban)) return;
         var ts = row.ts || ((d.time || 0) * 1000);
         if (!best || ts > best.ts) { row.ts = ts; best = row; }
       } catch (e) {}
