@@ -2644,7 +2644,7 @@ function generateBattleQs(ban, dir, setNames) {
     var sName = allKeys[i];
     var sData = ALL_WORD_SETS[sName];
     if (Object.keys(want).length > 0 && !want[sName]) continue;
-    if (Object.keys(want).length === 0 && ban && sData.target && sData.target !== '전체' && sData.target.indexOf(classKey(ban)) < 0 && (sData.rawTarget || sName.indexOf(classKey(ban)) < 0)) continue;
+    if (Object.keys(want).length === 0 && ban && sData.target && sData.target !== '전체' && sData.target.indexOf(classKey(ban)) < 0 && (sData.rawTarget || sName.indexOf(classKey(ban)) < 0) && !classTargetHasBan(sData.target, ban)) continue;
     var wList = (sData && sData.words) || [];
     for (var j = 0; j < wList.length; j++) {
       var wObj = wList[j];
@@ -2926,6 +2926,21 @@ function classNowList(arr){
   return out;
 }
 /* ====== [공용] 끝 ====== */
+/* ====== v266: 고3 반 단어장 나눠 보기 (현암고2 · 홍천고2) ======
+   수민 님 지시: 현암고2(이여원) · 홍천고2(한서은·여예진)는 각자 방(반·진도·오늘의 할 일)을 그대로 두고,
+   고3 반 책장에 있는 단어장(target에 '고3'이 들어간 세트 — 하이퍼 2000 50세트 등)도 함께 공부한다.
+   · 세트 이름·target 문자열·시트 원본은 하나도 바꾸지 않는다 (고3·안양외고·다른 반 화면 그대로).
+   · classKey로 옛 이름을 거쳐 현암고1←현암고2, 홍천고1←홍천고2 만 고3 세트를 더 본다. 고1(예비고1)·중등·초등은 붙지 않는다.
+   · '오늘의 할 일'은 기존 학교별 기본 과정 그대로 — 하이퍼 2000은 50 Day라 기본 교재(능률VOCA 어원편 60 Day)가 바뀌지 않는다. */
+function classG3Share(ban){
+  var k = classKey(ban);
+  return k === '현암고1' || k === '홍천고1';
+}
+function classTargetHasBan(target, ban){
+  var tg = String(target || '전체').split(/[,，\/]/).map(function (x) { return x.trim(); });
+  if (tg.indexOf('전체') >= 0 || tg.indexOf(classKey(ban)) >= 0) return true;
+  return classG3Share(ban) && tg.indexOf('고3') >= 0;
+}
 /* ---------- v256: 단어 세트 '대상 반' 맞추기 ----------
    코드 안의 세트는 대상 반이 옛 이름으로 적혀 있어 그대로 두고, 시트에서 오는 세트의 대상 반만 옛 이름으로 맞춘다.
    (세트 이름은 한 글자도 바꾸지 않는다. 시트의 원래 값은 rawTarget 에 남겨 폰 캐시에 그대로 저장한다) */
@@ -4846,7 +4861,7 @@ function buildStudentHome(me){
       var wList = Array.isArray(sData) ? sData : (sData.words || []);
       var target = (!Array.isArray(sData) && sData.target) ? sData.target : (sName.indexOf('하린') >= 0 || sName.indexOf('ORT') >= 0 || sName.indexOf('Hand') >= 0 || sName.indexOf('Insight') >= 0 ? '초5' : '전체');
       var targets = target.split(/[,，\/]/).map(function(x) { return x.trim(); });
-      if (target === '전체' || ban === '선생님' || targets.indexOf(classKey(ban)) >= 0 || (!sData.rawTarget && sName.indexOf(classKey(ban)) >= 0)) {
+      if (target === '전체' || ban === '선생님' || targets.indexOf(classKey(ban)) >= 0 || (!sData.rawTarget && sName.indexOf(classKey(ban)) >= 0) || (classG3Share(ban) && targets.indexOf('고3') >= 0)) {
         var sp = getStudentProgressDB(ban, name);
         sets.push({
           type: '단어',
@@ -8790,8 +8805,7 @@ function bookShelfHtml(me){
   var items = [];
   sets.forEach(function (s, i) {
     if (teach && tf) {
-      var tg = String(s.target || '전체').split(/[,，\/]/).map(function (x) { return x.trim(); });
-      if (s.target && s.target !== '전체' && tg.indexOf(classKey(tf)) < 0) return;
+      if (s.target && !classTargetHasBan(s.target, tf)) return;
     }
     items.push({ s: s, i: i, b: bsBookInfo(s.name) });
   });
@@ -9052,7 +9066,7 @@ function showHome(){
       ['전체 보기'].concat(bans).map(function(b){ var v=b==='전체 보기'?'':b; return '<button class="chip tf'+(v===tf?' done':' todo')+'" data-b="'+esc(v)+'" style="border:0;cursor:pointer;padding:8px 12px">'+esc(b)+'</button>'; }).join('')+'</div>';
   }
   h.sets.forEach(function(s,i){
-    if(teach && tf && (s.target||'전체').split(/[,，\/]/).map(function(x){return x.trim();}).indexOf(classKey(tf))<0 && s.target!=='전체' && s.target) return;
+    if(teach && tf && s.target && s.target!=='전체' && !classTargetHasBan(s.target, tf)) return;
     _setsHtml+='<button class="set" data-i="'+i+'"><div class="ico '+(s.type==='단어'?'w">📘':'p">📝')+'</div>'+
       '<div class="grow" style="flex:1;min-width:0"><div class="nm">'+esc(s.name)+'</div><div class="small">'+(s.type==='단어'?'단어 '+s.count+'개':'문제 '+s.count+'개')+'</div></div>'+statusChip(s)+'</button>';
   });
@@ -9839,7 +9853,8 @@ function accBelongs(ban, name) {
   ban = classKey(ban);
   if (t.indexOf(ban) >= 0) return true;
   if (String(name).indexOf('[' + ban + ']') === 0) return true;
-  return t === '전체';
+  if (t === '전체') return true;
+  return classG3Share(ban) && t.split(/[,，\/]/).map(function (x) { return x.trim(); }).indexOf('고3') >= 0;   /* v266: 현암고2·홍천고2는 고3 세트 누적도 함께 */
 }
 /* 누적 단어를 모을 이전 세트들 — 가까운 진도부터 (daily 5개 / ss 12개)
    · Day 세트는 같은 교재의 '이전 Day'만 (앞 Day가 없으면 누적 0 — 뒤 Day를 끌어오지 않는다)
@@ -14449,7 +14464,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v265';   /* v265: 🏫 예비고1 → 고1 반 이름 변경(수민 님 확정) — 호환표 CLASS_LEGACY_BANS '고1':['예비고1'] · 고1 학생은 예비고1 때 보던 과정(2027 올림포스 고1·능률VOCA 어원편·빠바 기초세우기·필수 구문·듣기평가·화·목 자기주도)을 그대로 이어서 보고, 이 폰에 예비고1 키로 남은 기록·진도·오답을 한 번만 옮겨 담는다 · v264 호환표(초5→초6·풍덕초6→수지중1·수지중1→수지중2·수지중2→수지중3·홍천고1→홍천고2·현암고1→현암고2) 그대로 · 고3·안양외고·선생님 그대로 */
+var TOPEDU_APP_VERSION = 'v266';   /* v266: 📚 현암고2(이여원)·홍천고2(한서은·여예진)에 고3 단어장 나눠 보기 — 각자 방·진도·오늘의 할 일은 그대로 두고, 고3 책장 세트(target에 고3 포함 · 하이퍼 2000 50세트 전부)를 책장에 함께 보여 주고 암기·테스트·오답 가능 · classG3Share/classTargetHasBan · target 문자열·시트 원본·다른 반(고1·중등·초등·안양외고·고3) 그대로 · v265: 🏫 예비고1 → 고1 반 이름 변경(수민 님 확정) — 호환표 CLASS_LEGACY_BANS '고1':['예비고1'] · 고1 학생은 예비고1 때 보던 과정(2027 올림포스 고1·능률VOCA 어원편·빠바 기초세우기·필수 구문·듣기평가·화·목 자기주도)을 그대로 이어서 보고, 이 폰에 예비고1 키로 남은 기록·진도·오답을 한 번만 옮겨 담는다 · v264 호환표(초5→초6·풍덕초6→수지중1·수지중1→수지중2·수지중2→수지중3·홍천고1→홍천고2·현암고1→현암고2) 그대로 · 고3·안양외고·선생님 그대로 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
 /* 글씨 크기(pt) · 행간(=쓰기 칸 여유 mm) */
@@ -19294,7 +19309,7 @@ function ssBooksFor(ban) {
     if (!m) return;
     var s = ALL_WORD_SETS[k] || {};
     var tg = String(s.target || '전체').split(/[,，\/]/).map(function (x) { return x.trim(); });
-    if (tg.indexOf('전체') < 0 && tg.indexOf(classKey(ban)) < 0) return;
+    if (tg.indexOf('전체') < 0 && tg.indexOf(classKey(ban)) < 0 && !(classG3Share(ban) && tg.indexOf('고3') >= 0)) return;   /* v266: 현암고2·홍천고2도 고3 책(하이퍼 2000) 선택 가능 */
     var p = m[1].trim();
     if (!map[p]) map[p] = { prefix: p, days: [] };
     if (map[p].days.indexOf(+m[2]) < 0) map[p].days.push(+m[2]);
