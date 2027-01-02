@@ -14621,7 +14621,7 @@ function pEnd(v){
 }
 
 /* ================= v85: 🖨️ 단어 인쇄 — 클래스카드식 세부 설정 ================= */
-var TOPEDU_APP_VERSION = 'v269';   /* v269: 📚 하이퍼 2000 예문·뜻 마무리 — 비어 있던 예문 260개와 해석 4개를 수능·고3 수준으로 새로 채워 1,000단어 전부 예문·해석 완비(새 예문 260개 모두 표제어가 문장 안에 실제 형태로 들어가 ⑥ 예문 빈칸 출제 가능) · AI 작성 뜻 239개 검수 + 핵심 뜻이 빠졌거나 품사 표기가 어색한 14개 보강(compensation·resort·affirmative·infest·liability·implication·sneak·compelling·acquaint·perseverance·instill·temper·dispense·stout) · 다른 표제어와 예문이 겹치던 9개·지문 조각이던 3개(outweigh·hinder·assurance) 새 예문으로 보완(중복 예문 0) · data/hyper2000.js?v=269 · 기능·다른 책·다른 반 100% 그대로 · 캐시 v269 */
+var TOPEDU_APP_VERSION = 'v270';   /* v270: 🎬 ORT Stage 6 승급 — 초6 이하린·손해솔이 ORT Stage 4~5 12편(4-1~5-7)을 모두 80점 이상 통과해 VQ_VIDEOS 에 ORT Stage 6 6편(6-1 In the Garden ~ 6-6 The Treasure Chest · 각 5문항·80점 통과)을 추가 · vqIdxForDay 는 12/18부터 경과일 n 기준 n<=14(12/18~2027-01-01)은 기존 12편(n%12) 그대로(12/30 4-1·12/31 4-3·1/1 4-4 기록 보호), n>=15(2027-01-02 토부터)는 Stage 6 6편(12+((n-15)%6)) 순환 · 홈 줄·영상 화면·밀린 할 일은 'ORT Stage 6 · 1/6 · 6-1 In the Garden' 표시 · 다른 반·다른 기능 그대로 · 캐시 v270 */
 /* v267: 📚 고2·고3 오늘의 학습 하루 6 Day — 현암고2·홍천고2·고3(이여원·한서은·여예진·정민기·김승현·박예원·박민서)만 능률VOCA 어원편 3 Day + 하이퍼 2000 3 Day = 6 Day (미완료 Day부터 3개씩 · 끝낸 Day는 건너뜀 · 남은 Day 적으면 남은 것만 · 완료 0 / 6 Day → 6개 다 끝내면 오늘 완료) · 카드에 두 책 3칩 묶음 + 책마다 시작 버튼(openDailyBook) · dailyPlan 6일 판정(dp6On/dp6Plan) · 진도 보호 공용 · classKey 옛 이름(현암고1·홍천고1·수지고2·죽전고2·고3) 그대로 · 다른 반(고1·안양외고·중등·초등) 이전과 100% 동일 · 캐시 v267 */
 /* v244: 카드 펼쳐보기 버튼 삭제(뒤집으면 예문·파생어·유의어·반의어·관련어·어원 전부 표시) · 카드 탭/다시 듣기/발음 듣기 모두 단어→예문→유의어→반의어→파생어 끝까지 읽게(160자 묶음·이어읽기·기기음성 체인·감시 타이머) · 예비고1 2027 올림포스 전국연합 고1 오늘의 할 일 1 Unit·자기주도 2 Unit */
 
@@ -16104,17 +16104,67 @@ var VQ_VIDEOS = [
     { q: '허스키들의 생김새는?', o: ['두꺼운 회색 털과 파란 눈', '짧은 검은 털', '긴 갈기', '날개'], a: 0, w: 'thick grey fur and bright blue eyes' },
     { q: '허스키들이 끌고 간 것은?', o: ['수레', '나무 썰매', '자동차', '배'], a: 1, w: 'pulled the wooden sled' },
     { q: '썰매가 도착한 곳은?', o: ['차가운 동굴', '따뜻하고 아늑한 오두막', '커다란 성', '해변'], a: 1, w: 'the warm cozy cabin' }
+  ] },
+  /* ===== v270: ORT Stage 6 6편 추가 (2027-01-02 토부터 순환) — repo/edukids.html ORT6_SERIES_VIDEOS 와 같은 유튜브 ID ===== */
+  { id: 'tidF-_ia2jg', t: 'ORT 6-1 In the Garden', k: '정원 속 작은 모험', qs: [
+    { q: '마법 열쇠가 빛나자 아이들이 작아진 곳은?', o: ['학교 교실', '정원(마당)', '바닷가', '놀이공원'], a: 1, w: 'The magic key made the children tiny in the garden.' },
+    { q: '작아진 아이들에게 정원은 어떻게 보였나?', o: ['아주 작고 좁아 보였다', '캄캄해서 아무것도 안 보였다', '정글처럼 거대하게 보였다', '눈으로 덮여 있었다'], a: 2, w: 'The garden looked like a giant jungle.' },
+    { q: '아이들이 고양이를 피해 숨은 곳은?', o: ['빈 병 안', '나무 위', '침대 밑', '자동차 안'], a: 0, w: 'They hid inside an empty bottle.' },
+    { q: '아이들이 목을 축이며 먹은 거대한 과일은?', o: ['사과', '바나나', '수박', '딸기'], a: 3, w: 'They ate a big strawberry.' },
+    { q: '딸기가 먹힌 걸 본 아빠가 한 생각은?', o: ['고양이가 먹었나 보다', '커다란 민달팽이가 있나 보다', '새가 먹었나 보다', '비가 와서 녹았나 보다'], a: 1, w: 'Dad thought there must be giant slugs in his garden.' }
+  ] },
+  { id: 'k3k_78PjrZE', t: 'ORT 6-2 Kipper and the Giant', k: '키퍼와 화난 거인', qs: [
+    { q: '키퍼가 텔레비전에서 본 프로그램은?', o: ['The angry giant (화난 거인)', 'The happy dragon', 'The magic castle', 'The little king'], a: 0, w: 'Kipper watched a programme called The Angry Giant.' },
+    { q: '거인이 화가 났을 때 한 행동은?', o: ['잠만 잤다', '노래를 불렀다', '발을 쿵쿵 밟아 집이 흔들렸다', '마을 사람들에게 선물을 줬다'], a: 2, w: 'He stamped his feet and the houses shook.' },
+    { q: '마법 열쇠가 키퍼를 데려간 곳은?', o: ['바닷속', '거인 성문 앞', '우주', '동물원'], a: 1, w: 'The magic took Kipper to the gate of the giant\'s castle.' },
+    { q: '마을 사람들이 키퍼에게 돌을 던진 까닭은?', o: ['키퍼가 거인처럼 보였기 때문', '키퍼가 시끄럽게 노래했기 때문', '키퍼가 집을 망가뜨렸기 때문', '키퍼가 거인의 친구였기 때문'], a: 0, w: 'The people thought Kipper was another giant.' },
+    { q: '키퍼는 넘어진 거인을 어떻게 도와줬나?', o: ['마을 밖으로 쫓아냈다', '아무것도 하지 않았다', '같이 도망갔다', '물건을 주워 주고 머리에 붕대를 감아 줬다'], a: 3, w: 'Kipper picked up the giant\'s things and put a bandage round his head.' }
+  ] },
+  { id: 'xYpY2uLpTCU', t: 'ORT 6-3 The Outing', k: '비 오는 날의 소풍', qs: [
+    { q: '아이들이 버스를 타고 가려던 곳은?', o: ['박물관', '동물원', '바닷가', '놀이공원'], a: 1, w: 'The children were going to the zoo.' },
+    { q: '윌프의 신발이 물에 빠진 까닭은?', o: ['윌프가 찬 돌이 튀어서', '바람이 세게 불어서', '친구가 던져서', '버스 바퀴에 밟혀서'], a: 0, w: 'Wilf kicked a stone and his shoe fell into the water.' },
+    { q: '동물원에 도착하자 생긴 일은?', o: ['눈이 왔다', '문이 닫혔다', '비가 내리기 시작했다', '동물들이 모두 도망갔다'], a: 2, w: 'When they got to the zoo, it began to rain.' },
+    { q: '나딤이 동물원 대신 가자고 제안한 곳은?', o: ['영화관', '도서관', '수영장', '박물관'], a: 3, w: 'Can we go to the museum? asked Nadim.' },
+    { q: '나딤이 박물관 가게에서 산 것은?', o: ['공룡 모형(만들기)', '공룡 인형', '공룡 책', '공룡 티셔츠'], a: 0, w: 'Nadim got a model of a dinosaur to make.' }
+  ] },
+  { id: 'bOC7IYVKFY8', t: 'ORT 6-4 Land of the Dinosaurs', k: '공룡의 나라', qs: [
+    { q: '마법이 아이들을 데려간 곳은?', o: ['바닷속', '공룡의 나라', '정원', '동물원'], a: 1, w: 'The magic took them to the land of the dinosaurs.' },
+    { q: '나딤이 발견한 것은?', o: ['공룡 발자국', '보물 상자', '커다란 공룡 알들', '낡은 배'], a: 2, w: 'Nadim found some big eggs.' },
+    { q: '익룡이 아기 공룡을 물고 가려 할 때 비프가 한 일은?', o: ['나뭇가지를 들고 Go away!라고 외치며 쫓아냈다', '숲 속으로 숨었다', '칩을 불러 도움을 청했다', '아무것도 못 하고 울었다'], a: 0, w: 'Biff picked up a stick and yelled, Go away!' },
+    { q: '윌프가 언덕인 줄 알고 올라간 것은?', o: ['커다란 바위', '공룡 알', '오래된 배', '거대한 공룡(아파토사우루스)'], a: 3, w: 'Wilf had climbed on a dinosaur.' },
+    { q: '마지막에 아이들을 뒤쫓아온 사나운 공룡은?', o: ['아파토사우루스', '티라노사우루스 렉스(T-Rex)', '프테라노돈', '드래곤플라이'], a: 1, w: 'A Tyrannosaurus rex was coming, and it eats meat.' }
+  ] },
+  { id: '4PMzO12sJCE', t: 'ORT 6-5 Robin Hood', k: '로빈 후드의 숲', qs: [
+    { q: '비프와 윌마가 본 팬터마임(연극)은 어떤 이야기였나?', o: ['신데렐라', '피터팬', '로빈 후드', '백설공주'], a: 2, w: 'The pantomime was about Robin Hood.' },
+    { q: '연극에서 아무도 좋아하지 않았던 나쁜 사람은?', o: ['보안관(Sheriff)', '로빈 후드', '키퍼', '윌마의 엄마'], a: 0, w: 'There was a bad man called the Sheriff.' },
+    { q: '다음 날 윌마와 아네나가 연주한 악기는?', o: ['피아노와 바이올린', '윌마는 기타, 아네나는 리코더', '드럼과 트럼펫', '플루트와 하프'], a: 1, w: 'Wilma played her guitar and Anneena played her recorder.' },
+    { q: '키퍼가 숨어 있던 곳은?', o: ['나무 위', '수레 안', '동굴 속', '커다란 검은 솥(냄비)'], a: 3, w: 'Kipper hid in the big black pot.' },
+    { q: '키퍼가 보안관 부하를 속이려고 준 것은?', o: ['사탕(sweet)', '동전', '쿠키', '장난감'], a: 0, w: 'Kipper gave the man a sweet.' }
+  ] },
+  { id: 'EKZxxEBF34M', t: 'ORT 6-6 The Treasure Chest', k: '바닷속 보물 상자', qs: [
+    { q: '메이 선생님이 매주 아이들을 데려간 곳은?', o: ['바다', '수영장', '박물관', '동물원'], a: 1, w: 'Mrs May took the children to the swimming pool.' },
+    { q: '수영 테스트에서 아이들이 꼭 해야 했던 것은?', o: ['물속에서 노래 부르기', '한 바퀴만 헤엄치기', '10바퀴 헤엄치기와 물속 벽돌 들고 올라오기', '물구나무서기'], a: 2, w: 'They had to swim ten lengths and pick up a brick from the bottom.' },
+    { q: '엄마 아빠가 준 깜짝 선물은?', o: ['물고기 수조(어항)', '자전거', '새 수영복', '공룡 모형'], a: 0, w: 'Mum and Dad had a surprise for them. It was a fish tank.' },
+    { q: '아이들이 문어를 쫓아낸 방법은?', o: ['큰 소리를 질렀다', '문어에게 거품(물방울)을 불었다', '상자를 밀었다', '상어를 불러왔다'], a: 1, w: 'They blew bubbles at the octopus and it swam away.' },
+    { q: '아이들을 뒤쫓아온 무서운 동물은?', o: ['문어', '돌고래', '고래', '상어'], a: 3, w: 'A shark was coming.' }
   ] }
 ];
 function vqPad2(n) { n = String(n || 0); return n.length < 2 ? ('0' + n) : n; }
-/* 날짜별 순환 — 12/18을 1번째로 12편을 하루에 한 편씩 */
+/* 날짜별 순환 — 12/18을 1번째로 12편을 하루에 한 편씩
+   v270: 12/18부터 경과일 n 기준 —
+     · n <= 14 (12/18~2027-01-01) → 기존 ORT Stage 4·5 12편 그대로 (n % 12)  ← 이미 통과한 12/30·12/31·1/1 세트명·기록 보호
+     · n >= 15 (2027-01-02 토부터) → ORT Stage 6 6편 (12 + ((n - 15) % 6))  ← 1/2 6-1 In the Garden, 1/3 6-2 … */
+var VQ_S1_N = 12;        /* Stage 4·5 12편: VQ_VIDEOS[0..11] */
+var VQ_S6_N = 6;         /* Stage 6 6편: VQ_VIDEOS[12..17] */
+var VQ_S6_FROM_N = 15;   /* 2026-12-18 + 15일 = 2027-01-02(토) */
+function vqIsS6(v) { return !!(v && /^ORT\s*6-/.test(String(v.t || ''))); }
 function vqIdxForDay(day) {
   var t = hpParse(day || hpToday());
   var b = hpParse(VQ_BASE_DAY);
   if (!t || !b) return 0;
   var n = Math.round((t.getTime() - b.getTime()) / 86400000);
-  n = ((n % VQ_VIDEOS.length) + VQ_VIDEOS.length) % VQ_VIDEOS.length;
-  return n;
+  if (n >= VQ_S6_FROM_N) return VQ_S1_N + ((n - VQ_S6_FROM_N) % VQ_S6_N);
+  return ((n % VQ_S1_N) + VQ_S1_N) % VQ_S1_N;
 }
 function vqToday(ban, name) { return VQ_VIDEOS[vqIdxForDay(dbDay())] || VQ_VIDEOS[0]; }
 function vqAll() { try { var a = JSON.parse(localStorage.getItem(VQ_KEY) || '{}'); return (a && typeof a === 'object') ? a : {}; } catch (e) { return {}; } }
@@ -16165,9 +16215,12 @@ function vqHomeRow(ban, name) {
   var rec = null; try { rec = vqRec(ban, name, dbDay()); } catch (e) {}
   var sc = rec ? (Number(rec.sc) || 0) : 0;
   try { var _ssc = vqSheetScoreOn(ban, name, dbDay()); if (_ssc > sc) sc = _ssc; } catch (e2) {}   /* v261: 시트(진도DB) 점수도 읽는다 — 0점 표시 수리 */
-  var no = vqIdxForDay(dbDay()) + 1;
+  var idx = vqIdxForDay(dbDay());
+  var no = idx + 1;
+  var head = vqIsS6(v) ? ('ORT Stage 6 · ' + ((idx - VQ_S1_N) + 1) + '/' + VQ_S6_N + ' · ' + v.t.replace(/^ORT\s*/, ''))
+    : ('ORT ' + v.t.replace(/^ORT\s*/, '') + ' (' + no + '/' + VQ_S1_N + ')');
   return _shRow(done ? '✅' : '🎬',
-    '<b>🎬 오늘의 영어 영상 & 독후퀴즈</b><span>ORT ' + esc(v.t.replace(/^ORT\s*/, '')) + ' (' + no + '/' + VQ_VIDEOS.length + ') — '
+    '<b>🎬 오늘의 영어 영상 & 독후퀴즈</b><span>' + esc(head) + ' — '
       + (done ? ((sc > 0 ? ('오늘 통과! ' + sc + '점 🎉') : '오늘 통과! 🎉')) : ('영상 보고 퀴즈 5문항 · ' + VQ_NEED + '문항 이상 맞히면 완료'))
       + '</span>',
     done ? '🔁 다시 보기' : '보러 가기 →', 'openVideoQuiz()', '', 0);
@@ -16229,8 +16282,10 @@ function vqBind() {
 function drawVideoQuiz() {
   var v = VQ_ST.v; if (!v) { alert('오늘 볼 영상이 없어요.'); return; }
   var i = vqIdxForDay(VQ_ST.day || dbDay());
+  var sub = vqIsS6(v) ? ('ORT Stage 6 · ' + ((i - VQ_S1_N) + 1) + ' / ' + VQ_S6_N + ' · ' + v.t + ' (' + v.k + ')')
+    : ((i + 1) + ' / ' + VQ_S1_N + ' · ' + v.t + ' (' + v.k + ')');
   app.innerHTML = topBar('🎬 오늘의 영어 영상 & 독후퀴즈')
-    + '<div class="sub">' + (i + 1) + ' / ' + VQ_VIDEOS.length + ' · ' + esc(v.t) + ' (' + esc(v.k) + ')</div>'
+    + '<div class="sub">' + esc(sub) + '</div>'
     + '<div style="position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:14px;overflow:hidden;margin:8px 0 4px">'
     + '<iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&modestbranding=1&playsinline=1" title="Top Edu ORT video" referrerpolicy="origin"'
     + ' style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
@@ -16646,9 +16701,12 @@ function v247ItemsElem5(ban, name, ds) {
       sub: '6학년 예습 — 단어와 예문 미리 보기', done: false, btn: '단어장 →', js: "hpOpenWord('" + v220Jsq(gi.name) + "')" });
   } catch (e2) {}
   try {
-    var v = VQ_VIDEOS[vqIdxForDay(ds)] || VQ_VIDEOS[0];
+    var vi = vqIdxForDay(ds);
+    var v = VQ_VIDEOS[vi] || VQ_VIDEOS[0];
     var vd = false; try { vd = vqDoneOn(ban, name, ds); } catch (e3) {}
-    out.push({ id: 'vq', ic: vd ? '✅' : '🎬', title: '영상 & 독후퀴즈 · ORT ' + esc(String(v.t).replace(/^ORT\s*/, '')),
+    var vttl = String(v.t).replace(/^ORT\s*/, '');
+    if (vqIsS6(v)) vttl = 'Stage 6 · ' + ((vi - VQ_S1_N) + 1) + '/' + VQ_S6_N + ' · ' + vttl;
+    out.push({ id: 'vq', ic: vd ? '✅' : '🎬', title: '영상 & 독후퀴즈 · ORT ' + esc(vttl),
       sub: vd ? '그날 퀴즈 통과!' : ('그날 영상 · 퀴즈 5문항 · ' + VQ_NEED + '문항 이상 맞히면 완료'),
       done: vd, btn: vd ? '' : '보러 가기 →', js: "openVideoQuiz('" + ds + "')" });
   } catch (e4) {}
